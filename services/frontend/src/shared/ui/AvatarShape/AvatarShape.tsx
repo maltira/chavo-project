@@ -25,11 +25,12 @@ export function isKnownShape(shape: string | null | undefined): shape is string 
 type Props = {
     shape?: string | null
     color?: string | null
+    animate?: boolean
     className?: string
     children?: ReactNode
 }
 
-export function AvatarShape({ shape, color, className, children }: Props) {
+export function AvatarShape({ shape, color, animate = false, className, children }: Props) {
     const known = isKnownShape(shape)
     const Shape = known ? shapes[shape]! : null
 
@@ -37,7 +38,7 @@ export function AvatarShape({ shape, color, className, children }: Props) {
         <span className={[styles.root, className].filter(Boolean).join(' ')}>
             {Shape && (
                 <Shape
-                    className={styles.shape}
+                    className={[styles.shape, animate && styles.animated].filter(Boolean).join(' ')}
                     style={color ? { color } : undefined}
                     aria-hidden="true"
                     focusable="false"

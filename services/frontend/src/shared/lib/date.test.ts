@@ -4,7 +4,7 @@ describe('formatChatTime', () => {
     const now = new Date(2026, 9, 14, 18, 30) // среда, 14 октября 2026
 
     it('shows the time for today', () => {
-        expect(formatChatTime(new Date(2026, 9, 14, 9, 5).toISOString(), now)).toBe('9:05')
+        expect(formatChatTime(new Date(2026, 9, 14, 9, 5).toISOString(), now)).toBe('09:05')
     })
 
     it('shows the weekday within the last week', () => {
@@ -48,10 +48,10 @@ describe('formatLastSeen', () => {
             'был(а) 3 ч. назад',
         )
         expect(formatLastSeen(new Date(2026, 9, 13, 9, 7).toISOString(), now)).toBe(
-            'был(а) вчера в 9:07',
+            'был(а) вчера в 09:07',
         )
         expect(formatLastSeen(new Date(2026, 9, 1, 9, 7).toISOString(), now)).toBe(
-            'был(а) 1 октября в 9:07',
+            'был(а) 1 октября в 09:07',
         )
     })
 })

@@ -254,6 +254,7 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
                                     <UserAvatar
                                         src={profile.avatar_url}
                                         shape={profile.avatar_shape}
+                                        animateShape
                                         size={96}
                                     />
                                 </button>
@@ -261,6 +262,7 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
                                 <UserAvatar
                                     src={profile.avatar_url}
                                     shape={profile.avatar_shape}
+                                    animateShape
                                     size={96}
                                 />
                             )}

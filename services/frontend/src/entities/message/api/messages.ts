@@ -42,6 +42,10 @@ export interface SendMessageInput {
     is_silent?: boolean
     // не прикреплять превью ссылки к сообщению
     disable_link_preview?: boolean
+    // id предварительно загруженных вложений (фото/файлы)
+    attachment_ids?: string[]
+    // id вложений из attachment_ids, скрытых под спойлером
+    spoiler_attachment_ids?: string[]
 }
 
 export function sendMessage(input: SendMessageInput): Promise<Message> {

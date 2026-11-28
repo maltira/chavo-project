@@ -1,7 +1,7 @@
 import type { ServerEvent } from '@/shared/api'
 import type { MessageEntity } from '@/shared/lib'
 
-import type { Message } from '@/entities/message/@x/conversation'
+import type { Message, MessageAttachment } from '@/entities/message/@x/conversation'
 
 import type { ChatSettings, ConversationSummary } from './types'
 
@@ -20,6 +20,7 @@ interface MessagePayload {
     is_forwarded?: boolean
     forwarded_from_user_id?: string | null
     entities?: MessageEntity[]
+    attachments?: MessageAttachment[]
 }
 
 // результат применения события к списку:
@@ -81,6 +82,9 @@ export function applyToConversations(
                 is_forwarded: data.is_forwarded ?? false,
                 forwarded_from_user_id: data.forwarded_from_user_id ?? null,
                 entities: data.entities ?? [],
+                ...(data.attachments && data.attachments.length > 0
+                    ? { attachments: data.attachments }
+                    : {}),
             }
             // системные сообщения поднимают чат, но в непрочитанные не идут (так считает и сервер)
             const counts = data.sender_id !== myId && message.kind !== 'system'

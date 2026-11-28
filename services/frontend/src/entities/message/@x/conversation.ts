@@ -1,1 +1,1 @@
-export type { Message } from '../model/types'
+export type { Message, MessageAttachment } from '../model/types'

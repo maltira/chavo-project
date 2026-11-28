@@ -56,6 +56,8 @@ interface Props {
     onCaretChange?: (value: RichValue, caret: number | null) => void
     // перехват клавиш (например навигация в списке упоминаний); true - событие обработано
     onSpecialKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => boolean
+    // вставка файлов из буфера обмена (скриншоты, картинки, документы)
+    onPasteFiles?: (files: File[]) => void
     // Enter без Shift
     onSubmit?: () => void
     onEscape?: () => void
@@ -143,6 +145,7 @@ export function RichEditor({
     onChange,
     onCaretChange,
     onSpecialKeyDown,
+    onPasteFiles,
     onSubmit,
     onEscape,
     className,
@@ -682,6 +685,12 @@ export function RichEditor({
     )
 
     function onPaste(event: ClipboardEvent<HTMLDivElement>) {
+        const files = Array.from(event.clipboardData.files ?? [])
+        if (files.length > 0 && onPasteFiles) {
+            event.preventDefault()
+            onPasteFiles(files)
+            return
+        }
         event.preventDefault()
         const plain = event.clipboardData.getData('text/plain')
         // голый URL (например скопированный из <code> в чате или документации) вставляем обычной ссылкой, а не кодом
@@ -718,7 +727,10 @@ export function RichEditor({
                 onKeyDown={onKeyDown}
                 onPaste={onPaste}
                 onDrop={(event) => {
-                    // перетащенный текст вставляем простым, файлы и разметку отбрасываем
+                    // перетащенные файлы отдаём родителю (drag-and-drop окна чата), текст вставляем простым
+                    if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+                        return
+                    }
                     event.preventDefault()
                     insert(event.dataTransfer.getData('text/plain'))
                 }}

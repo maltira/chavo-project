@@ -2,6 +2,7 @@ import { useUser } from '@/entities/user/@x/message'
 
 import type { Message, SystemEvent } from '../model/types'
 import { useMessage } from '../model/useMessage'
+import { attachmentPreviewText } from './attachments'
 
 export function isSystem(message: Message): boolean {
     return message.kind === 'system'
@@ -34,7 +35,7 @@ export function quotePreview(message: Message | null | undefined): string {
     if (message.is_deleted || message.content === null) {
         return 'удалённое сообщение'
     }
-    const text = message.content.replace(/\s+/g, ' ').trim()
+    const text = message.content.replace(/\s+/g, ' ').trim() || attachmentPreviewText(message.attachments)
     if (text.length <= QUOTE_LENGTH) {
         return `«${text}»`
     }

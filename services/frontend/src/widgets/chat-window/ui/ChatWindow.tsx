@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { DragEvent } from 'react'
 
 import { useConversation, useMembers, useUnreadMentions } from '@/entities/conversation'
 import {
+    attachmentPreviewText,
     getDraft,
     MAX_FORWARD_MESSAGES,
     useMessages,
@@ -11,7 +13,7 @@ import {
 import type { Message, PinnedMessage } from '@/entities/message'
 import { useMe, useUser } from '@/entities/user'
 import { MessageComposer } from '@/features/compose-message'
-import type { ReplyTarget } from '@/features/compose-message'
+import type { DroppedFilesBatch, ReplyTarget } from '@/features/compose-message'
 import { ChatActionsMenu, useOpenChatInfo } from '@/features/chat-actions'
 import { useDeleteMessage, useDeleteMessages } from '@/features/delete-message'
 import { useMarkRead } from '@/features/mark-read'
@@ -24,6 +26,7 @@ import type { MenuPosition } from '@/shared/ui'
 
 import { firstUnreadId, readBoundary } from '../lib/readState'
 import { BlockedNotice, useCanWrite } from './BlockedNotice'
+import { ChatAttachmentsModal } from './ChatAttachmentsModal'
 import { ChatHeader } from './ChatHeader'
 import { HeaderSkeleton, MessagesSkeleton } from './ChatSkeleton'
 import styles from './ChatWindow.module.scss'
@@ -74,6 +77,13 @@ export function ChatWindow({ conversationId }: Props) {
         messageId: string
         initialEmoji?: string
     } | null>(null)
+    // раздел «Вложения» (фото и файлы этого чата)
+    const [attachmentsOpen, setAttachmentsOpen] = useState(false)
+    // drag-and-drop файлов в окно чата
+    const [draggingFiles, setDraggingFiles] = useState(false)
+    const dragDepthRef = useRef(0)
+    const dropSeqRef = useRef(0)
+    const [droppedFiles, setDroppedFiles] = useState<DroppedFilesBatch | null>(null)
 
     // Esc выходит из режима выбора (открытые окна пересылки/удаления Esc закрывают сами)
     useEffect(() => {
@@ -249,35 +259,123 @@ export function ChatWindow({ conversationId }: Props) {
         ? {
               id: reply.id,
               author: reply.sender_id === myId ? 'Вы' : (replyAuthor.data?.display_name ?? ''),
-              text: reply.content ?? '',
+              text: reply.content?.trim() || attachmentPreviewText(reply.attachments),
           }
         : draftReply
 
+    const allowDrop = (canWrite || !peerId) && !editing && selected === null
+
+    function hasDraggedFiles(event: DragEvent<HTMLDivElement>): boolean {
+        return Array.from(event.dataTransfer?.types ?? []).includes('Files')
+    }
+
+    function handleDragEnter(event: DragEvent<HTMLDivElement>) {
+        if (!allowDrop || !hasDraggedFiles(event)) {
+            return
+        }
+        event.preventDefault()
+        dragDepthRef.current += 1
+        setDraggingFiles(true)
+    }
+
+    function handleDragOver(event: DragEvent<HTMLDivElement>) {
+        if (!allowDrop || !hasDraggedFiles(event)) {
+            return
+        }
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'copy'
+    }
+
+    function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+        if (!allowDrop || dragDepthRef.current === 0) {
+            return
+        }
+        event.preventDefault()
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1)
+        if (dragDepthRef.current === 0) {
+            setDraggingFiles(false)
+        }
+    }
+
+    function handleDrop(event: DragEvent<HTMLDivElement>) {
+        dragDepthRef.current = 0
+        setDraggingFiles(false)
+        if (!allowDrop || !hasDraggedFiles(event)) {
+            return
+        }
+        event.preventDefault()
+        const files = Array.from(event.dataTransfer?.files ?? [])
+        if (files.length > 0) {
+            setDroppedFiles({ id: ++dropSeqRef.current, files })
+        }
+    }
+
     return (
-        <div className={styles.root}>
+        <div
+            className={styles.root}
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+        >
+            <div
+                className={styles.dropOverlay}
+                data-visible={draggingFiles && allowDrop ? 'true' : 'false'}
+                aria-hidden="true"
+            >
+                <div className={styles.dropBox}>
+                    <Icon
+                        name="files"
+                        size={36}
+                        color="var(--color-text)"
+                        className={styles.dropIcon}
+                    />
+                    <p className={styles.dropText}>Отпустите файлы, чтобы прикрепить</p>
+                </div>
+            </div>
             <ChatHeader
                 chat={chat.data}
                 onOpenInfo={chat.data.is_saved ? undefined : () => openInfo(chat.data!)}
                 actions={
-                    <IconButton
-                        icon="menu-dot"
-                        aria-label="Действия с чатом"
-                        aria-haspopup="menu"
-                        isActive={!!menuAt}
-                        // нажатие не должно считаться кликом «снаружи» меню: кнопка сама открывает и закрывает его
-                        onMouseDown={(event) => event.stopPropagation()}
-                        onClick={(event) => {
-                            const rect = event.currentTarget.getBoundingClientRect()
-                            setMenuAt((current) =>
-                                current
-                                    ? null
-                                    : { x: rect.right, y: rect.bottom + 8, align: 'end' },
-                            )
-                        }}
-                    />
+                    <div className={styles.headerActions}>
+                        <IconButton
+                            icon="files"
+                            aria-label="Вложения"
+                            title="Вложения"
+                            isActive={attachmentsOpen}
+                            onClick={() => setAttachmentsOpen(true)}
+                        />
+                        <IconButton
+                            icon="menu-dot"
+                            aria-label="Действия с чатом"
+                            aria-haspopup="menu"
+                            isActive={!!menuAt}
+                            // нажатие не должно считаться кликом «снаружи» меню: кнопка сама открывает и закрывает его
+                            onMouseDown={(event) => event.stopPropagation()}
+                            onClick={(event) => {
+                                const rect = event.currentTarget.getBoundingClientRect()
+                                setMenuAt((current) =>
+                                    current
+                                        ? null
+                                        : { x: rect.right, y: rect.bottom + 8, align: 'end' },
+                                )
+                            }}
+                        />
+                    </div>
                 }
             />
-            <ChatActionsMenu chat={chat.data} position={menuAt} onClose={() => setMenuAt(null)} />
+            <ChatActionsMenu
+                chat={chat.data}
+                position={menuAt}
+                onClose={() => setMenuAt(null)}
+                onOpenAttachments={() => setAttachmentsOpen(true)}
+            />
+            <ChatAttachmentsModal
+                conversationId={conversationId}
+                open={attachmentsOpen}
+                onClose={() => setAttachmentsOpen(false)}
+                onJump={(id) => setJumpRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }))}
+            />
             <PinnedBar
                 pins={pinList}
                 canUnpin={canUnpin}
@@ -428,6 +526,7 @@ export function ChatWindow({ conversationId }: Props) {
                         isGroup={isGroup}
                         replyTo={replyTarget}
                         editing={editing}
+                        droppedFiles={droppedFiles}
                         onCancel={() => {
                             if (editing) {
                                 setEditing(null)

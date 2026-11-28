@@ -51,17 +51,16 @@ describe('ChatActionsMenu', () => {
         vi.unstubAllGlobals()
     })
 
-    it('a direct chat has info and read, but no leave', () => {
+    it('a direct chat has read, but no info or leave', () => {
         renderMenu(direct)
         expect(screen.queryByRole('menuitem', { name: 'Покинуть чат' })).toBeNull()
+        expect(screen.queryByRole('menuitem', { name: 'Сведения о чате' })).toBeNull()
 
         fireEvent.click(screen.getByRole('menuitem', { name: 'Прочитать чат' }))
         expect(fetchMock).toHaveBeenCalledWith(
             '/api/conversations/d1/read',
             expect.objectContaining({ body: '{"message_id":"m9"}' }),
         )
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Сведения о чате' }))
-        expect(useProfileCard.getState().userId).toBe('peer')
     })
 
     it('a member leaves the group after confirmation', async () => {

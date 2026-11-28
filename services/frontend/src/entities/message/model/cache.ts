@@ -5,7 +5,13 @@ import type { MessageEntity } from '@/shared/lib'
 
 import { MESSAGES_PAGE } from '../api/messages'
 import type { MessagesCursor } from '../api/messages'
-import type { LinkPreview, Message, MessageReaction, MessagesPage } from './types'
+import type {
+    LinkPreview,
+    Message,
+    MessageAttachment,
+    MessageReaction,
+    MessagesPage,
+} from './types'
 
 export const messagesKey = (conversationId: string) => ['messages', conversationId] as const
 
@@ -129,6 +135,7 @@ interface MessageEventData {
     entities?: MessageEntity[]
     is_silent?: boolean
     link_preview?: LinkPreview | null
+    attachments?: MessageAttachment[]
     emoji?: string
     added?: boolean
     reactions?: ReactionEventSummary[]
@@ -169,6 +176,9 @@ export function applyMessageEvent(
                     is_silent: data.is_silent ?? false,
                     reactions: [],
                     link_preview: data.link_preview ?? null,
+                    ...(data.attachments && data.attachments.length > 0
+                        ? { attachments: data.attachments }
+                        : {}),
                 })
             }
             break
@@ -187,6 +197,7 @@ export function applyMessageEvent(
                 content: null,
                 entities: [],
                 link_preview: null,
+                attachments: [],
                 is_deleted: true,
                 reactions: [],
             })

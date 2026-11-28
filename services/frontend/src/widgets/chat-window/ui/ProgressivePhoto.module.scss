@@ -1,0 +1,139 @@
+.wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+}
+
+.blur {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(14px);
+    transform: scale(1.14);
+    transition: opacity 240ms ease;
+    pointer-events: none;
+}
+
+.blurHidden {
+    opacity: 0;
+}
+
+.img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition:
+        opacity 220ms ease,
+        filter 340ms ease,
+        transform 340ms ease;
+}
+
+.imgLoaded {
+    opacity: 1;
+}
+
+.imgSpoiler {
+    filter: blur(22px) brightness(0.75);
+    transform: scale(1.16);
+}
+
+// мерцающая вуаль спойлера поверх размытого фото
+.spoilerVeil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.32));
+    pointer-events: none;
+}
+
+.spoilerPill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-full;
+    background-color: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(6px);
+}
+
+// плашка прогресса «M / N» + круглый вращающийся лоадер справа от счётчика
+.badge {
+    @include type(xs-regular);
+
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+
+    border-radius: $radius-full;
+    background-color: rgba(0, 0, 0, 0.56);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+}
+
+.counter {
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.ring {
+    display: block;
+    flex-shrink: 0;
+    animation: photo-ring-spin 900ms linear infinite;
+}
+
+.ringTrack {
+    stroke: rgba(255, 255, 255, 0.28);
+}
+
+.ringArc {
+    stroke: #fff;
+    transition: stroke-dashoffset 140ms linear;
+}
+
+@keyframes photo-ring-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blur,
+    .img,
+    .ringArc {
+        transition: none;
+    }
+
+    .ring {
+        animation: none;
+    }
+}

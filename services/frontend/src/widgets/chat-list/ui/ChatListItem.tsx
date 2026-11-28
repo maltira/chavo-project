@@ -9,7 +9,7 @@ import {
     useTypingUsers,
 } from '@/entities/conversation'
 import type { ConversationSummary } from '@/entities/conversation'
-import { isSystem, useDraft, useSystemText } from '@/entities/message'
+import { attachmentPreviewText, isSystem, useDraft, useSystemText } from '@/entities/message'
 import { usePresence, UserAvatar, useUser } from '@/entities/user'
 import { ChatActionsMenu } from '@/features/chat-actions'
 import { chatPath } from '@/shared/config'
@@ -39,7 +39,8 @@ function preview(chat: ConversationSummary, myId: string | undefined, systemText
     }
     const text = message.is_deleted
         ? 'Сообщение удалено'
-        : maskSpoilers(message.content ?? '', message.entities)
+        : maskSpoilers(message.content ?? '', message.entities).trim() ||
+          attachmentPreviewText(message.attachments)
     // в «Избранном» все сообщения свои - без «Вы:»
     return message.sender_id === myId && !chat.is_saved ? `Вы: ${text}` : text
 }

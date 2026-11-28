@@ -17,11 +17,13 @@ interface Props {
     chat: ConversationSummary
     position: MenuPosition | null
     onClose: () => void
+    // открыть раздел «Вложения» (фото и файлы чата)
+    onOpenAttachments?: () => void
 }
 
-// меню чата (правая кнопка в списке и «⋮» в шапке): сведения, прочитать, закреп, «без звука», архив,
+// меню чата (правая кнопка в списке и «⋮» в шапке): сведения, вложения, прочитать, закреп, «без звука», архив,
 // очистить историю, покинуть/удалить группу
-export function ChatActionsMenu({ chat, position, onClose }: Props) {
+export function ChatActionsMenu({ chat, position, onClose, onOpenAttachments }: Props) {
     const openInfo = useOpenChatInfo()
     const leave = useLeaveChat()
     const clear = useClearHistory()
@@ -38,10 +40,15 @@ export function ChatActionsMenu({ chat, position, onClose }: Props) {
     return (
         <>
             <ContextMenu position={position} onClose={onClose} aria-label="Действия с чатом">
-                {/* у «Избранного» сведений нет: собеседника нет */}
-                {!chat.is_saved && (
+                {/* сведения о чате - только для групп; в личном диалоге профиль открывается по шапке */}
+                {isGroup && (
                     <MenuItem icon="settings" onClick={() => openInfo(chat)}>
                         Сведения о чате
+                    </MenuItem>
+                )}
+                {onOpenAttachments && (
+                    <MenuItem icon="files" onClick={onOpenAttachments}>
+                        Вложения
                     </MenuItem>
                 )}
                 {chat.unread_count > 0 && last && (

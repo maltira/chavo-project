@@ -397,4 +397,183 @@ describe('MessageComposer', () => {
             reply_to_message_id: null,
         })
     })
+
+    it('uploads an attachment and allows sending without text', async () => {
+        const uploaded = {
+            id: 'att-1',
+            kind: 'file',
+            file_name: 'notes.pdf',
+            mime_type: 'application/pdf',
+            size_bytes: 2048,
+            url: '/api/media/attachments/att-1',
+            download_url: '/api/media/attachments/att-1?download=1',
+        }
+        class FakeXHR {
+            status = 201
+            responseText = JSON.stringify(uploaded)
+            upload: { onprogress: ((e: ProgressEvent) => void) | null } = { onprogress: null }
+            onload: (() => void) | null = null
+            onerror: (() => void) | null = null
+            onabort: (() => void) | null = null
+            open() {}
+            setRequestHeader() {}
+            abort() {}
+            send() {
+                queueMicrotask(() => this.onload?.())
+            }
+        }
+        vi.stubGlobal('XMLHttpRequest', FakeXHR)
+
+        renderWithProviders(<MessageComposer conversationId="c1" myId="me" onCancel={vi.fn()} />)
+        const input = screen.getByLabelText('Выбрать файлы') as HTMLInputElement
+        const file = new File(['hello pdf'], 'notes.pdf', { type: 'application/pdf' })
+        fireEvent.change(input, { target: { files: [file] } })
+
+        expect(await screen.findByText('notes.pdf')).toBeInTheDocument()
+        const sendBtn = screen.getByRole('button', { name: 'Отправить' })
+        await vi.waitFor(() => expect(sendBtn).not.toBeDisabled())
+
+        fireEvent.click(sendBtn)
+        await vi.waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                '/api/messages',
+                expect.objectContaining({ method: 'POST' }),
+            ),
+        )
+        const post = fetchMock.mock.calls.find(([url]) => url === '/api/messages')!
+        expect(JSON.parse(post[1].body as string)).toEqual({
+            conversation_id: 'c1',
+            content: '',
+            attachment_ids: ['att-1'],
+            reply_to_message_id: null,
+        })
+    })
+
+    it('opens PhotoViewer when clicking a staged image chip', async () => {
+        const uploaded = {
+            id: 'att-img-1',
+            kind: 'image',
+            file_name: '804.png',
+            mime_type: 'image/png',
+            size_bytes: 1024,
+            width: 800,
+            height: 600,
+            url: '/api/media/attachments/att-img-1',
+            thumb_url: '/api/media/attachments/att-img-1?variant=thumb',
+            download_url: '/api/media/attachments/att-img-1?download=1',
+        }
+        class FakeXHR {
+            status = 201
+            responseText = JSON.stringify(uploaded)
+            upload: { onprogress: ((e: ProgressEvent) => void) | null } = { onprogress: null }
+            onload: (() => void) | null = null
+            onerror: (() => void) | null = null
+            onabort: (() => void) | null = null
+            open() {}
+            setRequestHeader() {}
+            abort() {}
+            send() {
+                queueMicrotask(() => this.onload?.())
+            }
+        }
+        vi.stubGlobal('XMLHttpRequest', FakeXHR)
+
+        renderWithProviders(<MessageComposer conversationId="c1" myId="me" onCancel={vi.fn()} />)
+        const input = screen.getByLabelText('Выбрать файлы') as HTMLInputElement
+        const file = new File(['pngdata'], '804.png', { type: 'image/png' })
+        fireEvent.change(input, { target: { files: [file] } })
+
+        const previewBtn = await screen.findByRole('button', { name: 'Просмотреть 804.png' })
+        fireEvent.click(previewBtn)
+
+        expect(await screen.findByRole('dialog', { name: 'Фото' })).toBeInTheDocument()
+    })
+
+    it('removes permanently rejected files (415) automatically instead of leaving a broken chip', async () => {
+        class RejectXHR {
+            status = 415
+            responseText = JSON.stringify({
+                error: 'Этот тип файла не поддерживается',
+                reason: 'ATTACHMENT_FORBIDDEN',
+            })
+            upload: { onprogress: ((e: ProgressEvent) => void) | null } = { onprogress: null }
+            onload: (() => void) | null = null
+            onerror: (() => void) | null = null
+            onabort: (() => void) | null = null
+            open() {}
+            setRequestHeader() {}
+            abort() {}
+            send() {
+                queueMicrotask(() => this.onload?.())
+            }
+        }
+        vi.stubGlobal('XMLHttpRequest', RejectXHR)
+
+        renderWithProviders(<MessageComposer conversationId="c1" myId="me" onCancel={vi.fn()} />)
+        const input = screen.getByLabelText('Выбрать файлы') as HTMLInputElement
+        const file = new File(['<html></html>'], 'a2.html', { type: 'text/html' })
+        fireEvent.change(input, { target: { files: [file] } })
+
+        await vi.waitFor(() => expect(screen.queryByText('a2.html')).toBeNull())
+    })
+
+    it('marks an image as spoiler and sends spoiler_attachment_ids', async () => {
+        const uploaded = {
+            id: 'att-sp-1',
+            kind: 'image',
+            file_name: 'hidden.png',
+            mime_type: 'image/png',
+            size_bytes: 1024,
+            width: 800,
+            height: 600,
+            url: '/api/media/attachments/att-sp-1',
+            thumb_url: '/api/media/attachments/att-sp-1?variant=thumb',
+            download_url: '/api/media/attachments/att-sp-1?download=1',
+        }
+        class FakeXHR {
+            status = 201
+            responseText = JSON.stringify(uploaded)
+            upload: { onprogress: ((e: ProgressEvent) => void) | null } = { onprogress: null }
+            onload: (() => void) | null = null
+            onerror: (() => void) | null = null
+            onabort: (() => void) | null = null
+            open() {}
+            setRequestHeader() {}
+            abort() {}
+            send() {
+                queueMicrotask(() => this.onload?.())
+            }
+        }
+        vi.stubGlobal('XMLHttpRequest', FakeXHR)
+
+        renderWithProviders(<MessageComposer conversationId="c1" myId="me" onCancel={vi.fn()} />)
+        const input = screen.getByLabelText('Выбрать файлы') as HTMLInputElement
+        fireEvent.change(input, {
+            target: { files: [new File(['png'], 'hidden.png', { type: 'image/png' })] },
+        })
+
+        const spoilerBtn = await screen.findByRole('button', {
+            name: 'Скрыть под спойлером hidden.png',
+        })
+        fireEvent.click(spoilerBtn)
+
+        const sendBtn = screen.getByRole('button', { name: 'Отправить' })
+        await vi.waitFor(() => expect(sendBtn).not.toBeDisabled())
+        fireEvent.click(sendBtn)
+
+        await vi.waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                '/api/messages',
+                expect.objectContaining({ method: 'POST' }),
+            ),
+        )
+        const post = fetchMock.mock.calls.find(([url]) => url === '/api/messages')!
+        expect(JSON.parse(post[1].body as string)).toEqual({
+            conversation_id: 'c1',
+            content: '',
+            attachment_ids: ['att-sp-1'],
+            spoiler_attachment_ids: ['att-sp-1'],
+            reply_to_message_id: null,
+        })
+    })
 })

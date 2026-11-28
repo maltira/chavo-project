@@ -79,3 +79,44 @@ func TestLargeAvatarNames(t *testing.T) {
 		}
 	}
 }
+
+func TestAttachmentKeysAndSanitizeFileName(t *testing.T) {
+	img, thumb, err := NewAttachmentImageKeys()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileKey, err := NewAttachmentFileKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, good := range []string{img, thumb, fileKey} {
+		if !ValidAttachmentKey(good) {
+			t.Errorf("expected valid key: %q", good)
+		}
+	}
+	for _, bad := range []string{
+		"",
+		"avatars/" + strings.Repeat("a", 32) + ".jpg",
+		"attachments/../x.jpg",
+		"attachments/" + strings.Repeat("A", 32) + ".jpg",
+		"attachments/" + strings.Repeat("a", 32) + ".exe",
+		"attachments/short.bin",
+	} {
+		if ValidAttachmentKey(bad) {
+			t.Errorf("expected invalid key: %q", bad)
+		}
+	}
+	if got := SanitizeFileName(`C:\Users\me\secret\"report.pdf"`); got != "report.pdf" {
+		t.Fatalf("sanitize windows path: %q", got)
+	}
+	if got := SanitizeFileName("../../etc/passwd"); got != "passwd" {
+		t.Fatalf("sanitize traversal: %q", got)
+	}
+	if got := SanitizeFileName("   \x00\n  "); got != "file" {
+		t.Fatalf("sanitize empty: %q", got)
+	}
+	long := strings.Repeat("а", 250) + ".docx"
+	if got := SanitizeFileName(long); !strings.HasSuffix(got, ".docx") || len([]rune(got)) > MaxAttachmentFileNameRunes {
+		t.Fatalf("sanitize long: %q (%d runes)", got, len([]rune(got)))
+	}
+}

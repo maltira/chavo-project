@@ -155,10 +155,12 @@ func New() (*App, error) {
 		return nil, err
 	}
 	previews := linkpreview.NewFetcher(linkpreview.NewRedisCache(rdb), log).WithSigningSecret(cfg.JWTSecret)
+	attSigner := media.NewSigner(cfg.JWTSecret)
 	sessions := auth.NewRedisSessions(rdb)
 	evRouter := events.NewRouter(a.hub, a.presence, profiles, events.DefaultOptions(), log).
 		WithSessions(sessions).
-		WithImageProxy(previews)
+		WithImageProxy(previews).
+		WithAttachmentSigner(attSigner)
 	evRouter.SetMembershipCache(typingSvc)
 	a.consumer = events.NewConsumer(cfg.KafkaBrokers, evRouter, log)
 
@@ -191,6 +193,7 @@ func New() (*App, error) {
 		Limits:                limits,
 		WS:                    wsHandler.Handle,
 		Media:                 store,
+		AttachmentSigner:      attSigner,
 		Previews:              previews,
 		TrustedProxies:        cfg.TrustedProxies,
 		Log:                   log,
@@ -204,7 +207,7 @@ func New() (*App, error) {
 		Addr:              ":" + cfg.Port,
 		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
-		ReadTimeout:       30 * time.Second,
+		ReadTimeout:       60 * time.Second,
 		IdleTimeout:       120 * time.Second,
 	}
 	return a, nil

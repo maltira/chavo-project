@@ -106,6 +106,33 @@ type Message struct {
 	Reactions []ReactionSummary `json:"reactions"`
 	// LinkPreview - превью ссылки (OpenGraph), если есть
 	LinkPreview *LinkPreview `json:"link_preview,omitempty"`
+	// Attachments - вложения сообщения (фото, альбомы, файлы)
+	Attachments []Attachment `json:"attachments,omitempty"`
+}
+
+// Attachment - вложение, привязанное к сообщению (или ожидающее отправки)
+type Attachment struct {
+	ID         uuid.UUID `json:"id"`
+	Kind       string    `json:"kind"`
+	ObjectKey  string    `json:"object_key"`
+	ThumbKey   *string   `json:"thumb_key,omitempty"`
+	FileName   string    `json:"file_name"`
+	MimeType   string    `json:"mime_type"`
+	SizeBytes  int64     `json:"size_bytes"`
+	Width      *int      `json:"width,omitempty"`
+	Height     *int      `json:"height,omitempty"`
+	BlurData   *string   `json:"blur_data,omitempty"`
+	IsSpoiler  bool      `json:"is_spoiler,omitempty"`
+	DurationMs *int      `json:"duration_ms,omitempty"`
+	Waveform   []int     `json:"waveform,omitempty"`
+}
+
+// ConversationAttachment - элемент галереи/списка вложений чата с привязкой к сообщению
+type ConversationAttachment struct {
+	Attachment Attachment
+	MessageID  uuid.UUID
+	SenderID   uuid.UUID
+	CreatedAt  time.Time
 }
 
 // LinkPreview - карточка OpenGraph-превью ссылки, привязанная к сообщению

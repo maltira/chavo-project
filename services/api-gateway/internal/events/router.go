@@ -87,6 +87,11 @@ type ImageProxySigner interface {
 	ProxyImageURL(rawURL string) string
 }
 
+// AttachmentURLSigner подписывает URL вложений сообщений перед отправкой в WS
+type AttachmentURLSigner interface {
+	AttachmentURL(id, variant string, download bool) string
+}
+
 type envelope struct {
 	EventID    string          `json:"event_id"`
 	EventType  string          `json:"event_type"`
@@ -137,6 +142,7 @@ type Router struct {
 	sessions   SessionRevoker
 	membership MembershipCache
 	imgProxy   ImageProxySigner
+	attSigner  AttachmentURLSigner
 	log        *zap.Logger
 	maxAge     time.Duration
 	seen       *dedup
@@ -165,6 +171,12 @@ func (r *Router) WithSessions(sessions SessionRevoker) *Router {
 // WithImageProxy подключает подпись и проксирование og:image в WS-событиях сообщений.
 func (r *Router) WithImageProxy(signer ImageProxySigner) *Router {
 	r.imgProxy = signer
+	return r
+}
+
+// WithAttachmentSigner подключает подпись URL вложений в WS-событиях сообщений.
+func (r *Router) WithAttachmentSigner(signer AttachmentURLSigner) *Router {
+	r.attSigner = signer
 	return r
 }
 
@@ -311,6 +323,35 @@ func (r *Router) frame(ev envelope) ([]byte, error) {
 					if rewritten, err := json.Marshal(lp); err == nil {
 						data["link_preview"] = rewritten
 					}
+				}
+			}
+		}
+		if rawAtts, ok := data["attachments"]; ok && len(rawAtts) > 0 && string(rawAtts) != "null" {
+			var atts []map[string]any
+			if err := json.Unmarshal(rawAtts, &atts); err == nil {
+				for _, att := range atts {
+					id, _ := att["id"].(string)
+					thumbKey, _ := att["thumb_key"].(string)
+					delete(att, "object_key")
+					delete(att, "thumb_key")
+					if id != "" {
+						if r.attSigner != nil {
+							att["url"] = r.attSigner.AttachmentURL(id, "", false)
+							att["download_url"] = r.attSigner.AttachmentURL(id, "", true)
+							if thumbKey != "" {
+								att["thumb_url"] = r.attSigner.AttachmentURL(id, "thumb", false)
+							}
+						} else {
+							att["url"] = "/api/media/attachments/" + id
+							att["download_url"] = "/api/media/attachments/" + id + "?download=1"
+							if thumbKey != "" {
+								att["thumb_url"] = "/api/media/attachments/" + id + "?variant=thumb"
+							}
+						}
+					}
+				}
+				if rewritten, err := json.Marshal(atts); err == nil {
+					data["attachments"] = rewritten
 				}
 			}
 		}

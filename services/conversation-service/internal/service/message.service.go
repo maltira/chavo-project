@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
+	"github.com/maltira/chavo-project-backend/proto/media"
 	"github.com/maltira/chavo-project-backend/services/conversation-service/internal/apperror"
 	"github.com/maltira/chavo-project-backend/services/conversation-service/internal/client/userclient"
 	"github.com/maltira/chavo-project-backend/services/conversation-service/internal/events"
@@ -31,6 +32,10 @@ type SendMessageInput struct {
 	IsSilent bool
 	// LinkPreview - OpenGraph-превью ссылки, сформированное шлюзом
 	LinkPreview *models.LinkPreview
+	// AttachmentIDs - id предварительно загруженных вложений (до media.MaxAttachmentsPerMessage)
+	AttachmentIDs []uuid.UUID
+	// SpoilerAttachmentIDs - id вложений из AttachmentIDs, которые отправляются под спойлером
+	SpoilerAttachmentIDs []uuid.UUID
 }
 
 // ListMessagesQuery - параметры постраничного чтения истории; задаётся не более одного курсора
@@ -67,18 +72,26 @@ type MessageService interface {
 	// реакции на сообщения: добавить или снять свою реакцию
 	AddReaction(ctx context.Context, userID, messageID uuid.UUID, emoji string) ([]models.ReactionSummary, error)
 	RemoveReaction(ctx context.Context, userID, messageID uuid.UUID, emoji string) ([]models.ReactionSummary, error)
+
+	// вложения сообщений (фото, альбомы, файлы)
+	CreateAttachment(ctx context.Context, uploaderID uuid.UUID, in CreateAttachmentInput) (*models.Attachment, error)
+	GetAttachment(ctx context.Context, viewerID, attachmentID uuid.UUID) (*models.Attachment, error)
+	GetAttachmentInternal(ctx context.Context, attachmentID uuid.UUID) (*models.Attachment, error)
+	DeletePendingAttachment(ctx context.Context, uploaderID, attachmentID uuid.UUID) (string, *string, error)
+	ListConversationAttachments(ctx context.Context, userID, convID uuid.UUID, kind string, beforeID *uuid.UUID, limit int) ([]models.ConversationAttachment, *uuid.UUID, error)
 }
 
 type messageService struct {
-	db        *repository.DB
-	convs     repository.ConversationRepository
-	msgs      repository.MessageRepository
-	pins      repository.PinRepository
-	reactions repository.ReactionRepository
-	outbox    repository.OutboxRepository
-	users     userclient.Client
-	cipher    *crypto.Cipher
-	log       *zap.Logger
+	db          *repository.DB
+	convs       repository.ConversationRepository
+	msgs        repository.MessageRepository
+	pins        repository.PinRepository
+	reactions   repository.ReactionRepository
+	attachments repository.AttachmentRepository
+	outbox      repository.OutboxRepository
+	users       userclient.Client
+	cipher      *crypto.Cipher
+	log         *zap.Logger
 }
 
 func NewMessageService(
@@ -92,11 +105,22 @@ func NewMessageService(
 	cipher *crypto.Cipher,
 	log *zap.Logger,
 ) MessageService {
-	return &messageService{db: db, convs: convs, msgs: msgs, pins: pins, reactions: reactions, outbox: outbox, users: users, cipher: cipher, log: log}
+	return &messageService{
+		db: db, convs: convs, msgs: msgs, pins: pins, reactions: reactions,
+		attachments: repository.NewAttachmentRepository(),
+		outbox: outbox, users: users, cipher: cipher, log: log,
+	}
 }
 
 func validateContent(content string) error {
 	if strings.TrimSpace(content) == "" || utf8.RuneCountInString(content) > maxMessageLength {
+		return apperror.ErrIncorrectData
+	}
+	return nil
+}
+
+func validateOptionalContent(content string) error {
+	if utf8.RuneCountInString(content) > maxMessageLength {
 		return apperror.ErrIncorrectData
 	}
 	return nil
@@ -194,12 +218,19 @@ func recordToModel(c *crypto.Cipher, rec *repository.MessageRecord) (*models.Mes
 	}
 	// у системного и удалённого сообщения текста, разметки и превью нет
 	if rec.DeletedAt == nil && rec.Kind != models.MessageSystem {
-		plain, err := c.Decrypt(rec.ContentEnc)
-		if err != nil {
-			return nil, err
+		var err error
+		if len(rec.ContentEnc) > 0 {
+			plain, decErr := c.Decrypt(rec.ContentEnc)
+			if decErr != nil {
+				return nil, decErr
+			}
+			text := string(plain)
+			m.Content = &text
+		} else {
+			// сообщение только с вложениями без подписи: пустая строка (nil - признак удалённого)
+			empty := ""
+			m.Content = &empty
 		}
-		text := string(plain)
-		m.Content = &text
 
 		if m.Entities, err = decryptEntities(c, rec.EntitiesEnc, rec.Entities); err != nil {
 			return nil, err
@@ -215,16 +246,38 @@ func (s *messageService) Send(ctx context.Context, senderID uuid.UUID, in SendMe
 	if (in.ConversationID == nil) == (in.RecipientID == nil) {
 		return nil, apperror.ErrIncorrectData
 	}
-	if err := validateContent(in.Content); err != nil {
-		return nil, err
+	attIDs := uniqueIDs(in.AttachmentIDs)
+	if len(attIDs) > media.MaxAttachmentsPerMessage {
+		return nil, apperror.ErrIncorrectData
 	}
-	entities, err := normalizeEntities(in.Content, in.Entities)
-	if err != nil {
-		return nil, err
+	hasAttachments := len(attIDs) > 0
+	if hasAttachments {
+		if err := validateOptionalContent(in.Content); err != nil {
+			return nil, err
+		}
+	} else {
+		if err := validateContent(in.Content); err != nil {
+			return nil, err
+		}
 	}
-	linkPreview, err := validateLinkPreview(in.LinkPreview)
-	if err != nil {
-		return nil, err
+	hasText := strings.TrimSpace(in.Content) != ""
+	var (
+		entities    []models.Entity
+		linkPreview *models.LinkPreview
+		err         error
+	)
+	if hasText {
+		entities, err = normalizeEntities(in.Content, in.Entities)
+		if err != nil {
+			return nil, err
+		}
+		linkPreview, err = validateLinkPreview(in.LinkPreview)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		in.Content = ""
+		entities = []models.Entity{}
 	}
 	mentionedIDs := extractMentionUserIDs(entities)
 
@@ -255,9 +308,12 @@ func (s *messageService) Send(ctx context.Context, senderID uuid.UUID, in SendMe
 		}
 	}
 
-	enc, err := s.cipher.Encrypt([]byte(in.Content))
-	if err != nil {
-		return nil, err
+	var enc []byte
+	if hasText {
+		enc, err = s.cipher.Encrypt([]byte(in.Content))
+		if err != nil {
+			return nil, err
+		}
 	}
 	entitiesEnc, err := encryptEntities(s.cipher, entities)
 	if err != nil {
@@ -295,8 +351,17 @@ func (s *messageService) Send(ctx context.Context, senderID uuid.UUID, in SendMe
 			EntitiesEnc:      entitiesEnc,
 			IsSilent:         in.IsSilent,
 			LinkPreviewEnc:   linkPreviewEnc,
+			HasAttachments:   hasAttachments,
 		}
 		if err = s.msgs.Create(ctx, tx, rec); err != nil {
+			return err
+		}
+		spoilerSet := make(map[uuid.UUID]bool, len(in.SpoilerAttachmentIDs))
+		for _, sid := range in.SpoilerAttachmentIDs {
+			spoilerSet[sid] = true
+		}
+		boundAttachments, err := s.attachments.BindToMessage(ctx, tx, senderID, convID, rec.ID, attIDs, spoilerSet)
+		if err != nil {
 			return err
 		}
 		if len(mentionedIDs) > 0 {
@@ -312,7 +377,7 @@ func (s *messageService) Send(ctx context.Context, senderID uuid.UUID, in SendMe
 		if err != nil {
 			return err
 		}
-		if err = s.publish(ctx, tx, events.TopicMessageEvents, convID, events.TypeMessageCreated, events.MessageCreatedPayload{
+		payload := events.MessageCreatedPayload{
 			ConversationID:   convID,
 			MessageID:        rec.ID,
 			SenderID:         senderID,
@@ -324,7 +389,13 @@ func (s *messageService) Send(ctx context.Context, senderID uuid.UUID, in SendMe
 			EntitiesEnc:      entitiesEnc,
 			IsSilent:         in.IsSilent,
 			LinkPreviewEnc:   linkPreviewEnc,
-		}); err != nil {
+			Attachments:      boundAttachments,
+		}
+		if !hasText {
+			empty := ""
+			payload.Content = &empty
+		}
+		if err = s.publish(ctx, tx, events.TopicMessageEvents, convID, events.TypeMessageCreated, payload); err != nil {
 			return err
 		}
 
@@ -332,7 +403,7 @@ func (s *messageService) Send(ctx context.Context, senderID uuid.UUID, in SendMe
 		result = &models.Message{
 			ID: rec.ID, ConversationID: convID, SenderID: senderID, Content: &content, Kind: models.MessageUser,
 			ReplyToMessageID: in.ReplyToMessageID, CreatedAt: rec.CreatedAt, Entities: entities, IsSilent: in.IsSilent,
-			LinkPreview: linkPreview,
+			LinkPreview: linkPreview, Attachments: boundAttachments,
 		}
 		return nil
 	})
@@ -495,29 +566,45 @@ func (s *messageService) ListPage(ctx context.Context, userID, convID uuid.UUID,
 	if err := s.attachReactions(ctx, q, items, userID); err != nil {
 		return nil, err
 	}
+	if err := s.attachMedia(ctx, q, items); err != nil {
+		return nil, err
+	}
 	return &models.MessagePage{Items: items, HasOlder: hasOlder, HasNewer: hasNewer}, nil
 }
 
 func (s *messageService) Edit(ctx context.Context, userID, messageID uuid.UUID, content string, entities []models.Entity, linkPreviewIn ...*models.LinkPreview) (*models.Message, error) {
-	if err := validateContent(content); err != nil {
+	if err := validateOptionalContent(content); err != nil {
 		return nil, err
 	}
-	entities, err := normalizeEntities(content, entities)
-	if err != nil {
-		return nil, err
-	}
-	var rawPreview *models.LinkPreview
-	if len(linkPreviewIn) > 0 {
-		rawPreview = linkPreviewIn[0]
-	}
-	linkPreview, err := validateLinkPreview(rawPreview)
-	if err != nil {
-		return nil, err
+	hasText := strings.TrimSpace(content) != ""
+	var (
+		linkPreview *models.LinkPreview
+		err         error
+	)
+	if hasText {
+		entities, err = normalizeEntities(content, entities)
+		if err != nil {
+			return nil, err
+		}
+		var rawPreview *models.LinkPreview
+		if len(linkPreviewIn) > 0 {
+			rawPreview = linkPreviewIn[0]
+		}
+		linkPreview, err = validateLinkPreview(rawPreview)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		content = ""
+		entities = []models.Entity{}
 	}
 	mentionedIDs := extractMentionUserIDs(entities)
-	enc, err := s.cipher.Encrypt([]byte(content))
-	if err != nil {
-		return nil, err
+	var enc []byte
+	if hasText {
+		enc, err = s.cipher.Encrypt([]byte(content))
+		if err != nil {
+			return nil, err
+		}
 	}
 	entitiesEnc, err := encryptEntities(s.cipher, entities)
 	if err != nil {
@@ -547,6 +634,10 @@ func (s *messageService) Edit(ctx context.Context, userID, messageID uuid.UUID, 
 		if rec.DeletedAt != nil {
 			return apperror.ErrMessageDeleted
 		}
+		// очистить подпись до пустой строки можно только у сообщения с вложениями
+		if !hasText && !rec.HasAttachments {
+			return apperror.ErrIncorrectData
+		}
 
 		updatedAt, err := s.msgs.Update(ctx, tx, messageID, enc, entitiesEnc, linkPreviewEnc)
 		if err != nil {
@@ -564,7 +655,7 @@ func (s *messageService) Edit(ctx context.Context, userID, messageID uuid.UUID, 
 		if len(entitiesEnc) == 0 {
 			plainEntities = []models.Entity{}
 		}
-		if err = s.publish(ctx, tx, events.TopicMessageEvents, rec.ConversationID, events.TypeMessageUpdated, events.MessageUpdatedPayload{
+		updPayload := events.MessageUpdatedPayload{
 			ConversationID: rec.ConversationID,
 			MessageID:      messageID,
 			SenderID:       userID,
@@ -574,7 +665,12 @@ func (s *messageService) Edit(ctx context.Context, userID, messageID uuid.UUID, 
 			EntitiesEnc:    entitiesEnc,
 			Entities:       plainEntities,
 			LinkPreviewEnc: linkPreviewEnc,
-		}); err != nil {
+		}
+		if !hasText {
+			empty := ""
+			updPayload.Content = &empty
+		}
+		if err = s.publish(ctx, tx, events.TopicMessageEvents, rec.ConversationID, events.TypeMessageUpdated, updPayload); err != nil {
 			return err
 		}
 
@@ -582,10 +678,15 @@ func (s *messageService) Edit(ctx context.Context, userID, messageID uuid.UUID, 
 		if err != nil {
 			return err
 		}
+		attsByMsg, err := s.attachments.ListByMessages(ctx, tx, []uuid.UUID{messageID})
+		if err != nil {
+			return err
+		}
 		result = &models.Message{
 			ID: rec.ID, ConversationID: rec.ConversationID, SenderID: rec.SenderID, Content: &content,
 			ReplyToMessageID: rec.ReplyToMessageID, IsEdited: true, CreatedAt: rec.CreatedAt, UpdatedAt: updatedAt,
 			Entities: entities, IsSilent: rec.IsSilent, Reactions: byMsg[messageID], LinkPreview: linkPreview,
+			Attachments: attsByMsg[messageID],
 		}
 		return nil
 	})
@@ -612,6 +713,11 @@ func (s *messageService) Get(ctx context.Context, userID, messageID uuid.UUID) (
 			return nil, err
 		}
 		m.Reactions = byMsg[m.ID]
+		attsByMsg, err := s.attachments.ListByMessages(ctx, q, []uuid.UUID{m.ID})
+		if err != nil {
+			return nil, err
+		}
+		m.Attachments = attsByMsg[m.ID]
 	}
 	return m, nil
 }

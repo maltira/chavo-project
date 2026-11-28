@@ -170,7 +170,60 @@ func toMessage(m *models.Message) *conversationv1.Message {
 		IsSilent:            m.IsSilent,
 		Reactions:           toReactions(m.Reactions),
 		LinkPreview:         toLinkPreview(m.LinkPreview),
+		Attachments:         toAttachments(m.Attachments),
 	}
+}
+
+func optInt32(v *int) *int32 {
+	if v == nil {
+		return nil
+	}
+	x := int32(*v)
+	return &x
+}
+
+func optInt(v *int32) *int {
+	if v == nil {
+		return nil
+	}
+	x := int(*v)
+	return &x
+}
+
+func toAttachment(a *models.Attachment) *conversationv1.MessageAttachment {
+	if a == nil {
+		return nil
+	}
+	var wf []int32
+	if len(a.Waveform) > 0 {
+		wf = make([]int32, len(a.Waveform))
+		for i, v := range a.Waveform {
+			wf[i] = int32(v)
+		}
+	}
+	return &conversationv1.MessageAttachment{
+		Id:         a.ID.String(),
+		Kind:       a.Kind,
+		ObjectKey:  a.ObjectKey,
+		ThumbKey:   a.ThumbKey,
+		FileName:   a.FileName,
+		MimeType:   a.MimeType,
+		SizeBytes:  a.SizeBytes,
+		Width:      optInt32(a.Width),
+		Height:     optInt32(a.Height),
+		BlurData:   a.BlurData,
+		IsSpoiler:  a.IsSpoiler,
+		DurationMs: optInt32(a.DurationMs),
+		Waveform:   wf,
+	}
+}
+
+func toAttachments(in []models.Attachment) []*conversationv1.MessageAttachment {
+	out := make([]*conversationv1.MessageAttachment, len(in))
+	for i := range in {
+		out[i] = toAttachment(&in[i])
+	}
+	return out
 }
 
 func toLinkPreview(lp *models.LinkPreview) *conversationv1.LinkPreview {

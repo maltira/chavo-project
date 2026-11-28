@@ -10,8 +10,11 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"path"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 const (
@@ -19,19 +22,31 @@ const (
 	URLPrefix = "/media/"
 	// AvatarsDir - каталог аватарок: и префикс ключа в хранилище, и часть пути
 	AvatarsDir = "avatars/"
+	// AttachmentsDir - каталог вложений сообщений в объектном хранилище
+	AttachmentsDir = "attachments/"
 	// AvatarExt - аватарка всегда перекодируется в JPEG
 	AvatarExt = ".jpg"
 	// MaxAvatarHistory - сколько последних фото хранится в истории аватарок профиля или группы (с текущим);
 	// старые сверх этого удаляются вместе с файлами
 	MaxAvatarHistory = 5
+	// MaxAttachmentsPerMessage - предел вложений в одном сообщении (альбом до 10 фото или до 10 файлов)
+	MaxAttachmentsPerMessage = 10
+	// MaxAttachmentFileNameRunes - предел длины отображаемого имени файла
+	MaxAttachmentFileNameRunes = 180
+
+	AttachmentKindImage = "image"
+	AttachmentKindFile  = "file"
 )
 
 var (
-	ErrInvalidAvatarURL = errors.New("invalid avatar url")
+	ErrInvalidAvatarURL     = errors.New("invalid avatar url")
+	ErrInvalidAttachmentKey = errors.New("invalid attachment key")
 
 	avatarName = regexp.MustCompile(`^[0-9a-f]{32}\.jpg$`)
 	// avatarFile - маленький или крупный файл аватарки: то, что отдаёт GET /media/avatars/<имя>
 	avatarFile = regexp.MustCompile(`^[0-9a-f]{32}(_l)?\.jpg$`)
+	// attachmentKey - ключ объекта вложения в хранилище: attachments/<32 hex>(.jpg|_thumb.jpg|.bin)
+	attachmentKey = regexp.MustCompile(`^attachments/[0-9a-f]{32}(_thumb\.jpg|\.jpg|\.bin)$`)
 )
 
 // LargeSuffix - суффикс имени крупной версии аватарки
@@ -87,4 +102,74 @@ func NormalizeAvatarURL(url string) (*string, error) {
 		return nil, ErrInvalidAvatarURL
 	}
 	return &url, nil
+}
+
+// NewAttachmentImageKeys возвращает пару ключей в хранилище для фото и его превью
+func NewAttachmentImageKeys() (objectKey, thumbKey string, err error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", "", err
+	}
+	id := hex.EncodeToString(b)
+	return AttachmentsDir + id + ".jpg", AttachmentsDir + id + "_thumb.jpg", nil
+}
+
+// NewAttachmentFileKey возвращает случайный ключ в хранилище для файла-документа
+func NewAttachmentFileKey() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return AttachmentsDir + hex.EncodeToString(b) + ".bin", nil
+}
+
+// ValidAttachmentKey проверяет формат ключа вложения, выданного Gateway
+func ValidAttachmentKey(key string) bool {
+	return attachmentKey.MatchString(key)
+}
+
+// ValidAttachmentKind проверяет допустимый тип вложения (этап 4.1: image и file)
+func ValidAttachmentKind(kind string) bool {
+	return kind == AttachmentKindImage || kind == AttachmentKindFile
+}
+
+// SanitizeFileName очищает имя файла от путей, управляющих символов и обрезает до допустимой длины
+func SanitizeFileName(raw string) string {
+	// убираем возможные пути Windows и POSIX
+	s := strings.ReplaceAll(raw, `\`, "/")
+	s = path.Base(strings.TrimSpace(s))
+	if s == "." || s == "/" || s == ".." {
+		s = ""
+	}
+	var b strings.Builder
+	b.Grow(len(s))
+	for _, r := range s {
+		if unicode.IsControl(r) || r == '/' || r == '\\' || r == '"' {
+			continue
+		}
+		b.WriteRune(r)
+	}
+	cleaned := strings.TrimSpace(b.String())
+	if cleaned == "" {
+		return "file"
+	}
+	if utf8.RuneCountInString(cleaned) > MaxAttachmentFileNameRunes {
+		ext := path.Ext(cleaned)
+		extRunes := utf8.RuneCountInString(ext)
+		if extRunes > 20 || extRunes >= MaxAttachmentFileNameRunes {
+			ext = ""
+			extRunes = 0
+		}
+		base := strings.TrimSuffix(cleaned, ext)
+		runes := []rune(base)
+		keep := MaxAttachmentFileNameRunes - extRunes
+		if keep < 1 {
+			keep = 1
+		}
+		if len(runes) > keep {
+			runes = runes[:keep]
+		}
+		cleaned = strings.TrimSpace(string(runes)) + ext
+	}
+	return cleaned
 }

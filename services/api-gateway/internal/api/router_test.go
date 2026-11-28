@@ -34,6 +34,7 @@ import (
 	"github.com/maltira/chavo-project-backend/proto/grpcx"
 	"github.com/maltira/chavo-project-backend/services/api-gateway/internal/api"
 	"github.com/maltira/chavo-project-backend/services/api-gateway/internal/auth"
+	"github.com/maltira/chavo-project-backend/services/api-gateway/internal/media"
 	"github.com/maltira/chavo-project-backend/services/api-gateway/internal/profile"
 	"github.com/maltira/chavo-project-backend/services/api-gateway/internal/ratelimit"
 	"github.com/maltira/chavo-project-backend/services/api-gateway/internal/reqctx"
@@ -374,11 +375,16 @@ func (u *fakeUsers) UserExists(_ context.Context, req *userv1.UserExistsRequest)
 
 type fakeConversations struct {
 	conversationv1.UnimplementedConversationServiceServer
+	conversationv1.UnimplementedConversationInternalServiceServer
 	sendErr error
 	mu      sync.Mutex
 	avatars map[string]string      // группа -> путь текущей аватарки
 	admins  map[string]string      // группа -> её админ
 	history map[string][]fakePhoto // группа -> история аватарок, новые первыми
+	// attachments - загруженные вложения по id
+	attachments map[string]*conversationv1.MessageAttachment
+	// attachmentOwners - владелец pending-вложения
+	attachmentOwners map[string]string
 	// lastArchived - фильтр архива в последнем ListConversations
 	lastArchived bool
 	// lastForEveryone - for_everyone последнего DeleteConversation
@@ -656,6 +662,53 @@ func (f *fakeConversations) ClearGroupProfileCover(ctx context.Context, req *con
 	return &conversationv1.ClearGroupProfileCoverResponse{}, nil
 }
 
+func (f *fakeConversations) CreateAttachment(ctx context.Context, req *conversationv1.CreateAttachmentRequest) (*conversationv1.CreateAttachmentResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	id := uuid.NewString()
+	att := &conversationv1.MessageAttachment{
+		Id: id, Kind: req.GetKind(), ObjectKey: req.GetObjectKey(), ThumbKey: req.ThumbKey,
+		FileName: req.GetFileName(), MimeType: req.GetMimeType(), SizeBytes: req.GetSizeBytes(),
+		Width: req.Width, Height: req.Height,
+	}
+	f.attachments[id] = att
+	f.attachmentOwners[id] = grpcx.IncomingUserID(ctx)
+	return &conversationv1.CreateAttachmentResponse{Attachment: att}, nil
+}
+
+func (f *fakeConversations) GetAttachment(ctx context.Context, req *conversationv1.GetAttachmentRequest) (*conversationv1.GetAttachmentResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	att, ok := f.attachments[req.GetAttachmentId()]
+	if !ok || f.attachmentOwners[req.GetAttachmentId()] != grpcx.IncomingUserID(ctx) {
+		return nil, grpcx.Error(codes.NotFound, "", "Запись не найдена")
+	}
+	return &conversationv1.GetAttachmentResponse{Attachment: att}, nil
+}
+
+func (f *fakeConversations) GetAttachmentInternal(_ context.Context, req *conversationv1.GetAttachmentInternalRequest) (*conversationv1.GetAttachmentInternalResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	att, ok := f.attachments[req.GetAttachmentId()]
+	if !ok {
+		return nil, grpcx.Error(codes.NotFound, "", "Запись не найдена")
+	}
+	return &conversationv1.GetAttachmentInternalResponse{Attachment: att}, nil
+}
+
+func (f *fakeConversations) DeletePendingAttachment(ctx context.Context, req *conversationv1.DeletePendingAttachmentRequest) (*conversationv1.DeletePendingAttachmentResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	id := req.GetAttachmentId()
+	att, ok := f.attachments[id]
+	if !ok || f.attachmentOwners[id] != grpcx.IncomingUserID(ctx) {
+		return nil, grpcx.Error(codes.NotFound, "", "Запись не найдена")
+	}
+	delete(f.attachments, id)
+	delete(f.attachmentOwners, id)
+	return &conversationv1.DeletePendingAttachmentResponse{ObjectKey: att.GetObjectKey(), ThumbKey: att.ThumbKey}, nil
+}
+
 // ── окружение теста ───────────────────────────────────
 
 type env struct {
@@ -695,8 +748,11 @@ func newEnvWithLimits(t *testing.T, limits api.Limits) *env {
 		sessions: &fakeSessions{owners: map[string]string{}},
 		cache:    &fakeCache{set: map[string]bool{}},
 		seen:     &seenMD{},
-		convs:    &fakeConversations{avatars: map[string]string{}, admins: map[string]string{}, history: map[string][]fakePhoto{}},
-		media:    &memStore{objects: map[string][]byte{}},
+		convs: &fakeConversations{
+			avatars: map[string]string{}, admins: map[string]string{}, history: map[string][]fakePhoto{},
+			attachments: map[string]*conversationv1.MessageAttachment{}, attachmentOwners: map[string]string{},
+		},
+		media: &memStore{objects: map[string][]byte{}},
 	}
 	e.users = &fakeUsers{seen: e.seen, profiles: map[string]bool{}, avatars: map[string]string{}, history: map[string][]fakePhoto{}}
 
@@ -706,6 +762,7 @@ func newEnvWithLimits(t *testing.T, limits api.Limits) *env {
 	userv1.RegisterUserServiceServer(srv, e.users)
 	userv1.RegisterUserInternalServiceServer(srv, e.users)
 	conversationv1.RegisterConversationServiceServer(srv, e.convs)
+	conversationv1.RegisterConversationInternalServiceServer(srv, e.convs)
 	go func() { _ = srv.Serve(lis) }()
 	t.Cleanup(srv.Stop)
 
@@ -721,16 +778,18 @@ func newEnvWithLimits(t *testing.T, limits api.Limits) *env {
 
 	log := zap.NewNop()
 	router, err := api.NewRouter(api.Deps{
-		Auth:           authv1.NewAuthServiceClient(conn),
-		Users:          userv1.NewUserServiceClient(conn),
-		Conversations:  conversationv1.NewConversationServiceClient(conn),
-		Verifier:       auth.NewVerifier(secret, e.sessions),
-		Profiles:       profile.NewGate(e.cache, userv1.NewUserInternalServiceClient(conn), log),
-		Limiter:        ratelimit.New(&memCounter{counts: map[string]int64{}}),
-		Limits:         limits,
-		Media:          e.media,
-		TrustedProxies: []string{"10.0.0.0/8"},
-		Log:            log,
+		Auth:                  authv1.NewAuthServiceClient(conn),
+		Users:                 userv1.NewUserServiceClient(conn),
+		Conversations:         conversationv1.NewConversationServiceClient(conn),
+		ConversationsInternal: conversationv1.NewConversationInternalServiceClient(conn),
+		Verifier:              auth.NewVerifier(secret, e.sessions),
+		Profiles:              profile.NewGate(e.cache, userv1.NewUserInternalServiceClient(conn), log),
+		Limiter:               ratelimit.New(&memCounter{counts: map[string]int64{}}),
+		Limits:                limits,
+		Media:                 e.media,
+		AttachmentSigner:      media.NewSigner(secret),
+		TrustedProxies:        []string{"10.0.0.0/8"},
+		Log:                   log,
 	})
 	if err != nil {
 		t.Fatal(err)

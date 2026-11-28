@@ -190,6 +190,8 @@ type messageJSON struct {
 	Reactions []reactionJSON `json:"reactions"`
 	// превью ссылки (OpenGraph), если есть
 	LinkPreview *linkPreviewJSON `json:"link_preview,omitempty"`
+	// вложения сообщения (фото, альбомы, файлы)
+	Attachments []attachmentJSON `json:"attachments,omitempty"`
 }
 
 type linkPreviewJSON struct {
@@ -307,6 +309,7 @@ func (h *Handler) toMessage(m *conversationv1.Message) *messageJSON {
 		IsSilent:            m.GetIsSilent(),
 		Reactions:           toReactions(m.GetReactions()),
 		LinkPreview:         h.toLinkPreview(m.GetLinkPreview()),
+		Attachments:         h.toAttachments(m.GetAttachments()),
 	}
 }
 

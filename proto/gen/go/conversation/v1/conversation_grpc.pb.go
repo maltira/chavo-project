@@ -19,54 +19,58 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ConversationService_ListConversations_FullMethodName      = "/conversation.v1.ConversationService/ListConversations"
-	ConversationService_GetConversation_FullMethodName        = "/conversation.v1.ConversationService/GetConversation"
-	ConversationService_SearchPublicGroups_FullMethodName     = "/conversation.v1.ConversationService/SearchPublicGroups"
-	ConversationService_CreateGroup_FullMethodName            = "/conversation.v1.ConversationService/CreateGroup"
-	ConversationService_UpdateGroup_FullMethodName            = "/conversation.v1.ConversationService/UpdateGroup"
-	ConversationService_SetGroupStatus_FullMethodName         = "/conversation.v1.ConversationService/SetGroupStatus"
-	ConversationService_ClearGroupStatus_FullMethodName       = "/conversation.v1.ConversationService/ClearGroupStatus"
-	ConversationService_SetGroupAvatarShape_FullMethodName    = "/conversation.v1.ConversationService/SetGroupAvatarShape"
-	ConversationService_ClearGroupAvatarShape_FullMethodName  = "/conversation.v1.ConversationService/ClearGroupAvatarShape"
-	ConversationService_SetGroupProfileCover_FullMethodName   = "/conversation.v1.ConversationService/SetGroupProfileCover"
-	ConversationService_ClearGroupProfileCover_FullMethodName = "/conversation.v1.ConversationService/ClearGroupProfileCover"
-	ConversationService_DeleteConversation_FullMethodName     = "/conversation.v1.ConversationService/DeleteConversation"
-	ConversationService_ClearHistory_FullMethodName           = "/conversation.v1.ConversationService/ClearHistory"
-	ConversationService_JoinGroup_FullMethodName              = "/conversation.v1.ConversationService/JoinGroup"
-	ConversationService_ListGroupAvatars_FullMethodName       = "/conversation.v1.ConversationService/ListGroupAvatars"
-	ConversationService_AddGroupAvatar_FullMethodName         = "/conversation.v1.ConversationService/AddGroupAvatar"
-	ConversationService_SelectGroupAvatar_FullMethodName      = "/conversation.v1.ConversationService/SelectGroupAvatar"
-	ConversationService_DeleteGroupAvatar_FullMethodName      = "/conversation.v1.ConversationService/DeleteGroupAvatar"
-	ConversationService_SetChatMute_FullMethodName            = "/conversation.v1.ConversationService/SetChatMute"
-	ConversationService_SetChatArchived_FullMethodName        = "/conversation.v1.ConversationService/SetChatArchived"
-	ConversationService_SetChatPinned_FullMethodName          = "/conversation.v1.ConversationService/SetChatPinned"
-	ConversationService_ListMembers_FullMethodName            = "/conversation.v1.ConversationService/ListMembers"
-	ConversationService_AddMembers_FullMethodName             = "/conversation.v1.ConversationService/AddMembers"
-	ConversationService_SetMemberRole_FullMethodName          = "/conversation.v1.ConversationService/SetMemberRole"
-	ConversationService_RemoveMember_FullMethodName           = "/conversation.v1.ConversationService/RemoveMember"
-	ConversationService_ListBans_FullMethodName               = "/conversation.v1.ConversationService/ListBans"
-	ConversationService_Unban_FullMethodName                  = "/conversation.v1.ConversationService/Unban"
-	ConversationService_GetInviteInfo_FullMethodName          = "/conversation.v1.ConversationService/GetInviteInfo"
-	ConversationService_RegenerateInvite_FullMethodName       = "/conversation.v1.ConversationService/RegenerateInvite"
-	ConversationService_RequestJoin_FullMethodName            = "/conversation.v1.ConversationService/RequestJoin"
-	ConversationService_ListJoinRequests_FullMethodName       = "/conversation.v1.ConversationService/ListJoinRequests"
-	ConversationService_ApproveJoinRequest_FullMethodName     = "/conversation.v1.ConversationService/ApproveJoinRequest"
-	ConversationService_RejectJoinRequest_FullMethodName      = "/conversation.v1.ConversationService/RejectJoinRequest"
-	ConversationService_SendMessage_FullMethodName            = "/conversation.v1.ConversationService/SendMessage"
-	ConversationService_GetMessage_FullMethodName             = "/conversation.v1.ConversationService/GetMessage"
-	ConversationService_ListMessages_FullMethodName           = "/conversation.v1.ConversationService/ListMessages"
-	ConversationService_EditMessage_FullMethodName            = "/conversation.v1.ConversationService/EditMessage"
-	ConversationService_DeleteMessage_FullMethodName          = "/conversation.v1.ConversationService/DeleteMessage"
-	ConversationService_DeleteMessages_FullMethodName         = "/conversation.v1.ConversationService/DeleteMessages"
-	ConversationService_ForwardMessages_FullMethodName        = "/conversation.v1.ConversationService/ForwardMessages"
-	ConversationService_MarkRead_FullMethodName               = "/conversation.v1.ConversationService/MarkRead"
-	ConversationService_ListReaders_FullMethodName            = "/conversation.v1.ConversationService/ListReaders"
-	ConversationService_ListPins_FullMethodName               = "/conversation.v1.ConversationService/ListPins"
-	ConversationService_PinMessage_FullMethodName             = "/conversation.v1.ConversationService/PinMessage"
-	ConversationService_UnpinMessage_FullMethodName           = "/conversation.v1.ConversationService/UnpinMessage"
-	ConversationService_AddReaction_FullMethodName            = "/conversation.v1.ConversationService/AddReaction"
-	ConversationService_RemoveReaction_FullMethodName         = "/conversation.v1.ConversationService/RemoveReaction"
-	ConversationService_ListUnreadMentions_FullMethodName     = "/conversation.v1.ConversationService/ListUnreadMentions"
+	ConversationService_ListConversations_FullMethodName           = "/conversation.v1.ConversationService/ListConversations"
+	ConversationService_GetConversation_FullMethodName             = "/conversation.v1.ConversationService/GetConversation"
+	ConversationService_SearchPublicGroups_FullMethodName          = "/conversation.v1.ConversationService/SearchPublicGroups"
+	ConversationService_CreateGroup_FullMethodName                 = "/conversation.v1.ConversationService/CreateGroup"
+	ConversationService_UpdateGroup_FullMethodName                 = "/conversation.v1.ConversationService/UpdateGroup"
+	ConversationService_SetGroupStatus_FullMethodName              = "/conversation.v1.ConversationService/SetGroupStatus"
+	ConversationService_ClearGroupStatus_FullMethodName            = "/conversation.v1.ConversationService/ClearGroupStatus"
+	ConversationService_SetGroupAvatarShape_FullMethodName         = "/conversation.v1.ConversationService/SetGroupAvatarShape"
+	ConversationService_ClearGroupAvatarShape_FullMethodName       = "/conversation.v1.ConversationService/ClearGroupAvatarShape"
+	ConversationService_SetGroupProfileCover_FullMethodName        = "/conversation.v1.ConversationService/SetGroupProfileCover"
+	ConversationService_ClearGroupProfileCover_FullMethodName      = "/conversation.v1.ConversationService/ClearGroupProfileCover"
+	ConversationService_DeleteConversation_FullMethodName          = "/conversation.v1.ConversationService/DeleteConversation"
+	ConversationService_ClearHistory_FullMethodName                = "/conversation.v1.ConversationService/ClearHistory"
+	ConversationService_JoinGroup_FullMethodName                   = "/conversation.v1.ConversationService/JoinGroup"
+	ConversationService_ListGroupAvatars_FullMethodName            = "/conversation.v1.ConversationService/ListGroupAvatars"
+	ConversationService_AddGroupAvatar_FullMethodName              = "/conversation.v1.ConversationService/AddGroupAvatar"
+	ConversationService_SelectGroupAvatar_FullMethodName           = "/conversation.v1.ConversationService/SelectGroupAvatar"
+	ConversationService_DeleteGroupAvatar_FullMethodName           = "/conversation.v1.ConversationService/DeleteGroupAvatar"
+	ConversationService_SetChatMute_FullMethodName                 = "/conversation.v1.ConversationService/SetChatMute"
+	ConversationService_SetChatArchived_FullMethodName             = "/conversation.v1.ConversationService/SetChatArchived"
+	ConversationService_SetChatPinned_FullMethodName               = "/conversation.v1.ConversationService/SetChatPinned"
+	ConversationService_ListMembers_FullMethodName                 = "/conversation.v1.ConversationService/ListMembers"
+	ConversationService_AddMembers_FullMethodName                  = "/conversation.v1.ConversationService/AddMembers"
+	ConversationService_SetMemberRole_FullMethodName               = "/conversation.v1.ConversationService/SetMemberRole"
+	ConversationService_RemoveMember_FullMethodName                = "/conversation.v1.ConversationService/RemoveMember"
+	ConversationService_ListBans_FullMethodName                    = "/conversation.v1.ConversationService/ListBans"
+	ConversationService_Unban_FullMethodName                       = "/conversation.v1.ConversationService/Unban"
+	ConversationService_GetInviteInfo_FullMethodName               = "/conversation.v1.ConversationService/GetInviteInfo"
+	ConversationService_RegenerateInvite_FullMethodName            = "/conversation.v1.ConversationService/RegenerateInvite"
+	ConversationService_RequestJoin_FullMethodName                 = "/conversation.v1.ConversationService/RequestJoin"
+	ConversationService_ListJoinRequests_FullMethodName            = "/conversation.v1.ConversationService/ListJoinRequests"
+	ConversationService_ApproveJoinRequest_FullMethodName          = "/conversation.v1.ConversationService/ApproveJoinRequest"
+	ConversationService_RejectJoinRequest_FullMethodName           = "/conversation.v1.ConversationService/RejectJoinRequest"
+	ConversationService_SendMessage_FullMethodName                 = "/conversation.v1.ConversationService/SendMessage"
+	ConversationService_GetMessage_FullMethodName                  = "/conversation.v1.ConversationService/GetMessage"
+	ConversationService_ListMessages_FullMethodName                = "/conversation.v1.ConversationService/ListMessages"
+	ConversationService_EditMessage_FullMethodName                 = "/conversation.v1.ConversationService/EditMessage"
+	ConversationService_DeleteMessage_FullMethodName               = "/conversation.v1.ConversationService/DeleteMessage"
+	ConversationService_DeleteMessages_FullMethodName              = "/conversation.v1.ConversationService/DeleteMessages"
+	ConversationService_ForwardMessages_FullMethodName             = "/conversation.v1.ConversationService/ForwardMessages"
+	ConversationService_MarkRead_FullMethodName                    = "/conversation.v1.ConversationService/MarkRead"
+	ConversationService_ListReaders_FullMethodName                 = "/conversation.v1.ConversationService/ListReaders"
+	ConversationService_ListPins_FullMethodName                    = "/conversation.v1.ConversationService/ListPins"
+	ConversationService_PinMessage_FullMethodName                  = "/conversation.v1.ConversationService/PinMessage"
+	ConversationService_UnpinMessage_FullMethodName                = "/conversation.v1.ConversationService/UnpinMessage"
+	ConversationService_AddReaction_FullMethodName                 = "/conversation.v1.ConversationService/AddReaction"
+	ConversationService_RemoveReaction_FullMethodName              = "/conversation.v1.ConversationService/RemoveReaction"
+	ConversationService_ListUnreadMentions_FullMethodName          = "/conversation.v1.ConversationService/ListUnreadMentions"
+	ConversationService_CreateAttachment_FullMethodName            = "/conversation.v1.ConversationService/CreateAttachment"
+	ConversationService_GetAttachment_FullMethodName               = "/conversation.v1.ConversationService/GetAttachment"
+	ConversationService_DeletePendingAttachment_FullMethodName     = "/conversation.v1.ConversationService/DeletePendingAttachment"
+	ConversationService_ListConversationAttachments_FullMethodName = "/conversation.v1.ConversationService/ListConversationAttachments"
 )
 
 // ConversationServiceClient is the client API for ConversationService service.
@@ -141,6 +145,12 @@ type ConversationServiceClient interface {
 	RemoveReaction(ctx context.Context, in *RemoveReactionRequest, opts ...grpc.CallOption) (*RemoveReactionResponse, error)
 	// непрочитанные упоминания пользователя в чате (в хронологическом порядке)
 	ListUnreadMentions(ctx context.Context, in *ListUnreadMentionsRequest, opts ...grpc.CallOption) (*ListUnreadMentionsResponse, error)
+	// вложения сообщений (фото, альбомы, файлы): загрузка в Gateway → регистрация в БД → привязка в SendMessage
+	CreateAttachment(ctx context.Context, in *CreateAttachmentRequest, opts ...grpc.CallOption) (*CreateAttachmentResponse, error)
+	GetAttachment(ctx context.Context, in *GetAttachmentRequest, opts ...grpc.CallOption) (*GetAttachmentResponse, error)
+	DeletePendingAttachment(ctx context.Context, in *DeletePendingAttachmentRequest, opts ...grpc.CallOption) (*DeletePendingAttachmentResponse, error)
+	// список вложений чата (новые сверху) с фильтром по типу (image / file) и keyset-пагинацией
+	ListConversationAttachments(ctx context.Context, in *ListConversationAttachmentsRequest, opts ...grpc.CallOption) (*ListConversationAttachmentsResponse, error)
 }
 
 type conversationServiceClient struct {
@@ -631,6 +641,46 @@ func (c *conversationServiceClient) ListUnreadMentions(ctx context.Context, in *
 	return out, nil
 }
 
+func (c *conversationServiceClient) CreateAttachment(ctx context.Context, in *CreateAttachmentRequest, opts ...grpc.CallOption) (*CreateAttachmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateAttachmentResponse)
+	err := c.cc.Invoke(ctx, ConversationService_CreateAttachment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) GetAttachment(ctx context.Context, in *GetAttachmentRequest, opts ...grpc.CallOption) (*GetAttachmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAttachmentResponse)
+	err := c.cc.Invoke(ctx, ConversationService_GetAttachment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) DeletePendingAttachment(ctx context.Context, in *DeletePendingAttachmentRequest, opts ...grpc.CallOption) (*DeletePendingAttachmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeletePendingAttachmentResponse)
+	err := c.cc.Invoke(ctx, ConversationService_DeletePendingAttachment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationServiceClient) ListConversationAttachments(ctx context.Context, in *ListConversationAttachmentsRequest, opts ...grpc.CallOption) (*ListConversationAttachmentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListConversationAttachmentsResponse)
+	err := c.cc.Invoke(ctx, ConversationService_ListConversationAttachments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ConversationServiceServer is the server API for ConversationService service.
 // All implementations must embed UnimplementedConversationServiceServer
 // for forward compatibility.
@@ -703,6 +753,12 @@ type ConversationServiceServer interface {
 	RemoveReaction(context.Context, *RemoveReactionRequest) (*RemoveReactionResponse, error)
 	// непрочитанные упоминания пользователя в чате (в хронологическом порядке)
 	ListUnreadMentions(context.Context, *ListUnreadMentionsRequest) (*ListUnreadMentionsResponse, error)
+	// вложения сообщений (фото, альбомы, файлы): загрузка в Gateway → регистрация в БД → привязка в SendMessage
+	CreateAttachment(context.Context, *CreateAttachmentRequest) (*CreateAttachmentResponse, error)
+	GetAttachment(context.Context, *GetAttachmentRequest) (*GetAttachmentResponse, error)
+	DeletePendingAttachment(context.Context, *DeletePendingAttachmentRequest) (*DeletePendingAttachmentResponse, error)
+	// список вложений чата (новые сверху) с фильтром по типу (image / file) и keyset-пагинацией
+	ListConversationAttachments(context.Context, *ListConversationAttachmentsRequest) (*ListConversationAttachmentsResponse, error)
 	mustEmbedUnimplementedConversationServiceServer()
 }
 
@@ -856,6 +912,18 @@ func (UnimplementedConversationServiceServer) RemoveReaction(context.Context, *R
 }
 func (UnimplementedConversationServiceServer) ListUnreadMentions(context.Context, *ListUnreadMentionsRequest) (*ListUnreadMentionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListUnreadMentions not implemented")
+}
+func (UnimplementedConversationServiceServer) CreateAttachment(context.Context, *CreateAttachmentRequest) (*CreateAttachmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAttachment not implemented")
+}
+func (UnimplementedConversationServiceServer) GetAttachment(context.Context, *GetAttachmentRequest) (*GetAttachmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAttachment not implemented")
+}
+func (UnimplementedConversationServiceServer) DeletePendingAttachment(context.Context, *DeletePendingAttachmentRequest) (*DeletePendingAttachmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeletePendingAttachment not implemented")
+}
+func (UnimplementedConversationServiceServer) ListConversationAttachments(context.Context, *ListConversationAttachmentsRequest) (*ListConversationAttachmentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListConversationAttachments not implemented")
 }
 func (UnimplementedConversationServiceServer) mustEmbedUnimplementedConversationServiceServer() {}
 func (UnimplementedConversationServiceServer) testEmbeddedByValue()                             {}
@@ -1742,6 +1810,78 @@ func _ConversationService_ListUnreadMentions_Handler(srv interface{}, ctx contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationService_CreateAttachment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAttachmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).CreateAttachment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_CreateAttachment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).CreateAttachment(ctx, req.(*CreateAttachmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_GetAttachment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAttachmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).GetAttachment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_GetAttachment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).GetAttachment(ctx, req.(*GetAttachmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_DeletePendingAttachment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeletePendingAttachmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).DeletePendingAttachment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_DeletePendingAttachment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).DeletePendingAttachment(ctx, req.(*DeletePendingAttachmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationService_ListConversationAttachments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListConversationAttachmentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationServiceServer).ListConversationAttachments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationService_ListConversationAttachments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationServiceServer).ListConversationAttachments(ctx, req.(*ListConversationAttachmentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ConversationService_ServiceDesc is the grpc.ServiceDesc for ConversationService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1941,14 +2081,31 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ListUnreadMentions",
 			Handler:    _ConversationService_ListUnreadMentions_Handler,
 		},
+		{
+			MethodName: "CreateAttachment",
+			Handler:    _ConversationService_CreateAttachment_Handler,
+		},
+		{
+			MethodName: "GetAttachment",
+			Handler:    _ConversationService_GetAttachment_Handler,
+		},
+		{
+			MethodName: "DeletePendingAttachment",
+			Handler:    _ConversationService_DeletePendingAttachment_Handler,
+		},
+		{
+			MethodName: "ListConversationAttachments",
+			Handler:    _ConversationService_ListConversationAttachments_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "conversation/v1/conversation.proto",
 }
 
 const (
-	ConversationInternalService_ListDirectPeers_FullMethodName = "/conversation.v1.ConversationInternalService/ListDirectPeers"
-	ConversationInternalService_ListMemberIDs_FullMethodName   = "/conversation.v1.ConversationInternalService/ListMemberIDs"
+	ConversationInternalService_ListDirectPeers_FullMethodName       = "/conversation.v1.ConversationInternalService/ListDirectPeers"
+	ConversationInternalService_ListMemberIDs_FullMethodName         = "/conversation.v1.ConversationInternalService/ListMemberIDs"
+	ConversationInternalService_GetAttachmentInternal_FullMethodName = "/conversation.v1.ConversationInternalService/GetAttachmentInternal"
 )
 
 // ConversationInternalServiceClient is the client API for ConversationInternalService service.
@@ -1961,6 +2118,8 @@ type ConversationInternalServiceClient interface {
 	ListDirectPeers(ctx context.Context, in *ListDirectPeersRequest, opts ...grpc.CallOption) (*ListDirectPeersResponse, error)
 	// ListMemberIDs - участники чата, если user_id состоит в нём (индикатор набора в Gateway)
 	ListMemberIDs(ctx context.Context, in *ListMemberIDsRequest, opts ...grpc.CallOption) (*ListMemberIDsResponse, error)
+	// GetAttachmentInternal - чтение метаданных вложения по подписанной ссылке Gateway (удалённые сообщения - NotFound)
+	GetAttachmentInternal(ctx context.Context, in *GetAttachmentInternalRequest, opts ...grpc.CallOption) (*GetAttachmentInternalResponse, error)
 }
 
 type conversationInternalServiceClient struct {
@@ -1991,6 +2150,16 @@ func (c *conversationInternalServiceClient) ListMemberIDs(ctx context.Context, i
 	return out, nil
 }
 
+func (c *conversationInternalServiceClient) GetAttachmentInternal(ctx context.Context, in *GetAttachmentInternalRequest, opts ...grpc.CallOption) (*GetAttachmentInternalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAttachmentInternalResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_GetAttachmentInternal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ConversationInternalServiceServer is the server API for ConversationInternalService service.
 // All implementations must embed UnimplementedConversationInternalServiceServer
 // for forward compatibility.
@@ -2001,6 +2170,8 @@ type ConversationInternalServiceServer interface {
 	ListDirectPeers(context.Context, *ListDirectPeersRequest) (*ListDirectPeersResponse, error)
 	// ListMemberIDs - участники чата, если user_id состоит в нём (индикатор набора в Gateway)
 	ListMemberIDs(context.Context, *ListMemberIDsRequest) (*ListMemberIDsResponse, error)
+	// GetAttachmentInternal - чтение метаданных вложения по подписанной ссылке Gateway (удалённые сообщения - NotFound)
+	GetAttachmentInternal(context.Context, *GetAttachmentInternalRequest) (*GetAttachmentInternalResponse, error)
 	mustEmbedUnimplementedConversationInternalServiceServer()
 }
 
@@ -2016,6 +2187,9 @@ func (UnimplementedConversationInternalServiceServer) ListDirectPeers(context.Co
 }
 func (UnimplementedConversationInternalServiceServer) ListMemberIDs(context.Context, *ListMemberIDsRequest) (*ListMemberIDsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMemberIDs not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) GetAttachmentInternal(context.Context, *GetAttachmentInternalRequest) (*GetAttachmentInternalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAttachmentInternal not implemented")
 }
 func (UnimplementedConversationInternalServiceServer) mustEmbedUnimplementedConversationInternalServiceServer() {
 }
@@ -2075,6 +2249,24 @@ func _ConversationInternalService_ListMemberIDs_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationInternalService_GetAttachmentInternal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAttachmentInternalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).GetAttachmentInternal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_GetAttachmentInternal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).GetAttachmentInternal(ctx, req.(*GetAttachmentInternalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ConversationInternalService_ServiceDesc is the grpc.ServiceDesc for ConversationInternalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2089,6 +2281,10 @@ var ConversationInternalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListMemberIDs",
 			Handler:    _ConversationInternalService_ListMemberIDs_Handler,
+		},
+		{
+			MethodName: "GetAttachmentInternal",
+			Handler:    _ConversationInternalService_GetAttachmentInternal_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

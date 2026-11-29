@@ -2,15 +2,24 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 
 import {
+    attachmentPreviewText,
+    fileExtension,
+    formatFileSize,
+    isVideoAttachment,
     MAX_DISTINCT_REACTIONS_PER_MSG,
     MAX_USER_REACTIONS_PER_MSG,
 } from '@/entities/message'
 import type { Message } from '@/entities/message'
 import { useFavoriteEmojis, useProfileCard, UserAvatar, useUser } from '@/entities/user'
 import { cn, copyRich, formatTime, notify, useDismiss } from '@/shared/lib'
-import { EmojiPicker, Icon, IconButton, RichText } from '@/shared/ui'
+import { EmojiPicker, Icon, IconButton, PhotoViewer, RichText } from '@/shared/ui'
+import type { ViewerPhoto } from '@/shared/ui'
 
 import styles from './MessageBubble.module.scss'
+import { ProgressivePhoto } from './ProgressivePhoto'
+import { VideoAttachment } from './VideoAttachment'
+import { VideoNoteAttachment } from './VideoNoteAttachment'
+import { VoiceAttachment } from './VoiceAttachment'
 
 interface Props {
     message: Message
@@ -146,6 +155,8 @@ export function MessageBubble({
     const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null)
     const [placedMenu, setPlacedMenu] = useState<{ x: number; y: number } | null>(null)
     const [pickerOpen, setPickerOpen] = useState(false)
+    const [viewerPhotoId, setViewerPhotoId] = useState<string | null>(null)
+    const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(() => new Set())
     const favorites = useFavoriteEmojis(pickerOpen)
     const openProfile = useProfileCard((state) => state.open)
 
@@ -216,6 +227,82 @@ export function MessageBubble({
     const interactive = !deleted && !message.pending
     const reactions = message.reactions ?? []
     const hasReactions = !deleted && reactions.length > 0
+    const attachments = deleted ? [] : (message.attachments ?? [])
+    const imageAttachments = attachments.filter((a) => a.kind === 'image')
+    const videoNoteAttachments = attachments.filter((a) => a.kind === 'video_note')
+    const voiceAttachments = attachments.filter((a) => a.kind === 'voice')
+    const videoAttachments = attachments.filter((a) => isVideoAttachment(a))
+    const fileAttachments = attachments.filter(
+        (a) =>
+            a.kind !== 'image' &&
+            a.kind !== 'voice' &&
+            a.kind !== 'video_note' &&
+            !isVideoAttachment(a),
+    )
+    const hasAttachments = attachments.length > 0
+    const hasText = !deleted && (message.content ?? '').length > 0
+    // подпись отсутствует, есть только фото, нет реакций и превью ссылки - время поверх правого нижнего угла фото
+    const photoOnlyOverlay =
+        !deleted &&
+        !hasText &&
+        imageAttachments.length > 0 &&
+        videoNoteAttachments.length === 0 &&
+        voiceAttachments.length === 0 &&
+        videoAttachments.length === 0 &&
+        fileAttachments.length === 0 &&
+        !hasReactions &&
+        !message.link_preview
+    // подпись отсутствует, есть голосовые/кружки/видео/файлы, нет реакций - компактная строка метаданных под ними
+    const mediaBottomMeta =
+        !deleted &&
+        !hasText &&
+        (videoNoteAttachments.length > 0 ||
+            voiceAttachments.length > 0 ||
+            videoAttachments.length > 0 ||
+            fileAttachments.length > 0) &&
+        !hasReactions &&
+        !message.link_preview
+    const showBody = deleted || hasText || (!hasAttachments && !hasReactions)
+    const hasTopHeader = showAuthor || !!message.is_forwarded || !!message.reply_to_message_id
+    // чистый видеокружок без текста, заголовка и реакций отображается без рамки пузыря (как в Telegram)
+    const circleOnlyBubble =
+        !deleted &&
+        !hasText &&
+        !hasTopHeader &&
+        !hasReactions &&
+        !message.link_preview &&
+        videoNoteAttachments.length === 1 &&
+        imageAttachments.length === 0 &&
+        voiceAttachments.length === 0 &&
+        videoAttachments.length === 0 &&
+        fileAttachments.length === 0
+
+    function revealAllImageSpoilers() {
+        setRevealedSpoilers((prev) => {
+            const next = new Set(prev)
+            for (const img of imageAttachments) {
+                if (img.is_spoiler) {
+                    next.add(img.id)
+                }
+            }
+            return next
+        })
+    }
+
+    function revealSpoiler(id: string) {
+        setRevealedSpoilers((prev) => {
+            const next = new Set(prev)
+            next.add(id)
+            return next
+        })
+    }
+    const viewerPhotos: ViewerPhoto[] = imageAttachments.map((img) => ({
+        id: img.id,
+        src: img.thumb_url ?? img.url,
+        fullSrc: img.url,
+        downloadUrl: img.download_url,
+        fileName: img.file_name,
+    }))
     const myReactionsCount = reactions.reduce((sum, r) => sum + (r.me ? 1 : 0), 0)
     // когда достигнут лимит уникальных или своих реакций на сообщение - скрываем селектор эмодзи
     const canAddReaction =
@@ -308,7 +395,11 @@ export function MessageBubble({
             data-message-id={message.id}
             role={selectable ? 'checkbox' : undefined}
             aria-checked={selectable ? selected : undefined}
-            aria-label={selectable ? `Выбрать сообщение: ${message.content ?? ''}` : undefined}
+            aria-label={
+                selectable
+                    ? `Выбрать сообщение: ${message.content?.trim() || attachmentPreviewText(message.attachments)}`
+                    : undefined
+            }
             tabIndex={selectable ? 0 : undefined}
             onClick={selecting ? toggleSelect : undefined}
             onKeyDown={
@@ -360,7 +451,8 @@ export function MessageBubble({
                 <div
                     className={cn(
                         styles.bubble,
-                        tail && styles.tail,
+                        tail && !circleOnlyBubble && styles.tail,
+                        circleOnlyBubble && styles.bubbleCircleOnly,
                         deleted && styles.deleted,
                         highlighted && styles.highlighted,
                     )}
@@ -425,12 +517,14 @@ export function MessageBubble({
                                     <span className={styles.quoteText}>
                                         {replyTo.is_deleted ? (
                                             'Сообщение удалено'
-                                        ) : (
+                                        ) : replyTo.content?.trim() ? (
                                             <RichText
-                                                text={replyTo.content ?? ''}
+                                                text={replyTo.content}
                                                 entities={replyTo.entities}
                                                 interactive={false}
                                             />
+                                        ) : (
+                                            attachmentPreviewText(replyTo.attachments)
                                         )}
                                     </span>
                                 </>
@@ -439,47 +533,349 @@ export function MessageBubble({
                             )}
                         </button>
                     )}
-                    <div
-                        ref={bodyRef}
-                        className={cn(styles.body, hasReactions && styles.bodyWithReactions)}
-                        tabIndex={interactive && !selecting ? 0 : undefined}
-                        aria-haspopup={interactive && !selecting ? 'menu' : undefined}
-                        aria-expanded={interactive && !selecting ? open : undefined}
-                        onKeyDown={(event) => {
-                            if (!interactive || selecting) {
-                                return
+                    {imageAttachments.length > 0 && (
+                        <div
+                            ref={showBody ? undefined : bodyRef}
+                            className={cn(
+                                styles.mediaBlock,
+                                !hasTopHeader && styles.mediaFlushTop,
+                                !showBody &&
+                                    fileAttachments.length === 0 &&
+                                    !hasReactions &&
+                                    !message.link_preview &&
+                                    styles.mediaFlushBottom,
+                            )}
+                            tabIndex={!showBody && interactive && !selecting ? 0 : undefined}
+                            aria-haspopup={
+                                !showBody && interactive && !selecting ? 'menu' : undefined
                             }
-                            if (
-                                event.key === 'Enter' ||
-                                event.key === ' ' ||
-                                event.key === 'ContextMenu' ||
-                                (event.key === 'F10' && event.shiftKey)
-                            ) {
-                                event.preventDefault()
-                                toggle()
+                            aria-expanded={!showBody && interactive && !selecting ? open : undefined}
+                            onKeyDown={
+                                !showBody
+                                    ? (event) => {
+                                          if (!interactive || selecting) {
+                                              return
+                                          }
+                                          if (
+                                              event.key === 'ContextMenu' ||
+                                              (event.key === 'F10' && event.shiftKey)
+                                          ) {
+                                              event.preventDefault()
+                                              toggle()
+                                          }
+                                      }
+                                    : undefined
                             }
-                        }}
-                    >
-                        <span className={styles.text}>
-                            {deleted ? (
-                                'Сообщение удалено'
+                        >
+                            {imageAttachments.length === 1 ? (
+                                (() => {
+                                    const img = imageAttachments[0]!
+                                    const isHiddenSpoiler =
+                                        Boolean(img.is_spoiler) && !revealedSpoilers.has(img.id)
+                                    const ratio =
+                                        img.width && img.height
+                                            ? Math.max(0.55, Math.min(2.2, img.width / img.height))
+                                            : undefined
+                                    // ширина подбирается под пропорции фото, чтобы вертикальные не растягивались на 312px
+                                    const targetWidth = ratio
+                                        ? Math.max(180, Math.min(312, Math.round(340 * ratio)))
+                                        : undefined
+                                    return (
+                                        <button
+                                            type="button"
+                                            className={cn(
+                                                styles.singlePhotoBtn,
+                                                ratio && styles.singlePhotoSized,
+                                            )}
+                                            aria-label={
+                                                isHiddenSpoiler
+                                                    ? `Показать спойлер: ${img.file_name}`
+                                                    : `Открыть фото: ${img.file_name}`
+                                            }
+                                            style={
+                                                ratio && targetWidth
+                                                    ? {
+                                                          width: `${targetWidth}px`,
+                                                          aspectRatio: String(ratio),
+                                                      }
+                                                    : undefined
+                                            }
+                                            onClick={(event) => {
+                                                if (selecting) {
+                                                    return
+                                                }
+                                                event.stopPropagation()
+                                                if (isHiddenSpoiler) {
+                                                    revealAllImageSpoilers()
+                                                    return
+                                                }
+                                                setViewerPhotoId(img.id)
+                                            }}
+                                        >
+                                            <ProgressivePhoto
+                                                src={img.thumb_url ?? img.url}
+                                                cacheKey={
+                                                    img.thumb_url ? `${img.id}:thumb` : img.id
+                                                }
+                                                blurData={img.blur_data}
+                                                sizeBytes={
+                                                    img.thumb_url ? undefined : img.size_bytes
+                                                }
+                                                alt={img.file_name}
+                                                showProgress
+                                                spoiler={isHiddenSpoiler}
+                                                fill={!!ratio}
+                                                imgClassName={styles.singlePhotoImg}
+                                            />
+                                        </button>
+                                    )
+                                })()
                             ) : (
-                                <RichText
-                                    text={message.content ?? ''}
-                                    entities={message.entities}
-                                    onMentionClick={openProfile}
+                                <div
+                                    className={styles.album}
+                                    data-count={Math.min(imageAttachments.length, 10)}
+                                    aria-label={`Альбом из ${imageAttachments.length} фото`}
+                                >
+                                    {imageAttachments.map((img, idx) => {
+                                        const isHiddenSpoiler =
+                                            Boolean(img.is_spoiler) && !revealedSpoilers.has(img.id)
+                                        return (
+                                            <button
+                                                key={img.id}
+                                                type="button"
+                                                className={styles.albumCell}
+                                                aria-label={
+                                                    isHiddenSpoiler
+                                                        ? `Показать спойлер ${idx + 1} из ${imageAttachments.length}: ${img.file_name}`
+                                                        : `Открыть фото ${idx + 1} из ${imageAttachments.length}: ${img.file_name}`
+                                                }
+                                                onClick={(event) => {
+                                                    if (selecting) {
+                                                        return
+                                                    }
+                                                    event.stopPropagation()
+                                                    if (isHiddenSpoiler) {
+                                                        revealAllImageSpoilers()
+                                                        return
+                                                    }
+                                                    setViewerPhotoId(img.id)
+                                                }}
+                                            >
+                                                <ProgressivePhoto
+                                                    src={img.thumb_url ?? img.url}
+                                                    cacheKey={
+                                                        img.thumb_url ? `${img.id}:thumb` : img.id
+                                                    }
+                                                    blurData={img.blur_data}
+                                                    sizeBytes={
+                                                        img.thumb_url ? undefined : img.size_bytes
+                                                    }
+                                                    alt={img.file_name}
+                                                    showProgress
+                                                    spoiler={isHiddenSpoiler}
+                                                    fill
+                                                    imgClassName={styles.albumImg}
+                                                />
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            )}
+                            {photoOnlyOverlay && (
+                                <span className={styles.metaOverlay}>{metaContent}</span>
+                            )}
+                        </div>
+                    )}
+                    {videoNoteAttachments.length > 0 && (
+                        <div
+                            ref={!showBody && imageAttachments.length === 0 ? bodyRef : undefined}
+                            className={cn(
+                                styles.videoNoteList,
+                                circleOnlyBubble && styles.videoNoteListFrameless,
+                                imageAttachments.length > 0 && styles.fileListAfterMedia,
+                            )}
+                            aria-label="Видеосообщения"
+                        >
+                            {videoNoteAttachments.map((note) => (
+                                <VideoNoteAttachment
+                                    key={note.id}
+                                    note={note}
+                                    selecting={selecting}
                                 />
+                            ))}
+                            {mediaBottomMeta &&
+                                voiceAttachments.length === 0 &&
+                                videoAttachments.length === 0 &&
+                                fileAttachments.length === 0 && (
+                                    <span
+                                        className={cn(
+                                            styles.metaRow,
+                                            circleOnlyBubble && styles.metaRowPill,
+                                        )}
+                                    >
+                                        {metaContent}
+                                    </span>
+                                )}
+                        </div>
+                    )}
+                    {voiceAttachments.length > 0 && (
+                        <div
+                            ref={
+                                !showBody &&
+                                imageAttachments.length === 0 &&
+                                videoNoteAttachments.length === 0
+                                    ? bodyRef
+                                    : undefined
+                            }
+                            className={cn(
+                                styles.voiceList,
+                                (imageAttachments.length > 0 || videoNoteAttachments.length > 0) &&
+                                    styles.fileListAfterMedia,
                             )}
-                            {!hasReactions && (
-                                /* невидимая копия занимает место в конце последней строки:
-                                   если не помещается, время уходит на новую строку */
-                                <span className={styles.metaSpace} aria-hidden="true">
-                                    {metaContent}
-                                </span>
+                            aria-label="Голосовые сообщения"
+                        >
+                            {voiceAttachments.map((voice) => (
+                                <VoiceAttachment
+                                    key={voice.id}
+                                    voice={voice}
+                                    selecting={selecting}
+                                />
+                            ))}
+                            {mediaBottomMeta &&
+                                videoAttachments.length === 0 &&
+                                fileAttachments.length === 0 && (
+                                    <span className={styles.metaRow}>{metaContent}</span>
+                                )}
+                        </div>
+                    )}
+                    {videoAttachments.length > 0 && (
+                        <div
+                            ref={
+                                !showBody &&
+                                imageAttachments.length === 0 &&
+                                videoNoteAttachments.length === 0 &&
+                                voiceAttachments.length === 0
+                                    ? bodyRef
+                                    : undefined
+                            }
+                            className={cn(
+                                styles.videoList,
+                                (imageAttachments.length > 0 ||
+                                    videoNoteAttachments.length > 0 ||
+                                    voiceAttachments.length > 0) &&
+                                    styles.fileListAfterMedia,
                             )}
-                        </span>
-                        {!hasReactions && <span className={styles.meta}>{metaContent}</span>}
-                    </div>
+                            aria-label="Видеовложения"
+                        >
+                            {videoAttachments.map((video) => {
+                                const isHiddenSpoiler =
+                                    Boolean(video.is_spoiler) && !revealedSpoilers.has(video.id)
+                                return (
+                                    <VideoAttachment
+                                        key={video.id}
+                                        video={video}
+                                        hiddenBySpoiler={isHiddenSpoiler}
+                                        selecting={selecting}
+                                        onRevealSpoiler={() => revealSpoiler(video.id)}
+                                    />
+                                )
+                            })}
+                            {mediaBottomMeta && fileAttachments.length === 0 && (
+                                <span className={styles.metaRow}>{metaContent}</span>
+                            )}
+                        </div>
+                    )}
+                    {fileAttachments.length > 0 && (
+                        <div
+                            ref={
+                                !showBody &&
+                                imageAttachments.length === 0 &&
+                                videoNoteAttachments.length === 0 &&
+                                voiceAttachments.length === 0 &&
+                                videoAttachments.length === 0
+                                    ? bodyRef
+                                    : undefined
+                            }
+                            className={cn(
+                                styles.fileList,
+                                (imageAttachments.length > 0 ||
+                                    videoNoteAttachments.length > 0 ||
+                                    voiceAttachments.length > 0 ||
+                                    videoAttachments.length > 0) &&
+                                    styles.fileListAfterMedia,
+                            )}
+                            aria-label="Прикреплённые файлы"
+                        >
+                            {fileAttachments.map((file) => (
+                                <a
+                                    key={file.id}
+                                    href={file.download_url}
+                                    download={file.file_name}
+                                    className={styles.fileCard}
+                                    onClick={(event) => event.stopPropagation()}
+                                >
+                                    <span className={styles.fileBadge}>
+                                        {fileExtension(file.file_name)}
+                                    </span>
+                                    <span className={styles.fileInfo}>
+                                        <span className={styles.fileName}>{file.file_name}</span>
+                                        <span className={styles.fileSize}>
+                                            {formatFileSize(file.size_bytes)}
+                                        </span>
+                                    </span>
+                                    <span className={styles.fileDownload} aria-hidden="true">
+                                        <Icon name="download" size={18} color="currentColor" />
+                                    </span>
+                                </a>
+                            ))}
+                            {mediaBottomMeta && (
+                                <span className={styles.metaRow}>{metaContent}</span>
+                            )}
+                        </div>
+                    )}
+                    {showBody && (
+                        <div
+                            ref={bodyRef}
+                            className={cn(styles.body, hasReactions && styles.bodyWithReactions)}
+                            tabIndex={interactive && !selecting ? 0 : undefined}
+                            aria-haspopup={interactive && !selecting ? 'menu' : undefined}
+                            aria-expanded={interactive && !selecting ? open : undefined}
+                            onKeyDown={(event) => {
+                                if (!interactive || selecting) {
+                                    return
+                                }
+                                if (
+                                    event.key === 'Enter' ||
+                                    event.key === ' ' ||
+                                    event.key === 'ContextMenu' ||
+                                    (event.key === 'F10' && event.shiftKey)
+                                ) {
+                                    event.preventDefault()
+                                    toggle()
+                                }
+                            }}
+                        >
+                            <span className={styles.text}>
+                                {deleted ? (
+                                    'Сообщение удалено'
+                                ) : (
+                                    <RichText
+                                        text={message.content ?? ''}
+                                        entities={message.entities}
+                                        onMentionClick={openProfile}
+                                    />
+                                )}
+                                {!hasReactions && (
+                                    /* невидимая копия занимает место в конце последней строки:
+                                       если не помещается, время уходит на новую строку */
+                                    <span className={styles.metaSpace} aria-hidden="true">
+                                        {metaContent}
+                                    </span>
+                                )}
+                            </span>
+                            {!hasReactions && <span className={styles.meta}>{metaContent}</span>}
+                        </div>
+                    )}
                     {!deleted && message.link_preview && (
                         <a
                             href={message.link_preview.url}
@@ -631,15 +1027,17 @@ export function MessageBubble({
                                         <Icon name="forward" size={18} color="currentColor" />
                                         <span>Переслать</span>
                                     </button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        className={styles.actionItem}
-                                        onClick={() => act(copy)}
-                                    >
-                                        <Icon name="copy" size={18} color="currentColor" />
-                                        <span>Копировать</span>
-                                    </button>
+                                    {hasText && (
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            className={styles.actionItem}
+                                            onClick={() => act(copy)}
+                                        >
+                                            <Icon name="copy" size={18} color="currentColor" />
+                                            <span>Копировать</span>
+                                        </button>
+                                    )}
                                     {pinned !== null && (
                                         <button
                                             type="button"
@@ -706,6 +1104,14 @@ export function MessageBubble({
                         </div>,
                         document.body,
                     )}
+                {viewerPhotoId && viewerPhotos.length > 0 && (
+                    <PhotoViewer
+                        photos={viewerPhotos}
+                        initialId={viewerPhotoId}
+                        order="album"
+                        onClose={() => setViewerPhotoId(null)}
+                    />
+                )}
             </div>
 
             {!mine && interactive && !selecting && (

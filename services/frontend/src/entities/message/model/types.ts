@@ -15,6 +15,36 @@ export interface LinkPreview {
     site_name?: string | null
 }
 
+export type AttachmentKind = 'image' | 'file' | 'voice' | 'video_note'
+
+export interface MessageAttachment {
+    id: string
+    kind: AttachmentKind
+    file_name: string
+    mime_type: string
+    size_bytes: number
+    width?: number
+    height?: number
+    blur_data?: string
+    is_spoiler?: boolean
+    duration_ms?: number
+    waveform?: number[]
+    url: string
+    thumb_url?: string
+    download_url: string
+}
+
+export interface ConversationAttachment extends MessageAttachment {
+    message_id: string
+    sender_id: string
+    created_at: string
+}
+
+export interface ConversationAttachmentsPage {
+    items: ConversationAttachment[]
+    next_before: string | null
+}
+
 export interface Message {
     id: string
     conversation_id: string
@@ -42,6 +72,8 @@ export interface Message {
     reactions?: MessageReaction[]
     // превью ссылки (OpenGraph), если есть
     link_preview?: LinkPreview | null
+    // фото и файлы, прикреплённые к сообщению (до 10 штук)
+    attachments?: MessageAttachment[]
     // только на клиенте: отправлено, но сервер ещё не ответил
     pending?: boolean
     // только на клиенте: id временного сообщения, которое заменил ответ сервера - ключ строки

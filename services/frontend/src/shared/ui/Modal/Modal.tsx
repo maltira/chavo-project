@@ -17,6 +17,8 @@ interface Props {
     titleAlign?: 'center' | 'start'
     // слот слева в шапке: статус, кнопка «назад»
     headerStart?: ReactNode
+    // слот справа в шапке, слева от крестика (например, кнопка редактирования)
+    headerEnd?: ReactNode
     // декоративный фон шапки (например, обложка профиля), лежит позади содержимого окна
     cover?: ReactNode
     // подпись для скринридера, если заголовка нет
@@ -34,6 +36,7 @@ export function Modal({
     title,
     titleAlign = 'center',
     headerStart,
+    headerEnd,
     cover,
     'aria-label': ariaLabel,
     width = 471,
@@ -92,14 +95,17 @@ export function Modal({
                         )}
                     </div>
                     {titleAlign === 'center' && title && <h2 className={styles.title}>{title}</h2>}
-                    <button
-                        type="button"
-                        className={styles.close}
-                        aria-label="Закрыть"
-                        onClick={onClose}
-                    >
-                        <Icon name="close" size={24} color="inherit" />
-                    </button>
+                    <div className={styles.end}>
+                        {headerEnd}
+                        <button
+                            type="button"
+                            className={styles.close}
+                            aria-label="Закрыть"
+                            onClick={onClose}
+                        >
+                            <Icon name="close" size={24} color="inherit" />
+                        </button>
+                    </div>
                 </div>
                 {children}
             </div>

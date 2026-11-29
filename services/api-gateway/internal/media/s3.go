@@ -93,6 +93,56 @@ func (s *S3) Put(ctx context.Context, key string, data []byte, contentType strin
 	return nil
 }
 
+// RangeObject - ответ S3 на GET (включая HTTP Byte-Range 206 Partial Content для потокового видео)
+type RangeObject struct {
+	Body          io.ReadCloser
+	StatusCode    int
+	ContentLength int64
+	ContentRange  string
+}
+
+// GetRange запрашивает объект с опциональным заголовком Range (для прогрессивного стриминга видео)
+func (s *S3) GetRange(ctx context.Context, key, rangeHeader string) (*RangeObject, error) {
+	var h http.Header
+	if rangeHeader != "" {
+		h = http.Header{"Range": []string{rangeHeader}}
+	}
+	resp, err := s.do(ctx, http.MethodGet, key, nil, h)
+	if err != nil {
+		return nil, fmt.Errorf("get object range: %w", err)
+	}
+	switch resp.StatusCode {
+	case http.StatusOK, http.StatusPartialContent:
+		return &RangeObject{
+			Body:          resp.Body,
+			StatusCode:    resp.StatusCode,
+			ContentLength: resp.ContentLength,
+			ContentRange:  resp.Header.Get("Content-Range"),
+		}, nil
+	case http.StatusRequestedRangeNotSatisfiable:
+		cr := resp.Header.Get("Content-Range")
+		drain(resp)
+		return &RangeObject{
+			StatusCode:   http.StatusRequestedRangeNotSatisfiable,
+			ContentRange: cr,
+		}, nil
+	case http.StatusNotFound:
+		drain(resp)
+		return nil, ErrNotFound
+	default:
+		drain(resp)
+		return nil, fmt.Errorf("get object range: unexpected status %d", resp.StatusCode)
+	}
+}
+
+// sizedReadCloser проносит известный Content-Length ответа S3, не меняя сигнатуру Store.Get
+type sizedReadCloser struct {
+	io.ReadCloser
+	size int64
+}
+
+func (r *sizedReadCloser) Size() int64 { return r.size }
+
 func (s *S3) Get(ctx context.Context, key string) (io.ReadCloser, error) {
 	resp, err := s.do(ctx, http.MethodGet, key, nil, nil)
 	if err != nil {
@@ -100,6 +150,9 @@ func (s *S3) Get(ctx context.Context, key string) (io.ReadCloser, error) {
 	}
 	switch resp.StatusCode {
 	case http.StatusOK:
+		if resp.ContentLength > 0 {
+			return &sizedReadCloser{ReadCloser: resp.Body, size: resp.ContentLength}, nil
+		}
 		return resp.Body, nil
 	case http.StatusNotFound:
 		drain(resp)

@@ -15,7 +15,7 @@ export function formatChatTime(iso: string, now = new Date()): string {
     }
     const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
     if (days <= 0) {
-        return `${date.getHours()}:${pad(date.getMinutes())}`
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}`
     }
     if (days < 7) {
         return WEEKDAYS[date.getDay()]!
@@ -44,10 +44,10 @@ const MONTHS = [
 const daysBetween = (date: Date, now: Date) =>
     Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
 
-// время сообщения: «9:05»
+// время сообщения: «09:05»
 export function formatTime(iso: string): string {
     const date = new Date(iso)
-    return Number.isNaN(date.getTime()) ? '' : `${date.getHours()}:${pad(date.getMinutes())}`
+    return Number.isNaN(date.getTime()) ? '' : `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
 // разделитель дней в истории: «Сегодня», «Вчера», «14 октября», «2 января 2025»

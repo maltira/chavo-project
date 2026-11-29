@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { attachmentPreviewText } from '@/entities/message'
 import type { PinnedMessage } from '@/entities/message'
 import { IconButton, RichText } from '@/shared/ui'
 
@@ -42,11 +43,15 @@ export function PinnedBar({ pins, canUnpin, onJump, onUnpin }: Props) {
                     {pin.scope === 'me' && <span className={styles.own}> · только у вас</span>}
                 </span>
                 <span className={styles.text}>
-                    <RichText
-                        text={pin.message.content ?? ''}
-                        entities={pin.message.entities}
-                        interactive={false}
-                    />
+                    {pin.message.content?.trim() ? (
+                        <RichText
+                            text={pin.message.content}
+                            entities={pin.message.entities}
+                            interactive={false}
+                        />
+                    ) : (
+                        attachmentPreviewText(pin.message.attachments)
+                    )}
                 </span>
             </button>
             {canUnpin(pin) && (

@@ -395,3 +395,84 @@ func TestRouterProxiesLinkPreviewImageInWSEvents(t *testing.T) {
 		t.Fatalf("external image_url leaked without signer: %v", lp2)
 	}
 }
+
+type fakeAttachmentSigner struct{}
+
+func (fakeAttachmentSigner) AttachmentURL(id, variant string, download bool) string {
+	url := "/api/media/attachments/" + id + "?sig=ok"
+	if variant != "" {
+		url += "&variant=" + variant
+	}
+	if download {
+		url += "&download=1"
+	}
+	return url
+}
+
+func TestRouterSignsAttachmentsAndStripsStorageKeys(t *testing.T) {
+	sink, profiles := &fakeSink{}, &fakeProfiles{}
+	r := NewRouter(sink, nil, profiles, DefaultOptions(), zap.NewNop()).WithAttachmentSigner(fakeAttachmentSigner{})
+	r.now = func() time.Time { return now }
+
+	ev := event(TypeMessageCreated, map[string]any{
+		"conversation_id": "c1",
+		"message_id":      "m1",
+		"member_ids":      []string{"u1"},
+		"attachments": []map[string]any{
+			{
+				"id":         "att-img",
+				"kind":       "image",
+				"object_key": "attachments/secret.jpg",
+				"thumb_key":  "attachments/secret_t.jpg",
+				"file_name":  "photo.jpg",
+				"mime_type":  "image/jpeg",
+				"size_bytes": 1234,
+				"width":      800,
+				"height":     600,
+			},
+			{
+				"id":         "att-file",
+				"kind":       "file",
+				"object_key": "attachments/secret.pdf",
+				"file_name":  "doc.pdf",
+				"mime_type":  "application/pdf",
+				"size_bytes": 4321,
+			},
+		},
+	}, now)
+	if err := r.Handle(context.Background(), ev); err != nil {
+		t.Fatal(err)
+	}
+	frame := decode(t, sink.sent[0].msg)
+	data := frame["data"].(map[string]any)
+	atts := data["attachments"].([]any)
+	if len(atts) != 2 {
+		t.Fatalf("got %d attachments, want 2", len(atts))
+	}
+	img := atts[0].(map[string]any)
+	if _, leaked := img["object_key"]; leaked {
+		t.Fatalf("object_key leaked to WS client: %v", img)
+	}
+	if _, leaked := img["thumb_key"]; leaked {
+		t.Fatalf("thumb_key leaked to WS client: %v", img)
+	}
+	if img["url"] != "/api/media/attachments/att-img?sig=ok" {
+		t.Fatalf("unexpected image url: %v", img["url"])
+	}
+	if img["thumb_url"] != "/api/media/attachments/att-img?sig=ok&variant=thumb" {
+		t.Fatalf("unexpected image thumb_url: %v", img["thumb_url"])
+	}
+	if img["download_url"] != "/api/media/attachments/att-img?sig=ok&download=1" {
+		t.Fatalf("unexpected image download_url: %v", img["download_url"])
+	}
+	doc := atts[1].(map[string]any)
+	if _, leaked := doc["object_key"]; leaked {
+		t.Fatalf("object_key leaked on file: %v", doc)
+	}
+	if _, hasThumb := doc["thumb_url"]; hasThumb {
+		t.Fatalf("unexpected thumb_url on file: %v", doc)
+	}
+	if doc["download_url"] != "/api/media/attachments/att-file?sig=ok&download=1" {
+		t.Fatalf("unexpected file download_url: %v", doc["download_url"])
+	}
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import type { ConversationSummary } from '@/entities/conversation'
 import { chatLinkText } from '@/shared/config'
-import { ConfirmModal, TextLink } from '@/shared/ui'
+import { ConfirmModal, Icon } from '@/shared/ui'
 
 import { copyChatLink, inviteCodeOf, useRegenerateInvite } from '../model/useInviteLink'
 import styles from './ChatLink.module.scss'
@@ -11,12 +11,9 @@ interface Props {
     chat: ConversationSummary
 }
 
-// значение строки «Ссылка на чат»: по нажатию копируется; у закрытой группы админ может её сбросить
+// значение строки «Ссылка на чат»: по нажатию копируется
 export function ChatLink({ chat }: Props) {
     const code = inviteCodeOf(chat)
-    const regenerate = useRegenerateInvite(chat.id)
-    const [confirm, setConfirm] = useState(false)
-    const canReset = chat.visibility === 'private' && chat.my_role === 'admin'
 
     if (!code) {
         return null
@@ -33,16 +30,33 @@ export function ChatLink({ chat }: Props) {
             >
                 {chatLinkText(code)}
             </button>
-            {canReset && (
-                <TextLink
-                    as="button"
-                    className={styles.reset}
-                    disabled={regenerate.isPending}
-                    onClick={() => setConfirm(true)}
-                >
-                    Сбросить ссылку
-                </TextLink>
-            )}
+        </span>
+    )
+}
+
+// кнопка сброса инвайт-ссылки закрытой группы (только для админа), ставится в слот action строки InfoList
+export function ResetChatLinkButton({ chat }: Props) {
+    const code = inviteCodeOf(chat)
+    const regenerate = useRegenerateInvite(chat.id)
+    const [confirm, setConfirm] = useState(false)
+    const canReset = Boolean(code) && chat.visibility === 'private' && chat.my_role === 'admin'
+
+    if (!canReset) {
+        return null
+    }
+
+    return (
+        <>
+            <button
+                type="button"
+                className={styles.reset}
+                aria-label="Сбросить ссылку"
+                title="Сбросить ссылку"
+                disabled={regenerate.isPending}
+                onClick={() => setConfirm(true)}
+            >
+                <Icon name="reload" size={18} color="currentColor" />
+            </button>
 
             <ConfirmModal
                 open={confirm}
@@ -57,6 +71,6 @@ export function ChatLink({ chat }: Props) {
             >
                 Прежняя ссылка перестанет работать, новая появится здесь же
             </ConfirmModal>
-        </span>
+        </>
     )
 }

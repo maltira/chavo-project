@@ -250,4 +250,47 @@ describe('UserProfileModal', () => {
             ),
         )
     })
+
+    it('mutes and unmutes an existing direct chat right from the profile card', async () => {
+        fetchMock.mockImplementation((url: string) =>
+            Promise.resolve(
+                new Response(
+                    url === '/api/customization'
+                        ? '{"status":{"icons":[],"durations":[]},"avatar_shapes":[],"mute_durations":["1h","8h","2d","forever"]}'
+                        : '{"conversation_id":"d-peer","muted_until":"9999-12-31T00:00:00Z","archived_at":null,"pinned_at":null}',
+                ),
+            ),
+        )
+        const { client } = renderModal()
+        const direct = {
+            id: 'd-peer',
+            conversation_type: 'direct',
+            peer_id: 'peer',
+            my_role: 'member',
+            unread_count: 0,
+            muted_until: null,
+        }
+        client.setQueryData(['conversations'], { pages: [[direct]], pageParams: [0] })
+        client.setQueryData(['conversation', 'd-peer'], direct)
+
+        act(() => useProfileCard.getState().open('peer'))
+        fireEvent.click(screen.getByRole('button', { name: 'Без звука' }))
+        const dialog = screen.getByRole('dialog', { name: 'Без звука' })
+        fireEvent.click(await within(dialog).findByRole('button', { name: 'На 8 часов' }))
+        await vi.waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                '/api/conversations/d-peer/mute',
+                expect.objectContaining({ method: 'POST', body: '{"duration":"8h"}' }),
+            ),
+        )
+
+        const unmuteBtn = await screen.findByRole('button', { name: 'Включить звук' })
+        fireEvent.click(unmuteBtn)
+        await vi.waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                '/api/conversations/d-peer/mute',
+                expect.objectContaining({ method: 'DELETE' }),
+            ),
+        )
+    })
 })

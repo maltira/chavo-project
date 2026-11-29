@@ -422,14 +422,24 @@ func (s *Server) SendMessage(ctx context.Context, req *conversationv1.SendMessag
 	if err != nil {
 		return nil, err
 	}
+	attIDs, err := parseIDs(req.GetAttachmentIds())
+	if err != nil {
+		return nil, err
+	}
+	spoilerIDs, err := parseIDs(req.GetSpoilerAttachmentIds())
+	if err != nil {
+		return nil, err
+	}
 	msg, err := s.msgs.Send(ctx, user, service.SendMessageInput{
-		ConversationID:   convID,
-		RecipientID:      recipient,
-		Content:          req.GetContent(),
-		ReplyToMessageID: reply,
-		Entities:         fromEntities(req.GetEntities()),
-		IsSilent:         req.GetIsSilent(),
-		LinkPreview:      fromLinkPreview(req.GetLinkPreview()),
+		ConversationID:       convID,
+		RecipientID:          recipient,
+		Content:              req.GetContent(),
+		ReplyToMessageID:     reply,
+		Entities:             fromEntities(req.GetEntities()),
+		IsSilent:             req.GetIsSilent(),
+		LinkPreview:          fromLinkPreview(req.GetLinkPreview()),
+		AttachmentIDs:        attIDs,
+		SpoilerAttachmentIDs: spoilerIDs,
 	})
 	if err != nil {
 		return nil, err
@@ -618,6 +628,81 @@ func (s *Server) ListMemberIDs(ctx context.Context, req *conversationv1.ListMemb
 		return nil, err
 	}
 	return &conversationv1.ListMemberIDsResponse{UserIds: strs(ids)}, nil
+}
+
+func (s *Server) CreateAttachment(ctx context.Context, req *conversationv1.CreateAttachmentRequest) (*conversationv1.CreateAttachmentResponse, error) {
+	user, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var waveform []int
+	if rawWF := req.GetWaveform(); len(rawWF) > 0 {
+		waveform = make([]int, len(rawWF))
+		for i, v := range rawWF {
+			waveform[i] = int(v)
+		}
+	}
+	att, err := s.msgs.CreateAttachment(ctx, user, service.CreateAttachmentInput{
+		Kind:       req.GetKind(),
+		ObjectKey:  req.GetObjectKey(),
+		ThumbKey:   req.ThumbKey,
+		FileName:   req.GetFileName(),
+		MimeType:   req.GetMimeType(),
+		SizeBytes:  req.GetSizeBytes(),
+		Width:      optInt(req.Width),
+		Height:     optInt(req.Height),
+		BlurData:   req.BlurData,
+		DurationMs: optInt(req.DurationMs),
+		Waveform:   waveform,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &conversationv1.CreateAttachmentResponse{Attachment: toAttachment(att)}, nil
+}
+
+func (s *Server) GetAttachment(ctx context.Context, req *conversationv1.GetAttachmentRequest) (*conversationv1.GetAttachmentResponse, error) {
+	user, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	attID, err := parseID(req.GetAttachmentId())
+	if err != nil {
+		return nil, err
+	}
+	att, err := s.msgs.GetAttachment(ctx, user, attID)
+	if err != nil {
+		return nil, err
+	}
+	return &conversationv1.GetAttachmentResponse{Attachment: toAttachment(att)}, nil
+}
+
+func (s *Server) DeletePendingAttachment(ctx context.Context, req *conversationv1.DeletePendingAttachmentRequest) (*conversationv1.DeletePendingAttachmentResponse, error) {
+	user, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	attID, err := parseID(req.GetAttachmentId())
+	if err != nil {
+		return nil, err
+	}
+	objKey, thumbKey, err := s.msgs.DeletePendingAttachment(ctx, user, attID)
+	if err != nil {
+		return nil, err
+	}
+	return &conversationv1.DeletePendingAttachmentResponse{ObjectKey: objKey, ThumbKey: thumbKey}, nil
+}
+
+func (s *Server) GetAttachmentInternal(ctx context.Context, req *conversationv1.GetAttachmentInternalRequest) (*conversationv1.GetAttachmentInternalResponse, error) {
+	attID, err := parseID(req.GetAttachmentId())
+	if err != nil {
+		return nil, err
+	}
+	att, err := s.msgs.GetAttachmentInternal(ctx, attID)
+	if err != nil {
+		return nil, err
+	}
+	return &conversationv1.GetAttachmentInternalResponse{Attachment: toAttachment(att)}, nil
 }
 
 func (s *Server) AddReaction(ctx context.Context, req *conversationv1.AddReactionRequest) (*conversationv1.AddReactionResponse, error) {
@@ -979,4 +1064,43 @@ func (s *Server) ListUnreadMentions(ctx context.Context, req *conversationv1.Lis
 		return nil, err
 	}
 	return &conversationv1.ListUnreadMentionsResponse{MessageIds: strs(ids)}, nil
+}
+
+func (s *Server) ListConversationAttachments(ctx context.Context, req *conversationv1.ListConversationAttachmentsRequest) (*conversationv1.ListConversationAttachmentsResponse, error) {
+	user, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	convID, err := parseID(req.GetConversationId())
+	if err != nil {
+		return nil, err
+	}
+	var beforeID *uuid.UUID
+	if req.BeforeId != nil && *req.BeforeId != "" {
+		id, err := parseID(*req.BeforeId)
+		if err != nil {
+			return nil, err
+		}
+		beforeID = &id
+	}
+	limit, _ := page(req.GetLimit(), 0, 40, 100)
+	items, nextBefore, err := s.msgs.ListConversationAttachments(ctx, user, convID, req.GetKind(), beforeID, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*conversationv1.ConversationAttachmentItem, len(items))
+	for i := range items {
+		out[i] = &conversationv1.ConversationAttachmentItem{
+			Attachment: toAttachment(&items[i].Attachment),
+			MessageId:  items[i].MessageID.String(),
+			SenderId:   items[i].SenderID.String(),
+			CreatedAt:  ts(items[i].CreatedAt),
+		}
+	}
+	res := &conversationv1.ListConversationAttachmentsResponse{Items: out}
+	if nextBefore != nil {
+		s := nextBefore.String()
+		res.NextBefore = &s
+	}
+	return res, nil
 }

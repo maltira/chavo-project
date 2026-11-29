@@ -65,6 +65,25 @@ server {
         proxy_pass http://gateway;
     }
 
+    # Загрузка вложений (фото до 10 МБ, файлы до 25 МБ): отдельный лимит тела запроса.
+    location = /api/media/attachments {
+        client_max_body_size 26m;
+        limit_req zone=api_ip burst=20 nodelay;
+        include /etc/nginx/chavo/proxy_params.conf;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_pass http://gateway;
+    }
+
+    # Отдача вложений (фото, видео с Byte-Range стримингом, файлы): без буферизации для мгновенного старта видео.
+    location /api/media/attachments/ {
+        limit_req zone=api_ip burst=60 nodelay;
+        include /etc/nginx/chavo/proxy_params.conf;
+        proxy_buffering off;
+        proxy_read_timeout 60s;
+        proxy_pass http://gateway;
+    }
+
     location /api/ {
         limit_req zone=api_ip burst=40 nodelay;
         include /etc/nginx/chavo/proxy_params.conf;

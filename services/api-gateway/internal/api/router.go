@@ -46,8 +46,10 @@ type Deps struct {
 	// Limits.Messages — дополнительно на отправку сообщений.
 	Limiter *ratelimit.Limiter
 	Limits  Limits
-	// Media - хранилище загруженных файлов (nil - без загрузки аватарок и без /media)
+	// Media - хранилище загруженных файлов (nil - без загрузки аватарок и вложений и без /media)
 	Media media.Store
+	// AttachmentSigner - подпись короткоживущих ссылок на вложения сообщений
+	AttachmentSigner *media.Signer
 	// Previews - загрузчик OpenGraph-превью ссылок (nil - превью отключены)
 	Previews *linkpreview.Fetcher
 	// TrustedProxies — IP или CIDR; пусто = не доверять никому.
@@ -68,12 +70,14 @@ type Handler struct {
 	usersInternal         userv1.UserInternalServiceClient
 	conversations         conversationv1.ConversationServiceClient
 	conversationsInternal conversationv1.ConversationInternalServiceClient
+	verifier              *auth.Verifier
 	profiles              *profile.Gate
-	health        []HealthCheck
-	proxies       proxies
-	media         media.Store
-	previews      *linkpreview.Fetcher
-	log           *zap.Logger
+	health                []HealthCheck
+	proxies               proxies
+	media                 media.Store
+	attachmentSigner      *media.Signer
+	previews              *linkpreview.Fetcher
+	log                   *zap.Logger
 }
 
 func (h *Handler) fail(c *gin.Context, err error) {
@@ -105,7 +109,8 @@ func NewRouter(d Deps) (*gin.Engine, error) {
 	h := &Handler{
 		auth: d.Auth, users: d.Users, usersInternal: d.UsersInternal,
 		conversations: d.Conversations, conversationsInternal: d.ConversationsInternal,
-		profiles: d.Profiles, health: d.Health, proxies: px, media: d.Media, previews: d.Previews, log: d.Log,
+		verifier: d.Verifier, profiles: d.Profiles, health: d.Health, proxies: px,
+		media: d.Media, attachmentSigner: d.AttachmentSigner, previews: d.Previews, log: d.Log,
 	}
 
 	r := gin.New()
@@ -119,7 +124,15 @@ func NewRouter(d Deps) (*gin.Engine, error) {
 	r.NoMethod(func(c *gin.Context) {
 		httpx.Abort(c, http.StatusMethodNotAllowed, "Метод не поддерживается", "")
 	})
-	r.Use(middleware.Recovery(d.Log), middleware.Trace(), middleware.Logger(d.Log), middleware.BodyLimit(maxBodyBytes))
+	// загрузка вложений допускает до 26 МиБ; остальные маршруты ограничены 1 МиБ
+	r.Use(middleware.Recovery(d.Log), middleware.Trace(), middleware.Logger(d.Log), func(c *gin.Context) {
+		limit := int64(maxBodyBytes)
+		if c.Request.Method == http.MethodPost && c.Request.URL.Path == "/api/media/attachments" {
+			limit = maxAttachmentBodyBytes
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
+		c.Next()
+	})
 
 	r.GET("/health", h.healthCheck)
 	if d.WS != nil {
@@ -148,6 +161,10 @@ func NewRouter(d Deps) (*gin.Engine, error) {
 	api.GET("/customization", h.customization)
 	// прокси картинок OpenGraph: защищён HMAC-подписью (браузер грузит через <img> без Authorization)
 	api.GET("/link-preview/image", h.serveLinkPreviewImage)
+	// приватные вложения сообщений: авторизация по Bearer-токену или короткоживущей HMAC-подписи
+	if d.Media != nil {
+		api.GET("/media/attachments/:id", h.serveAttachment)
+	}
 
 	// Авторизованные, профиль не нужен: управление аккаунтом и создание профиля.
 	authed := api.Group("", middleware.Authenticate(d.Verifier, d.Log))
@@ -242,12 +259,17 @@ func NewRouter(d Deps) (*gin.Engine, error) {
 	conv.POST("/:id/read", h.markRead)
 	conv.GET("/:id/messages/:message_id/readers", h.listReaders)
 	conv.GET("/:id/mentions/unread", h.listUnreadMentions)
+	conv.GET("/:id/attachments", h.listConversationAttachments)
 	conv.GET("/:id/pins", h.listPins)
 	conv.POST("/:id/pins", h.pinMessage)
 	conv.DELETE("/:id/pins/:message_id", h.unpinMessage)
 
 	p.GET("/invites/:token", h.inviteInfo)
 	p.GET("/link-preview", h.getLinkPreview)
+	if d.Media != nil {
+		p.POST("/media/attachments", append(uploadLimit, h.uploadAttachment)...)
+		p.DELETE("/media/attachments/:id", h.deletePendingAttachment)
+	}
 
 	msg := p.Group("/messages")
 	msg.GET("", h.listMessages)

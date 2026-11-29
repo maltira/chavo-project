@@ -135,7 +135,9 @@ func (h *Handler) sendMessage(c *gin.Context) {
 		ReplyToMessageID   *string      `json:"reply_to_message_id"`
 		Entities           []entityJSON `json:"entities"`
 		IsSilent           bool         `json:"is_silent"`
-		DisableLinkPreview bool         `json:"disable_link_preview"`
+		DisableLinkPreview   bool         `json:"disable_link_preview"`
+		AttachmentIDs        []string     `json:"attachment_ids"`
+		SpoilerAttachmentIDs []string     `json:"spoiler_attachment_ids"`
 	}
 	if !httpx.BindJSON(c, &body) {
 		return
@@ -145,6 +147,7 @@ func (h *Handler) sendMessage(c *gin.Context) {
 		ConversationId: body.ConversationID, RecipientId: body.RecipientID,
 		Content: body.Content, ReplyToMessageId: body.ReplyToMessageID,
 		Entities: fromEntities(body.Entities), IsSilent: body.IsSilent, LinkPreview: preview,
+		AttachmentIds: body.AttachmentIDs, SpoilerAttachmentIds: body.SpoilerAttachmentIDs,
 	})
 	if err != nil {
 		h.fail(c, err)

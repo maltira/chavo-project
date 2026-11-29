@@ -220,8 +220,13 @@ func (s *messageService) listPins(ctx context.Context, q repository.DBTX, userID
 		if err != nil {
 			return nil, err
 		}
+		attsByMsg, err := s.attachments.ListByMessages(ctx, q, ids)
+		if err != nil {
+			return nil, err
+		}
 		for i := range res {
 			res[i].Message.Reactions = byMsg[res[i].Message.ID]
+			res[i].Message.Attachments = attsByMsg[res[i].Message.ID]
 		}
 	}
 	return res, nil

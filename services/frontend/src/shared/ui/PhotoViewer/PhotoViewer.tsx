@@ -8,15 +8,22 @@ import { useModalLayer } from '../Modal/useModalLayer'
 import { largeAvatarUrl } from './largeUrl'
 import styles from './PhotoViewer.module.scss'
 
-// фото в просмотре: src - адрес маленькой аватарки, крупная лежит рядом и подменяет её, как только загрузится
+// фото в просмотре: src - адрес миниатюры/аватарки, fullSrc - полный размер (для вложений; для аватарок вычисляется сам)
 export interface ViewerPhoto {
     id: string
     src: string
+    fullSrc?: string
+    downloadUrl?: string
+    fileName?: string
 }
 
 interface Props {
-    // история: главное (текущее) фото первым; хотя бы одно
+    // список фото; хотя бы одно
     photos: ViewerPhoto[]
+    // id фото, с которого открыть просмотр (по умолчанию первое)
+    initialId?: string
+    // порядок листания: history (аватарки: влево - старше) или album (вложения: вправо - следующее)
+    order?: 'history' | 'album'
     // подпись в углу, подпись для скринридера и имя скачанного файла
     title?: string
     onClose: () => void
@@ -27,12 +34,29 @@ interface Props {
 }
 
 // просмотр фото на весь экран: затемнённый фон, справа сверху «Удалить», «Скачать» и крестик, стрелки и
-// счётчик «2 из 5» для истории, «Сделать главной» для не главного фото; закрывается крестиком, Esc и кликом
+// счётчик «2 из 5» для истории/альбома, «Сделать главной» для не главного фото; закрывается крестиком, Esc и кликом
 // по фону
-export function PhotoViewer({ photos, title, onClose, onSelect, onDelete, busy = false }: Props) {
+export function PhotoViewer({
+    photos,
+    initialId,
+    order = 'history',
+    title,
+    onClose,
+    onSelect,
+    onDelete,
+    busy = false,
+}: Props) {
     // показанное фото помним по id: после «сделать главной» и удаления список перестраивается, а просмотр
     // остаётся на этом же фото (или на соседнем, если его удалили)
-    const [at, setAt] = useState({ id: photos[0]?.id ?? '', index: 0 })
+    const [at, setAt] = useState(() => {
+        if (initialId) {
+            const idx = photos.findIndex((p) => p.id === initialId)
+            if (idx >= 0) {
+                return { id: photos[idx]!.id, index: idx }
+            }
+        }
+        return { id: photos[0]?.id ?? '', index: 0 }
+    })
     const found = photos.findIndex((p) => p.id === at.id)
     const index = found >= 0 ? found : Math.min(at.index, photos.length - 1)
     const photo = photos[index]
@@ -50,22 +74,25 @@ export function PhotoViewer({ photos, title, onClose, onSelect, onDelete, busy =
         }
     }
 
-    // стрелки с клавиатуры листают историю
+    const leftDelta = order === 'album' ? -1 : 1
+    const rightDelta = order === 'album' ? 1 : -1
+
+    // стрелки с клавиатуры листают историю или альбом
     useEffect(() => {
         if (confirming || photos.length < 2) {
             return
         }
         const onKey = (event: KeyboardEvent) => {
             if (event.key === 'ArrowLeft') {
-                go(index + 1)
+                go(index + leftDelta)
             } else if (event.key === 'ArrowRight') {
-                go(index - 1)
+                go(index + rightDelta)
             }
         }
         document.addEventListener('keydown', onKey)
         return () => document.removeEventListener('keydown', onKey)
         // eslint-disable-next-line react-hooks/exhaustive-deps -- go зависит от тех же photos и index
-    }, [confirming, photos, index])
+    }, [confirming, photos, index, leftDelta, rightDelta])
 
     if (!photo) {
         return null
@@ -73,8 +100,8 @@ export function PhotoViewer({ photos, title, onClose, onSelect, onDelete, busy =
 
     function download(src: string) {
         const link = document.createElement('a')
-        link.href = src
-        link.download = `${title?.trim() || 'photo'}.jpg`
+        link.href = photo!.downloadUrl ?? src
+        link.download = photo!.fileName || `${title?.trim() || 'photo'}.jpg`
         document.body.appendChild(link)
         link.click()
         link.remove()
@@ -136,16 +163,20 @@ export function PhotoViewer({ photos, title, onClose, onSelect, onDelete, busy =
                     <button
                         type="button"
                         className={`${styles.tool} ${styles.prev}`}
-                        aria-label="Следующее, более раннее фото"
-                        onClick={() => go(index + 1)}
+                        aria-label={
+                            order === 'album' ? 'Предыдущее фото' : 'Следующее, более раннее фото'
+                        }
+                        onClick={() => go(index + leftDelta)}
                     >
                         <Icon name="arrow-left" size={22} color="inherit" />
                     </button>
                     <button
                         type="button"
                         className={`${styles.tool} ${styles.next}`}
-                        aria-label="Предыдущее, более новое фото"
-                        onClick={() => go(index - 1)}
+                        aria-label={
+                            order === 'album' ? 'Следующее фото' : 'Предыдущее, более новое фото'
+                        }
+                        onClick={() => go(index + rightDelta)}
                     >
                         <Icon name="arrow-right" size={22} color="inherit" />
                     </button>
@@ -198,7 +229,7 @@ interface SlideProps {
 
 // одно фото: крупная версия поверх маленькой; если крупной нет (старая аватарка) - остаётся маленькая
 function Slide({ photo, children }: SlideProps) {
-    const large = largeAvatarUrl(photo.src)
+    const large = photo.fullSrc ?? largeAvatarUrl(photo.src)
     const [shown, setShown] = useState(large)
     const [loaded, setLoaded] = useState(false)
 

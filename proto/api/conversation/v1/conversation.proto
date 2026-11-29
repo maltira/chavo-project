@@ -84,6 +84,13 @@ service ConversationService {
   rpc RemoveReaction(RemoveReactionRequest) returns (RemoveReactionResponse);
   // непрочитанные упоминания пользователя в чате (в хронологическом порядке)
   rpc ListUnreadMentions(ListUnreadMentionsRequest) returns (ListUnreadMentionsResponse);
+
+  // вложения сообщений (фото, альбомы, файлы): загрузка в Gateway → регистрация в БД → привязка в SendMessage
+  rpc CreateAttachment(CreateAttachmentRequest) returns (CreateAttachmentResponse);
+  rpc GetAttachment(GetAttachmentRequest) returns (GetAttachmentResponse);
+  rpc DeletePendingAttachment(DeletePendingAttachmentRequest) returns (DeletePendingAttachmentResponse);
+  // список вложений чата (новые сверху) с фильтром по типу (image / file) и keyset-пагинацией
+  rpc ListConversationAttachments(ListConversationAttachmentsRequest) returns (ListConversationAttachmentsResponse);
 }
 
 // Вызовы между сервисами; Gateway их наружу не открывает.
@@ -92,6 +99,8 @@ service ConversationInternalService {
   rpc ListDirectPeers(ListDirectPeersRequest) returns (ListDirectPeersResponse);
   // ListMemberIDs - участники чата, если user_id состоит в нём (индикатор набора в Gateway)
   rpc ListMemberIDs(ListMemberIDsRequest) returns (ListMemberIDsResponse);
+  // GetAttachmentInternal - чтение метаданных вложения по подписанной ссылке Gateway (удалённые сообщения - NotFound)
+  rpc GetAttachmentInternal(GetAttachmentInternalRequest) returns (GetAttachmentInternalResponse);
 }
 
 message Conversation {
@@ -140,6 +149,28 @@ message Message {
   repeated MessageReaction reactions = 17;
   // превью ссылки (OpenGraph), если есть
   LinkPreview link_preview = 18;
+  // вложения сообщения (фото, альбом до 10 фото или файлы)
+  repeated MessageAttachment attachments = 19;
+}
+
+message MessageAttachment {
+  string id = 1;
+  // image, file, voice, video_note
+  string kind = 2;
+  // ключ объекта в хранилище MinIO (Gateway наружу не отдаёт, подменяет на подписанный URL)
+  string object_key = 3;
+  optional string thumb_key = 4;
+  string file_name = 5;
+  string mime_type = 6;
+  int64 size_bytes = 7;
+  optional int32 width = 8;
+  optional int32 height = 9;
+  optional int32 duration_ms = 10;
+  repeated int32 waveform = 11;
+  // крошечное размытое превью (data:image/jpeg;base64,...) для мгновенного отображения до загрузки
+  optional string blur_data = 12;
+  // фото скрыто под спойлером до нажатия пользователем
+  bool is_spoiler = 13;
 }
 
 message LinkPreview {
@@ -532,6 +563,9 @@ message SendMessageRequest {
   repeated MessageEntity entities = 5;
   bool is_silent = 6;
   LinkPreview link_preview = 7;
+  repeated string attachment_ids = 8;
+  // id вложений из attachment_ids, которые отправляются под спойлером
+  repeated string spoiler_attachment_ids = 9;
 }
 message SendMessageResponse {
   Message message = 1;
@@ -678,3 +712,63 @@ message ClearGroupProfileCoverRequest {
   string conversation_id = 1;
 }
 message ClearGroupProfileCoverResponse {}
+
+message CreateAttachmentRequest {
+  string kind = 1;
+  string object_key = 2;
+  optional string thumb_key = 3;
+  string file_name = 4;
+  string mime_type = 5;
+  int64 size_bytes = 6;
+  optional int32 width = 7;
+  optional int32 height = 8;
+  optional string blur_data = 9;
+  optional int32 duration_ms = 10;
+  repeated int32 waveform = 11;
+}
+message CreateAttachmentResponse {
+  MessageAttachment attachment = 1;
+}
+
+message GetAttachmentRequest {
+  string attachment_id = 1;
+}
+message GetAttachmentResponse {
+  MessageAttachment attachment = 1;
+}
+
+message DeletePendingAttachmentRequest {
+  string attachment_id = 1;
+}
+message DeletePendingAttachmentResponse {
+  string object_key = 1;
+  optional string thumb_key = 2;
+}
+
+message GetAttachmentInternalRequest {
+  string attachment_id = 1;
+}
+message GetAttachmentInternalResponse {
+  MessageAttachment attachment = 1;
+}
+
+message ConversationAttachmentItem {
+  MessageAttachment attachment = 1;
+  string message_id = 2;
+  string sender_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message ListConversationAttachmentsRequest {
+  string conversation_id = 1;
+  // пусто - все типы, иначе image, file, voice или video_note
+  string kind = 2;
+  // id последнего вложения предыдущей страницы (keyset-пагинация)
+  optional string before_id = 3;
+  int32 limit = 4;
+}
+
+message ListConversationAttachmentsResponse {
+  repeated ConversationAttachmentItem items = 1;
+  optional string next_before = 2;
+}

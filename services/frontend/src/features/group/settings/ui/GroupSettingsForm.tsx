@@ -8,6 +8,7 @@ import {
     Button,
     ConfirmModal,
     Field,
+    Icon,
     Input,
     PhotoActions,
     Segmented,
@@ -98,14 +99,18 @@ export function GroupSettingsForm({ chat, onPickShape, onSaved, onDeleted }: Pro
     return (
         <>
             <div className={styles.photo}>
-                <button
-                    type="button"
-                    className={styles.avatar}
-                    aria-label="Изменить оформление"
-                    onClick={onPickShape}
-                >
+                <span className={styles.avatarWrap}>
                     <UserAvatar src={chat.avatar_url} shape={chat.avatar_shape} size={96} />
-                </button>
+                    <button
+                        type="button"
+                        className={styles.shapeButton}
+                        aria-label="Изменить оформление"
+                        title="Изменить оформление"
+                        onClick={onPickShape}
+                    >
+                        <Icon name="pallete" size={16} color="inherit" />
+                    </button>
+                </span>
                 {/* фото сохраняется сразу после кропа, отдельно от «Сохранить изменения» */}
                 <PhotoActions
                     hasPhoto={!!chat.avatar_url}

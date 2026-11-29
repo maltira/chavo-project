@@ -143,4 +143,43 @@ describe('PhotoViewer', () => {
         // удаляется именно показанное фото, а не главное
         expect(onDelete).toHaveBeenCalledWith(photo('b'))
     })
+
+    it('starts on initialId, navigates album left-to-right and uses fullSrc/fileName', () => {
+        const album: ViewerPhoto[] = [
+            {
+                id: 'p1',
+                src: '/api/media/attachments/p1?variant=thumb',
+                fullSrc: '/api/media/attachments/p1',
+                downloadUrl: '/api/media/attachments/p1?download=1',
+                fileName: 'one.jpg',
+            },
+            {
+                id: 'p2',
+                src: '/api/media/attachments/p2?variant=thumb',
+                fullSrc: '/api/media/attachments/p2',
+                downloadUrl: '/api/media/attachments/p2?download=1',
+                fileName: 'two.png',
+            },
+            {
+                id: 'p3',
+                src: '/api/media/attachments/p3?variant=thumb',
+                fullSrc: '/api/media/attachments/p3',
+                downloadUrl: '/api/media/attachments/p3?download=1',
+                fileName: 'three.webp',
+            },
+        ]
+        render(<PhotoViewer photos={album} initialId="p2" order="album" onClose={vi.fn()} />)
+        const shown = () => document.querySelector('img')!.getAttribute('src')
+        expect(screen.getByText('2 из 3')).toBeInTheDocument()
+        expect(shown()).toBe('/api/media/attachments/p2')
+
+        // в режиме альбома вправо - следующее (p3), влево - предыдущее (p2)
+        fireEvent.keyDown(document, { key: 'ArrowRight' })
+        expect(screen.getByText('3 из 3')).toBeInTheDocument()
+        expect(shown()).toBe('/api/media/attachments/p3')
+
+        fireEvent.click(screen.getByRole('button', { name: 'Предыдущее фото' }))
+        expect(screen.getByText('2 из 3')).toBeInTheDocument()
+        expect(shown()).toBe('/api/media/attachments/p2')
+    })
 })

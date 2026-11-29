@@ -1,0 +1,237 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+}
+
+.stageWrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 300px;
+    padding: 8px;
+    overflow: hidden;
+
+    border-radius: $radius-lg;
+    background-color: var(--color-bg-primary);
+    user-select: none;
+    touch-action: none;
+}
+
+.stage {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: $radius-sm;
+}
+
+.canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cropBox {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58);
+    cursor: move;
+    touch-action: none;
+}
+
+// сетка третей внутри рамки обрезки
+.gridH,
+.gridV {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.gridH {
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    top: 33.333%;
+    bottom: 33.333%;
+}
+
+.gridV {
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    border-right: 1px solid rgba(255, 255, 255, 0.28);
+    left: 33.333%;
+    right: 33.333%;
+}
+
+.handle {
+    position: absolute;
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+    touch-action: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 3px;
+        border-radius: $radius-full;
+        background-color: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+}
+
+.h_nw {
+    top: -8px;
+    left: -8px;
+    cursor: nwse-resize;
+}
+
+.h_ne {
+    top: -8px;
+    right: -8px;
+    cursor: nesw-resize;
+}
+
+.h_sw {
+    bottom: -8px;
+    left: -8px;
+    cursor: nesw-resize;
+}
+
+.h_se {
+    right: -8px;
+    bottom: -8px;
+    cursor: nwse-resize;
+}
+
+.h_n {
+    top: -8px;
+    left: calc(50% - 8px);
+    cursor: ns-resize;
+}
+
+.h_s {
+    bottom: -8px;
+    left: calc(50% - 8px);
+    cursor: ns-resize;
+}
+
+.h_w {
+    top: calc(50% - 8px);
+    left: -8px;
+    cursor: ew-resize;
+}
+
+.h_e {
+    top: calc(50% - 8px);
+    right: -8px;
+    cursor: ew-resize;
+}
+
+.presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.presetBtn {
+    @include type(xs-regular);
+
+    padding: 5px 10px;
+    border: 1px solid var(--color-bg-muted);
+    border-radius: $radius-full;
+    background-color: var(--color-bg-tertiary);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+        background-color $transition-fast,
+        border-color $transition-fast,
+        color $transition-fast;
+
+    &:hover {
+        background-color: var(--color-bg-muted);
+    }
+}
+
+.presetActive {
+    border-color: var(--color-accent);
+    background-color: alpha(var(--color-accent), 0.16);
+    color: var(--color-accent);
+    font-weight: 500;
+}
+
+.toolsRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolBtn {
+    @include type(tag-regular);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+
+    border: 1px solid var(--color-bg-muted);
+    border-radius: $radius-md;
+    background-color: var(--color-bg-tertiary);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+        background-color $transition-fast,
+        border-color $transition-fast,
+        color $transition-fast;
+
+    &:hover {
+        background-color: var(--color-bg-muted);
+    }
+}
+
+.toolActive {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.flipIcon {
+    transform: scaleX(-1);
+}
+
+.spoilerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+
+    border-radius: $radius-md;
+    background-color: var(--color-bg-tertiary);
+    cursor: pointer;
+}
+
+.spoilerLabel {
+    @include type(tag-regular);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 2px;
+}

@@ -38,6 +38,7 @@ type forwardSource struct {
 	plain       []byte
 	entities    []models.Entity
 	linkPreview *models.LinkPreview
+	attachments []models.Attachment
 	origin      *uuid.UUID // первый автор; nil - его имя скрыто
 }
 
@@ -77,9 +78,12 @@ func (s *messageService) Forward(ctx context.Context, userID uuid.UUID, in Forwa
 			return nil, apperror.ErrIncorrectData // все сообщения - из одного чата
 		}
 		sourceConv = rec.ConversationID
-		plain, err := s.cipher.Decrypt(rec.ContentEnc)
-		if err != nil {
-			return nil, err
+		var plain []byte
+		if len(rec.ContentEnc) > 0 {
+			plain, err = s.cipher.Decrypt(rec.ContentEnc)
+			if err != nil {
+				return nil, err
+			}
 		}
 		entities, err := decryptEntities(s.cipher, rec.EntitiesEnc, rec.Entities)
 		if err != nil {
@@ -97,6 +101,13 @@ func (s *messageService) Forward(ctx context.Context, userID uuid.UUID, in Forwa
 			src.origin = rec.ForwardedFromUserID
 		}
 		sources = append(sources, src)
+	}
+	attsByMsg, err := s.attachments.ListByMessages(ctx, q, msgIDs)
+	if err != nil {
+		return nil, err
+	}
+	for i := range sources {
+		sources[i].attachments = attsByMsg[sources[i].rec.ID]
 	}
 	// в чате копии идут в том же порядке, что и оригиналы
 	sort.Slice(sources, func(i, j int) bool {
@@ -138,7 +149,7 @@ func (s *messageService) Forward(ctx context.Context, userID uuid.UUID, in Forwa
 	}
 
 	var results []ForwardResult
-	err := s.db.WithTx(ctx, func(tx repository.DBTX) error {
+	err = s.db.WithTx(ctx, func(tx repository.DBTX) error {
 		if in.ToSaved {
 			savedID, err := s.resolveConversation(ctx, tx, userID, SendMessageInput{RecipientID: &userID})
 			if err != nil {
@@ -174,9 +185,12 @@ func (s *messageService) forwardInto(ctx context.Context, tx repository.DBTX, us
 	}
 	res := &ForwardResult{ConversationID: convID, Messages: make([]models.Message, 0, len(sources))}
 	for _, src := range sources {
-		enc, err := s.cipher.Encrypt(src.plain)
-		if err != nil {
-			return nil, err
+		var enc []byte
+		if len(src.plain) > 0 {
+			enc, err = s.cipher.Encrypt(src.plain)
+			if err != nil {
+				return nil, err
+			}
 		}
 		entitiesEnc, err := encryptEntities(s.cipher, src.entities)
 		if err != nil {
@@ -189,11 +203,16 @@ func (s *messageService) forwardInto(ctx context.Context, tx repository.DBTX, us
 		rec := &repository.MessageRecord{
 			ConversationID: convID, SenderID: userID, ContentEnc: enc,
 			IsForwarded: !hideAuthor, EntitiesEnc: entitiesEnc, LinkPreviewEnc: linkPreviewEnc,
+			HasAttachments: len(src.attachments) > 0,
 		}
 		if !hideAuthor {
 			rec.ForwardedFromUserID = src.origin
 		}
 		if err = s.msgs.Create(ctx, tx, rec); err != nil {
+			return nil, err
+		}
+		clonedAtts, err := s.attachments.CloneForMessage(ctx, tx, userID, convID, rec.ID, src.attachments)
+		if err != nil {
 			return nil, err
 		}
 		if mentioned := extractMentionUserIDs(src.entities); len(mentioned) > 0 {
@@ -204,7 +223,7 @@ func (s *messageService) forwardInto(ctx context.Context, tx repository.DBTX, us
 		if err = s.convs.TouchLastMessage(ctx, tx, convID, rec.CreatedAt); err != nil {
 			return nil, err
 		}
-		if err = s.publish(ctx, tx, events.TopicMessageEvents, convID, events.TypeMessageCreated, events.MessageCreatedPayload{
+		payload := events.MessageCreatedPayload{
 			ConversationID:      convID,
 			MessageID:           rec.ID,
 			SenderID:            userID,
@@ -216,14 +235,20 @@ func (s *messageService) forwardInto(ctx context.Context, tx repository.DBTX, us
 			ForwardedFromUserID: rec.ForwardedFromUserID,
 			EntitiesEnc:         entitiesEnc,
 			LinkPreviewEnc:      linkPreviewEnc,
-		}); err != nil {
+			Attachments:         clonedAtts,
+		}
+		if len(enc) == 0 {
+			empty := ""
+			payload.Content = &empty
+		}
+		if err = s.publish(ctx, tx, events.TopicMessageEvents, convID, events.TypeMessageCreated, payload); err != nil {
 			return nil, err
 		}
 		content := string(src.plain)
 		res.Messages = append(res.Messages, models.Message{
 			ID: rec.ID, ConversationID: convID, SenderID: userID, Content: &content, Kind: models.MessageUser,
 			CreatedAt: rec.CreatedAt, IsForwarded: rec.IsForwarded, ForwardedFromUserID: rec.ForwardedFromUserID,
-			Entities: src.entities, LinkPreview: src.linkPreview,
+			Entities: src.entities, LinkPreview: src.linkPreview, Attachments: clonedAtts,
 		})
 	}
 	return res, nil

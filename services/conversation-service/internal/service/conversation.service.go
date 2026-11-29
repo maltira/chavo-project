@@ -36,39 +36,60 @@ type ConversationService interface {
 }
 
 type conversationService struct {
-	db     *repository.DB
-	convs  repository.ConversationRepository
-	pins   repository.PinRepository
-	outbox repository.OutboxRepository
-	cipher *crypto.Cipher
-	now    func() time.Time
+	db          *repository.DB
+	convs       repository.ConversationRepository
+	pins        repository.PinRepository
+	attachments repository.AttachmentRepository
+	outbox      repository.OutboxRepository
+	cipher      *crypto.Cipher
+	now         func() time.Time
 }
 
 func NewConversationService(db *repository.DB, convs repository.ConversationRepository, pins repository.PinRepository, outbox repository.OutboxRepository, cipher *crypto.Cipher) ConversationService {
-	return &conversationService{db: db, convs: convs, pins: pins, outbox: outbox, cipher: cipher, now: time.Now}
+	return &conversationService{
+		db: db, convs: convs, pins: pins, attachments: repository.NewAttachmentRepository(),
+		outbox: outbox, cipher: cipher, now: time.Now,
+	}
 }
 
 func (s *conversationService) List(ctx context.Context, userID uuid.UUID, archived bool, limit, offset int) ([]models.ConversationSummary, error) {
-	recs, err := s.convs.ListSummaries(ctx, s.db.Q(), userID, nil, &archived, limit, offset)
+	q := s.db.Q()
+	recs, err := s.convs.ListSummaries(ctx, q, userID, nil, &archived, limit, offset)
 	if err != nil {
 		return nil, err
 	}
 	items := make([]models.ConversationSummary, 0, len(recs))
+	lastMsgIDs := make([]uuid.UUID, 0, len(recs))
 	for i := range recs {
 		item, err := s.toSummary(&recs[i])
 		if err != nil {
 			return nil, err
 		}
+		if item.LastMessage != nil && !item.LastMessage.IsDeleted && recs[i].LastMessage.HasAttachments {
+			lastMsgIDs = append(lastMsgIDs, item.LastMessage.ID)
+		}
 		items = append(items, *item)
+	}
+	if len(lastMsgIDs) > 0 {
+		atts, err := s.attachments.ListByMessages(ctx, q, lastMsgIDs)
+		if err != nil {
+			return nil, err
+		}
+		for i := range items {
+			if items[i].LastMessage != nil {
+				items[i].LastMessage.Attachments = atts[items[i].LastMessage.ID]
+			}
+		}
 	}
 	return items, nil
 }
 
 func (s *conversationService) Get(ctx context.Context, userID, convID uuid.UUID) (*models.ConversationSummary, error) {
-	if _, err := s.convs.Access(ctx, s.db.Q(), convID, userID); err != nil {
+	q := s.db.Q()
+	if _, err := s.convs.Access(ctx, q, convID, userID); err != nil {
 		return nil, err
 	}
-	recs, err := s.convs.ListSummaries(ctx, s.db.Q(), userID, &convID, nil, 1, 0)
+	recs, err := s.convs.ListSummaries(ctx, q, userID, &convID, nil, 1, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -78,6 +99,13 @@ func (s *conversationService) Get(ctx context.Context, userID, convID uuid.UUID)
 	item, err := s.toSummary(&recs[0])
 	if err != nil {
 		return nil, err
+	}
+	if item.LastMessage != nil && !item.LastMessage.IsDeleted && recs[0].LastMessage.HasAttachments {
+		atts, err := s.attachments.ListByMessages(ctx, q, []uuid.UUID{item.LastMessage.ID})
+		if err != nil {
+			return nil, err
+		}
+		item.LastMessage.Attachments = atts[item.LastMessage.ID]
 	}
 	// код ссылки закрытой группы видят только её админы
 	if item.MyRole == models.RoleAdmin {

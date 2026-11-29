@@ -43,6 +43,8 @@ type MessageCreatedPayload struct {
 	// превью ссылки OpenGraph (в outbox хранится шифртекст LinkPreviewEnc)
 	LinkPreviewEnc []byte              `json:"link_preview_enc,omitempty"`
 	LinkPreview    *models.LinkPreview `json:"link_preview,omitempty"`
+	// вложения сообщения (Gateway подменяет ключи на подписанные URL перед отправкой в WS)
+	Attachments []models.Attachment `json:"attachments,omitempty"`
 }
 
 type MessageUpdatedPayload struct {

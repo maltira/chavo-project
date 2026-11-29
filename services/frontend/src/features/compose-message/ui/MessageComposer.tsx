@@ -1,32 +1,55 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { ChangeEvent, KeyboardEvent, ReactNode } from 'react'
 
 import { searchMembers, sendTyping, TYPING_SEND_INTERVAL_MS } from '@/entities/conversation'
-import { getDraft, getLinkPreview, MAX_MESSAGE_LENGTH, useDrafts } from '@/entities/message'
+import {
+    attachmentPreviewText,
+    fileExtension,
+    formatFileSize,
+    getDraft,
+    getLinkPreview,
+    isVideoFile,
+    MAX_MESSAGE_LENGTH,
+    uploadAttachment,
+    useDrafts,
+} from '@/entities/message'
 import type { Message } from '@/entities/message'
 import { useFavoriteEmojis, UserAvatar } from '@/entities/user'
 import type { Profile } from '@/entities/user'
+import { errorMessage } from '@/shared/api'
 import {
     cn,
     extractFirstUrl,
+    notify,
     sameValue,
     trimValue,
     useDebouncedValue,
     useDismiss,
 } from '@/shared/lib'
 import type { RichValue } from '@/shared/lib'
-import { EmojiPicker, Icon, IconButton, RichEditor } from '@/shared/ui'
-import type { RichEditorHandle } from '@/shared/ui'
+import { EmojiPicker, Icon, IconButton, PhotoViewer, RichEditor } from '@/shared/ui'
+import type { RichEditorHandle, ViewerPhoto } from '@/shared/ui'
 
+import { useAttachmentQueue } from '../model/useAttachmentQueue'
 import { useEditMessage } from '../model/useEditMessage'
+import { useMediaRecorder } from '../model/useMediaRecorder'
+import type { RecordedMedia } from '../model/useMediaRecorder'
 import { useSendMessage } from '../model/useSendMessage'
 import styles from './MessageComposer.module.scss'
+import { PhotoEditorModal } from './PhotoEditorModal'
+import { VideoNoteRecorder } from './VideoNoteRecorder'
+import { VoiceRecorderBar } from './VoiceRecorderBar'
 
 export interface ReplyTarget {
     id: string
     author: string
     text: string
+}
+
+export interface DroppedFilesBatch {
+    id: number
+    files: File[]
 }
 
 interface Props {
@@ -41,13 +64,66 @@ interface Props {
     replyTo?: ReplyTarget | null
     // редактируемое сообщение; при смене родитель пересоздаёт компонент через key
     editing?: Message | null
+    // файлы, перетащенные в окно чата (drag-and-drop)
+    droppedFiles?: DroppedFilesBatch | null
     onCancel: () => void
 }
 
 const EMPTY: RichValue = { text: '', entities: [] }
 const SEND_LONG_PRESS_MS = 450
+const TRAY_CLOSE_MS = 250
 const MENTION_TRIGGER_RE = /(?:^|[\s([{"'«])@([a-zA-Z0-9_а-яА-ЯёЁ.-]{0,32})$/
 const MAX_MENTION_SUGGESTIONS = 6
+
+interface ComposerTrayProps<T> {
+    value: T | null
+    render: (value: T) => ReactNode
+}
+
+// плавное выкатывание плашки над полем ввода без резких скачков списка сообщений
+function ComposerTray<T>({ value, render }: ComposerTrayProps<T>) {
+    const open = value !== null
+    // удерживаем последнее содержимое на время сворачивания, чтобы высота сжималась плавно
+    const [retained, setRetained] = useState<T | null>(value)
+    if (value !== null && value !== retained) {
+        setRetained(value)
+    }
+
+    useEffect(() => {
+        if (open || retained === null) {
+            return
+        }
+        const timer = window.setTimeout(() => {
+            setRetained(null)
+        }, TRAY_CLOSE_MS)
+        return () => window.clearTimeout(timer)
+    }, [open, retained])
+
+    const displayed = value ?? retained
+
+    return (
+        <div
+            className={styles.tray}
+            data-open={open ? 'true' : 'false'}
+            aria-hidden={!open || undefined}
+            onTransitionEnd={(event) => {
+                if (
+                    !open &&
+                    event.target === event.currentTarget &&
+                    event.propertyName === 'grid-template-rows'
+                ) {
+                    setRetained(null)
+                }
+            }}
+        >
+            <div className={styles.trayClip}>
+                <div className={styles.traySlide}>
+                    {displayed !== null ? render(displayed) : null}
+                </div>
+            </div>
+        </div>
+    )
+}
 
 interface MentionQuery {
     start: number
@@ -90,6 +166,7 @@ export function MessageComposer({
     onSent,
     replyTo,
     editing,
+    droppedFiles,
     onCancel,
 }: Props) {
     const draftKey = conversationId ?? (recipientId ? `new:${recipientId}` : undefined)
@@ -101,7 +178,70 @@ export function MessageComposer({
     const [value, setValue] = useState<RichValue>(initial)
     const valueRef = useRef(value)
     const editorRef = useRef<RichEditorHandle>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null)
     const send = useSendMessage(myId, onSent)
+    const attachments = useAttachmentQueue()
+    const [previewPhotoId, setPreviewPhotoId] = useState<string | null>(null)
+    const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
+
+    const handleRecordedMedia = useCallback(
+        async (recorded: RecordedMedia) => {
+            try {
+                const uploaded = await uploadAttachment(recorded.file, {
+                    kind: recorded.kind,
+                    durationMs: recorded.durationMs,
+                    waveform: recorded.waveform,
+                })
+                send.mutate({
+                    ...(conversationId
+                        ? { conversation_id: conversationId }
+                        : { recipient_id: recipientId }),
+                    content: '',
+                    attachment_ids: [uploaded.id],
+                    optimisticAttachments: [uploaded],
+                    reply_to_message_id: replyTo?.id ?? null,
+                })
+                if (replyTo) {
+                    onCancel()
+                }
+            } catch (err) {
+                notify({
+                    id: 'record-upload-error',
+                    icon: 'warn',
+                    title: errorMessage(err, {
+                        TOO_LARGE: 'Запись слишком большая',
+                        ATTACHMENT_TYPE_FORBIDDEN: 'Формат записи не поддерживается сервером',
+                    }),
+                })
+            }
+        },
+        [conversationId, recipientId, replyTo, onCancel, send],
+    )
+    const recorder = useMediaRecorder(handleRecordedMedia)
+
+    // Esc отменяет активную запись голосового или видеокружка
+    useEffect(() => {
+        if (recorder.mode === 'idle') {
+            return
+        }
+        const onKeyDown = (event: globalThis.KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault()
+                recorder.cancel()
+            }
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [recorder])
+
+    // файлы, перетащенные в окно чата, попадают в ту же очередь загрузки
+    const lastDropIdRef = useRef<number | null>(null)
+    useEffect(() => {
+        if (!editing && droppedFiles && droppedFiles.id !== lastDropIdRef.current) {
+            lastDropIdRef.current = droppedFiles.id
+            attachments.addFiles(droppedFiles.files)
+        }
+    }, [droppedFiles, editing, attachments])
 
     // панель эмодзи: кнопка и панель - одна область, клик вне неё и Esc закрывают панель
     const [emojiOpen, setEmojiOpen] = useState(false)
@@ -301,11 +441,24 @@ export function MessageComposer({
     const edit = useEditMessage()
 
     const trimmed = trimValue(value)
+    const editingHasAttachments = (editing?.attachments?.length ?? 0) > 0
     const previewChanged =
         !!editing && Boolean(editing.link_preview) === previewDisabled && !!activeUrl
-    const canSubmit =
-        trimmed.text.length > 0 &&
-        (!editing || !sameValue(trimmed, trimValue(valueOf(editing))) || previewChanged)
+    const hasReadyAttachments = attachments.readyAttachments.length > 0
+    const canSubmit = editing
+        ? (trimmed.text.length > 0 || editingHasAttachments) &&
+          (!sameValue(trimmed, trimValue(valueOf(editing))) || previewChanged)
+        : !attachments.hasUploading &&
+          !attachments.hasError &&
+          (trimmed.text.length > 0 || hasReadyAttachments)
+
+    function handleFileInputChange(event: ChangeEvent<HTMLInputElement>) {
+        if (event.target.files && event.target.files.length > 0) {
+            attachments.addFiles(event.target.files)
+        }
+        // сбрасываем значение, чтобы можно было повторно выбрать тот же файл
+        event.target.value = ''
+    }
 
     function submit(silent = false) {
         if (!canSubmit) {
@@ -324,6 +477,9 @@ export function MessageComposer({
             return
         }
         lastTypingRef.current = 0
+        setPreviewPhotoId(null)
+        setEditingPhotoId(null)
+        const { attachments: sentAttachments, spoilerIds } = attachments.consume()
         send.mutate({
             ...(conversationId
                 ? { conversation_id: conversationId }
@@ -332,6 +488,13 @@ export function MessageComposer({
             ...(trimmed.entities.length > 0 ? { entities: trimmed.entities } : {}),
             ...(silent ? { is_silent: true } : {}),
             ...(previewDisabled ? { disable_link_preview: true } : {}),
+            ...(sentAttachments.length > 0
+                ? {
+                      attachment_ids: sentAttachments.map((a) => a.id),
+                      ...(spoilerIds.length > 0 ? { spoiler_attachment_ids: spoilerIds } : {}),
+                      optimisticAttachments: sentAttachments,
+                  }
+                : {}),
             reply_to_message_id: replyTo?.id ?? null,
         })
         // поле и черновик очищаются, форматирование сбрасывается
@@ -354,11 +517,33 @@ export function MessageComposer({
         }
     }
 
-    const context = editing
-        ? { title: 'Редактирование', text: editing.content ?? '' }
-        : replyTo
-          ? { title: `${replyTo.author}:`, text: replyTo.text }
-          : null
+    const stagedViewerPhotos: ViewerPhoto[] = attachments.items
+        .filter((i) => i.kind === 'image' && (i.previewUrl || i.attachment?.url))
+        .map((i) => ({
+            id: i.localId,
+            src: i.previewUrl ?? i.attachment!.thumb_url ?? i.attachment!.url,
+            fullSrc: i.attachment?.url ?? i.previewUrl,
+            downloadUrl: i.attachment?.download_url ?? i.previewUrl,
+            fileName: i.file.name,
+        }))
+
+    const replyAuthorName = replyTo?.author ?? null
+    const replyText = replyTo?.text ?? null
+    const context = useMemo(
+        () =>
+            editing
+                ? {
+                      isEditing: true,
+                      title: 'Редактирование',
+                      text: editing.content?.trim() || attachmentPreviewText(editing.attachments),
+                  }
+                : replyAuthorName !== null && replyText !== null
+                  ? { isEditing: false, title: `${replyAuthorName}:`, text: replyText }
+                  : null,
+        [editing, replyAuthorName, replyText],
+    )
+    const visibleAttachments =
+        !editing && attachments.items.length > 0 ? attachments.items : null
 
     return (
         <div className={styles.root}>
@@ -433,126 +618,445 @@ export function MessageComposer({
                 </div>
             )}
 
-            {context && (
-                <div className={styles.context}>
-                    {editing && <Icon name="edit" size={18} color="var(--color-accent)" />}
-                    <span className={styles.contextTitle}>{context.title}</span>
-                    <span className={styles.contextText}>{context.text}</span>
-                    <button
-                        type="button"
-                        className={styles.contextClose}
-                        aria-label={editing ? 'Отменить редактирование' : 'Отменить ответ'}
-                        onClick={onCancel}
-                    >
-                        <Icon name="close" size={18} color="inherit" />
-                    </button>
-                </div>
+            <ComposerTray
+                value={context}
+                render={(ctx) => (
+                    <div className={styles.context}>
+                        {ctx.isEditing && (
+                            <Icon name="edit" size={18} color="var(--color-accent)" />
+                        )}
+                        <span className={styles.contextTitle}>{ctx.title}</span>
+                        <span className={styles.contextText}>{ctx.text}</span>
+                        <button
+                            type="button"
+                            className={styles.contextClose}
+                            aria-label={
+                                ctx.isEditing ? 'Отменить редактирование' : 'Отменить ответ'
+                            }
+                            onClick={onCancel}
+                        >
+                            <Icon name="close" size={18} color="inherit" />
+                        </button>
+                    </div>
+                )}
+            />
+
+            <ComposerTray
+                value={visibleAttachments}
+                render={(items) => (
+                    <div className={styles.attachments} aria-label="Прикреплённые файлы">
+                        {items.map((item) =>
+                        item.kind === 'image' ? (
+                            <div
+                                key={item.localId}
+                                className={cn(
+                                    styles.attachPhoto,
+                                    item.status === 'error' && styles.attachError,
+                                )}
+                                title={item.status === 'error' ? item.error : undefined}
+                            >
+                                <button
+                                    type="button"
+                                    className={styles.attachPhotoTrigger}
+                                    title={
+                                        item.status === 'error'
+                                            ? (item.error ?? 'Повторить загрузку')
+                                            : item.file.name
+                                    }
+                                    aria-label={
+                                        item.status === 'error'
+                                            ? `Повторить загрузку ${item.file.name}`
+                                            : `Просмотреть ${item.file.name}`
+                                    }
+                                    onClick={() => {
+                                        if (item.status === 'error') {
+                                            attachments.retry(item.localId)
+                                        } else if (item.previewUrl || item.attachment?.url) {
+                                            setPreviewPhotoId(item.localId)
+                                        }
+                                    }}
+                                >
+                                    <span className={styles.attachPhotoThumb}>
+                                        {item.previewUrl ? (
+                                            <img
+                                                src={item.previewUrl}
+                                                alt={item.file.name}
+                                                className={cn(
+                                                    styles.attachPhotoImg,
+                                                    item.isSpoiler && styles.attachPhotoImgSpoiler,
+                                                )}
+                                            />
+                                        ) : (
+                                            <span className={styles.attachPhotoFallback}>IMG</span>
+                                        )}
+                                        {item.isSpoiler && item.status !== 'uploading' && (
+                                            <span
+                                                className={styles.attachSpoilerBadge}
+                                                aria-hidden="true"
+                                            >
+                                                <Icon name="eye-closed" size={16} color="#fff" />
+                                            </span>
+                                        )}
+                                        {item.status === 'uploading' && (
+                                            <span
+                                                className={styles.attachOverlay}
+                                                aria-label={`Загрузка ${item.progress}%`}
+                                            >
+                                                {item.progress}%
+                                            </span>
+                                        )}
+                                    </span>
+                                    <span className={styles.attachPhotoMeta}>
+                                        <span className={styles.attachPhotoName}>
+                                            {item.file.name}
+                                        </span>
+                                        {item.status === 'error' && (
+                                            <span className={styles.attachErrorText}>
+                                                Не загружен
+                                            </span>
+                                        )}
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className={cn(
+                                        styles.attachActionBtn,
+                                        item.isSpoiler && styles.attachActionActive,
+                                    )}
+                                    title={
+                                        item.isSpoiler
+                                            ? 'Убрать спойлер'
+                                            : 'Скрыть под спойлером'
+                                    }
+                                    aria-label={
+                                        item.isSpoiler
+                                            ? `Убрать спойлер с ${item.file.name}`
+                                            : `Скрыть под спойлером ${item.file.name}`
+                                    }
+                                    aria-pressed={item.isSpoiler}
+                                    onClick={() => attachments.toggleSpoiler(item.localId)}
+                                >
+                                    <Icon
+                                        name={item.isSpoiler ? 'eye-closed' : 'eye-open'}
+                                        size={16}
+                                        color="currentColor"
+                                    />
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.attachActionBtn}
+                                    title="Редактировать фото"
+                                    aria-label={`Редактировать ${item.file.name}`}
+                                    onClick={() => setEditingPhotoId(item.localId)}
+                                >
+                                    <Icon name="edit" size={15} color="currentColor" />
+                                </button>
+                                {item.status === 'error' && (
+                                    <button
+                                        type="button"
+                                        className={styles.attachRetryBtn}
+                                        title="Повторить загрузку"
+                                        aria-label={`Повторить загрузку ${item.file.name}`}
+                                        onClick={() => attachments.retry(item.localId)}
+                                    >
+                                        <Icon name="reload" size={16} color="currentColor" />
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className={styles.attachActionBtn}
+                                    aria-label={`Убрать ${item.file.name}`}
+                                    onClick={() => attachments.remove(item.localId)}
+                                >
+                                    <Icon name="close" size={16} color="currentColor" />
+                                </button>
+                            </div>
+                        ) : (
+                            <div
+                                key={item.localId}
+                                className={cn(
+                                    styles.attachFile,
+                                    item.status === 'error' && styles.attachError,
+                                )}
+                                title={item.status === 'error' ? item.error : undefined}
+                            >
+                                <span className={styles.attachFileBadge}>
+                                    {fileExtension(item.file.name)}
+                                </span>
+                                <div className={styles.attachFileMeta}>
+                                    <span className={styles.attachFileName}>{item.file.name}</span>
+                                    <span
+                                        className={cn(
+                                            styles.attachFileInfo,
+                                            item.status === 'error' && styles.attachErrorText,
+                                        )}
+                                    >
+                                        {item.status === 'uploading'
+                                            ? `Загрузка ${item.progress}%`
+                                            : item.status === 'error'
+                                              ? 'Не загружен'
+                                              : item.isSpoiler
+                                                ? `${formatFileSize(item.file.size)} · Спойлер`
+                                                : formatFileSize(item.file.size)}
+                                    </span>
+                                </div>
+                                {isVideoFile(item.file) && (
+                                    <button
+                                        type="button"
+                                        className={cn(
+                                            styles.attachActionBtn,
+                                            item.isSpoiler && styles.attachActionActive,
+                                        )}
+                                        title={
+                                            item.isSpoiler
+                                                ? 'Убрать спойлер'
+                                                : 'Скрыть под спойлером'
+                                        }
+                                        aria-label={
+                                            item.isSpoiler
+                                                ? `Убрать спойлер с ${item.file.name}`
+                                                : `Скрыть под спойлером ${item.file.name}`
+                                        }
+                                        aria-pressed={item.isSpoiler}
+                                        onClick={() => attachments.toggleSpoiler(item.localId)}
+                                    >
+                                        <Icon
+                                            name={item.isSpoiler ? 'eye-closed' : 'eye-open'}
+                                            size={16}
+                                            color="currentColor"
+                                        />
+                                    </button>
+                                )}
+                                {item.status === 'error' && (
+                                    <button
+                                        type="button"
+                                        className={styles.attachRetryBtn}
+                                        title="Повторить загрузку"
+                                        aria-label={`Повторить загрузку ${item.file.name}`}
+                                        onClick={() => attachments.retry(item.localId)}
+                                    >
+                                        <Icon name="reload" size={16} color="currentColor" />
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className={styles.attachActionBtn}
+                                    aria-label={`Убрать ${item.file.name}`}
+                                    onClick={() => attachments.remove(item.localId)}
+                                >
+                                    <Icon name="close" size={16} color="currentColor" />
+                                </button>
+                                </div>
+                            ),
+                        )}
+                    </div>
+                )}
+            />
+
+            {recorder.mode === 'video_note' && (
+                <VideoNoteRecorder
+                    previewStream={recorder.previewStream}
+                    elapsedMs={recorder.elapsedMs}
+                    paused={recorder.paused}
+                    sending={recorder.sending}
+                    onTogglePause={recorder.togglePause}
+                    onCancel={recorder.cancel}
+                    onSend={recorder.stopAndSend}
+                />
             )}
 
-            <div className={styles.row}>
-                <RichEditor
-                    ref={editorRef}
-                    className={styles.field}
-                    initial={initial}
-                    placeholder="Введите сообщение"
-                    aria-label="Сообщение"
-                    maxLength={MAX_MESSAGE_LENGTH}
-                    onChange={handleChange}
-                    onCaretChange={handleCaretChange}
-                    onSpecialKeyDown={handleSpecialKeyDown}
-                    onSubmit={submit}
-                    onEscape={() => {
-                        if (mention) {
-                            setMention(null)
-                            return
-                        }
-                        if (editing || replyTo) {
-                            onCancel()
-                        }
-                    }}
+            {recorder.mode === 'voice' ? (
+                <VoiceRecorderBar
+                    elapsedMs={recorder.elapsedMs}
+                    paused={recorder.paused}
+                    liveLevel={recorder.liveLevel}
+                    sending={recorder.sending}
+                    onTogglePause={recorder.togglePause}
+                    onCancel={recorder.cancel}
+                    onSend={recorder.stopAndSend}
                 />
-                {/* Esc закрывает панель и возвращает фокус в поле */}
-                <div
-                    ref={emojiRef}
-                    className={styles.emoji}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Escape' && emojiOpen) {
-                            event.stopPropagation()
-                            editorRef.current?.focus()
-                        }
-                    }}
-                >
-                    {emojiOpen && (
-                        <div className={styles.emojiPanel}>
-                            <EmojiPicker
-                                onPick={insertEmoji}
-                                favorites={favorites.list}
-                                onToggleFavorite={favorites.toggle}
+            ) : (
+                <div className={styles.row}>
+                    {!editing && (
+                        <>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                className={styles.hiddenInput}
+                                aria-label="Выбрать файлы"
+                                onChange={handleFileInputChange}
                             />
-                        </div>
+                            <IconButton
+                                icon="files"
+                                aria-label="Прикрепить файл"
+                                className={styles.attachBtn}
+                                disabled={!attachments.canAddMore || recorder.mode !== 'idle'}
+                                onClick={() => fileInputRef.current?.click()}
+                            />
+                        </>
                     )}
-                    <IconButton
-                        icon="emoji"
-                        aria-label="Эмодзи"
-                        aria-haspopup="dialog"
-                        aria-expanded={emojiOpen}
-                        isActive={emojiOpen}
-                        onClick={() => setEmojiOpen((open) => !open)}
+                    <RichEditor
+                        ref={editorRef}
+                        className={styles.field}
+                        initial={initial}
+                        placeholder={
+                            !editing && attachments.items.length > 0
+                                ? 'Добавить подпись'
+                                : 'Введите сообщение'
+                        }
+                        aria-label="Сообщение"
+                        maxLength={MAX_MESSAGE_LENGTH}
+                        onChange={handleChange}
+                        onCaretChange={handleCaretChange}
+                        onSpecialKeyDown={handleSpecialKeyDown}
+                        onPasteFiles={!editing ? attachments.addFiles : undefined}
+                        onSubmit={submit}
+                        onEscape={() => {
+                            if (mention) {
+                                setMention(null)
+                                return
+                            }
+                            if (editing || replyTo) {
+                                onCancel()
+                            }
+                        }}
                     />
-                </div>
-                <div ref={sendWrapRef} className={styles.sendWrap}>
-                    {silentMenuOpen && !editing && canSubmit && (
-                        <div
-                            role="menu"
-                            aria-label="Способ отправки"
-                            className={styles.silentMenu}
-                        >
-                            <button
-                                type="button"
-                                role="menuitem"
-                                className={styles.silentItem}
-                                onClick={() => submit(true)}
+                    {/* Esc закрывает панель и возвращает фокус в поле */}
+                    <div
+                        ref={emojiRef}
+                        className={styles.emoji}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape' && emojiOpen) {
+                                event.stopPropagation()
+                                editorRef.current?.focus()
+                            }
+                        }}
+                    >
+                        {emojiOpen && (
+                            <div className={styles.emojiPanel}>
+                                <EmojiPicker
+                                    onPick={insertEmoji}
+                                    favorites={favorites.list}
+                                    onToggleFavorite={favorites.toggle}
+                                />
+                            </div>
+                        )}
+                        <IconButton
+                            icon="emoji"
+                            aria-label="Эмодзи"
+                            aria-haspopup="dialog"
+                            aria-expanded={emojiOpen}
+                            isActive={emojiOpen}
+                            onClick={() => setEmojiOpen((open) => !open)}
+                        />
+                    </div>
+                    {!editing && (
+                        <>
+                            <IconButton
+                                icon="mic"
+                                aria-label="Записать голосовое"
+                                title="Записать голосовое"
+                                className={styles.attachBtn}
+                                disabled={recorder.mode !== 'idle' || recorder.sending}
+                                onClick={() => void recorder.startVoice()}
+                            />
+                            <IconButton
+                                icon="video-circle"
+                                aria-label="Записать видеокружок"
+                                title="Записать видеокружок"
+                                className={styles.attachBtn}
+                                disabled={recorder.mode !== 'idle' || recorder.sending}
+                                onClick={() => void recorder.startVideoNote()}
+                            />
+                        </>
+                    )}
+                    <div ref={sendWrapRef} className={styles.sendWrap}>
+                        {silentMenuOpen && !editing && canSubmit && (
+                            <div
+                                role="menu"
+                                aria-label="Способ отправки"
+                                className={styles.silentMenu}
                             >
-                                <Icon name="notif-off" size={16} color="currentColor" />
-                                <span>Отправить без звука</span>
-                            </button>
-                        </div>
-                    )}
-                    <IconButton
-                        icon={editing ? 'check' : 'send'}
-                        aria-label={editing ? 'Сохранить' : 'Отправить'}
-                        className={styles.send}
-                        disabled={!canSubmit}
-                        onClick={() => {
-                            if (suppressClickRef.current) {
-                                suppressClickRef.current = false
-                                return
-                            }
-                            submit(false)
-                        }}
-                        onContextMenu={(event) => {
-                            if (editing || !canSubmit) {
-                                return
-                            }
-                            event.preventDefault()
-                            setSilentMenuOpen((open) => !open)
-                        }}
-                        onPointerDown={(event) => {
-                            if (editing || !canSubmit || event.pointerType !== 'touch') {
-                                return
-                            }
-                            clearSendLongPress()
-                            sendPressTimerRef.current = setTimeout(() => {
-                                sendPressTimerRef.current = null
-                                suppressClickRef.current = true
-                                setSilentMenuOpen(true)
-                            }, SEND_LONG_PRESS_MS)
-                        }}
-                        onPointerUp={clearSendLongPress}
-                        onPointerCancel={clearSendLongPress}
-                    />
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={styles.silentItem}
+                                    onClick={() => submit(true)}
+                                >
+                                    <Icon name="notif-off" size={16} color="currentColor" />
+                                    <span>Отправить без звука</span>
+                                </button>
+                            </div>
+                        )}
+                        <IconButton
+                            icon={editing ? 'check' : 'send'}
+                            aria-label={editing ? 'Сохранить' : 'Отправить'}
+                            className={styles.send}
+                            disabled={!canSubmit || recorder.mode !== 'idle'}
+                            onClick={() => {
+                                if (suppressClickRef.current) {
+                                    suppressClickRef.current = false
+                                    return
+                                }
+                                submit(false)
+                            }}
+                            onContextMenu={(event) => {
+                                if (editing || !canSubmit) {
+                                    return
+                                }
+                                event.preventDefault()
+                                setSilentMenuOpen((open) => !open)
+                            }}
+                            onPointerDown={(event) => {
+                                if (editing || !canSubmit || event.pointerType !== 'touch') {
+                                    return
+                                }
+                                clearSendLongPress()
+                                sendPressTimerRef.current = setTimeout(() => {
+                                    sendPressTimerRef.current = null
+                                    suppressClickRef.current = true
+                                    setSilentMenuOpen(true)
+                                }, SEND_LONG_PRESS_MS)
+                            }}
+                            onPointerUp={clearSendLongPress}
+                            onPointerCancel={clearSendLongPress}
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
+            {previewPhotoId && stagedViewerPhotos.length > 0 && (
+                <PhotoViewer
+                    photos={stagedViewerPhotos}
+                    initialId={previewPhotoId}
+                    order="album"
+                    onClose={() => setPreviewPhotoId(null)}
+                />
+            )}
+            {(() => {
+                const editingItem = editingPhotoId
+                    ? attachments.items.find(
+                          (i) => i.localId === editingPhotoId && i.kind === 'image',
+                      )
+                    : null
+                return (
+                    <PhotoEditorModal
+                        file={editingItem?.originalFile ?? null}
+                        initialSpoiler={editingItem?.isSpoiler ?? false}
+                        onClose={() => setEditingPhotoId(null)}
+                        onSave={({ file, isSpoiler }) => {
+                            if (!editingItem) {
+                                return
+                            }
+                            if (file) {
+                                attachments.replaceImageFile(editingItem.localId, file, isSpoiler)
+                            } else {
+                                attachments.toggleSpoiler(editingItem.localId, isSpoiler)
+                            }
+                        }}
+                    />
+                )
+            })()}
         </div>
     )
 }

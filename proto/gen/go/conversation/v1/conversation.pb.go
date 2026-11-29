@@ -368,7 +368,7 @@ func (x *Message) GetAttachments() []*MessageAttachment {
 type MessageAttachment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// image, file (в дальнейшем voice, video_note)
+	// image, file, voice, video_note
 	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
 	// ключ объекта в хранилище MinIO (Gateway наружу не отдаёт, подменяет на подписанный URL)
 	ObjectKey  string  `protobuf:"bytes,3,opt,name=object_key,json=objectKey,proto3" json:"object_key,omitempty"`
@@ -6628,6 +6628,8 @@ type CreateAttachmentRequest struct {
 	Width         *int32                 `protobuf:"varint,7,opt,name=width,proto3,oneof" json:"width,omitempty"`
 	Height        *int32                 `protobuf:"varint,8,opt,name=height,proto3,oneof" json:"height,omitempty"`
 	BlurData      *string                `protobuf:"bytes,9,opt,name=blur_data,json=blurData,proto3,oneof" json:"blur_data,omitempty"`
+	DurationMs    *int32                 `protobuf:"varint,10,opt,name=duration_ms,json=durationMs,proto3,oneof" json:"duration_ms,omitempty"`
+	Waveform      []int32                `protobuf:"varint,11,rep,packed,name=waveform,proto3" json:"waveform,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6723,6 +6725,20 @@ func (x *CreateAttachmentRequest) GetBlurData() string {
 		return *x.BlurData
 	}
 	return ""
+}
+
+func (x *CreateAttachmentRequest) GetDurationMs() int32 {
+	if x != nil && x.DurationMs != nil {
+		return *x.DurationMs
+	}
+	return 0
+}
+
+func (x *CreateAttachmentRequest) GetWaveform() []int32 {
+	if x != nil {
+		return x.Waveform
+	}
+	return nil
 }
 
 type CreateAttachmentResponse struct {
@@ -7112,7 +7128,7 @@ func (x *ConversationAttachmentItem) GetCreatedAt() *timestamppb.Timestamp {
 type ListConversationAttachmentsRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	// пусто - все типы, иначе image или file
+	// пусто - все типы, иначе image, file, voice или video_note
 	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
 	// id последнего вложения предыдущей страницы (keyset-пагинация)
 	BeforeId      *string `protobuf:"bytes,3,opt,name=before_id,json=beforeId,proto3,oneof" json:"before_id,omitempty"`
@@ -7781,7 +7797,7 @@ const file_conversation_v1_conversation_proto_rawDesc = "" +
 	"\rprofile_cover\x18\x01 \x01(\v2\x1d.profilecover.v1.ProfileCoverR\fprofileCover\"H\n" +
 	"\x1dClearGroupProfileCoverRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\" \n" +
-	"\x1eClearGroupProfileCoverResponse\"\xd2\x02\n" +
+	"\x1eClearGroupProfileCoverResponse\"\xa4\x03\n" +
 	"\x17CreateAttachmentRequest\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1d\n" +
 	"\n" +
@@ -7793,13 +7809,18 @@ const file_conversation_v1_conversation_proto_rawDesc = "" +
 	"size_bytes\x18\x06 \x01(\x03R\tsizeBytes\x12\x19\n" +
 	"\x05width\x18\a \x01(\x05H\x01R\x05width\x88\x01\x01\x12\x1b\n" +
 	"\x06height\x18\b \x01(\x05H\x02R\x06height\x88\x01\x01\x12 \n" +
-	"\tblur_data\x18\t \x01(\tH\x03R\bblurData\x88\x01\x01B\f\n" +
+	"\tblur_data\x18\t \x01(\tH\x03R\bblurData\x88\x01\x01\x12$\n" +
+	"\vduration_ms\x18\n" +
+	" \x01(\x05H\x04R\n" +
+	"durationMs\x88\x01\x01\x12\x1a\n" +
+	"\bwaveform\x18\v \x03(\x05R\bwaveformB\f\n" +
 	"\n" +
 	"_thumb_keyB\b\n" +
 	"\x06_widthB\t\n" +
 	"\a_heightB\f\n" +
 	"\n" +
-	"_blur_data\"^\n" +
+	"_blur_dataB\x0e\n" +
+	"\f_duration_ms\"^\n" +
 	"\x18CreateAttachmentResponse\x12B\n" +
 	"\n" +
 	"attachment\x18\x01 \x01(\v2\".conversation.v1.MessageAttachmentR\n" +

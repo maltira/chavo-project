@@ -635,16 +635,25 @@ func (s *Server) CreateAttachment(ctx context.Context, req *conversationv1.Creat
 	if err != nil {
 		return nil, err
 	}
+	var waveform []int
+	if rawWF := req.GetWaveform(); len(rawWF) > 0 {
+		waveform = make([]int, len(rawWF))
+		for i, v := range rawWF {
+			waveform[i] = int(v)
+		}
+	}
 	att, err := s.msgs.CreateAttachment(ctx, user, service.CreateAttachmentInput{
-		Kind:      req.GetKind(),
-		ObjectKey: req.GetObjectKey(),
-		ThumbKey:  req.ThumbKey,
-		FileName:  req.GetFileName(),
-		MimeType:  req.GetMimeType(),
-		SizeBytes: req.GetSizeBytes(),
-		Width:     optInt(req.Width),
-		Height:    optInt(req.Height),
-		BlurData:  req.BlurData,
+		Kind:       req.GetKind(),
+		ObjectKey:  req.GetObjectKey(),
+		ThumbKey:   req.ThumbKey,
+		FileName:   req.GetFileName(),
+		MimeType:   req.GetMimeType(),
+		SizeBytes:  req.GetSizeBytes(),
+		Width:      optInt(req.Width),
+		Height:     optInt(req.Height),
+		BlurData:   req.BlurData,
+		DurationMs: optInt(req.DurationMs),
+		Waveform:   waveform,
 	})
 	if err != nil {
 		return nil, err

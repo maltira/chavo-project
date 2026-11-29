@@ -34,8 +34,17 @@ const (
 	// MaxAttachmentFileNameRunes - предел длины отображаемого имени файла
 	MaxAttachmentFileNameRunes = 180
 
-	AttachmentKindImage = "image"
-	AttachmentKindFile  = "file"
+	AttachmentKindImage     = "image"
+	AttachmentKindFile      = "file"
+	AttachmentKindVoice     = "voice"
+	AttachmentKindVideoNote = "video_note"
+
+	// MaxVoiceWaveformSamples - максимум столбиков осциллограммы голосового сообщения
+	MaxVoiceWaveformSamples = 128
+	// MaxVoiceDurationMs - максимальная длительность голосового сообщения (15 минут)
+	MaxVoiceDurationMs = 15 * 60 * 1000
+	// MaxVideoNoteDurationMs - максимальная длительность видеокружка (1 минута)
+	MaxVideoNoteDurationMs = 60 * 1000
 )
 
 var (
@@ -128,9 +137,12 @@ func ValidAttachmentKey(key string) bool {
 	return attachmentKey.MatchString(key)
 }
 
-// ValidAttachmentKind проверяет допустимый тип вложения (этап 4.1: image и file)
+// ValidAttachmentKind проверяет допустимый тип вложения (image, file, voice, video_note)
 func ValidAttachmentKind(kind string) bool {
-	return kind == AttachmentKindImage || kind == AttachmentKindFile
+	return kind == AttachmentKindImage ||
+		kind == AttachmentKindFile ||
+		kind == AttachmentKindVoice ||
+		kind == AttachmentKindVideoNote
 }
 
 // SanitizeFileName очищает имя файла от путей, управляющих символов и обрезает до допустимой длины

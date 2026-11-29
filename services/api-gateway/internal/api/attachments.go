@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -88,6 +89,38 @@ func (h *Handler) toAttachments(in []*conversationv1.MessageAttachment) []attach
 	return out
 }
 
+func parseWaveform(raw string) ([]int32, error) {
+	var vals []int32
+	if strings.HasPrefix(raw, "[") {
+		if err := json.Unmarshal([]byte(raw), &vals); err != nil {
+			return nil, err
+		}
+	} else {
+		for _, part := range strings.Split(raw, ",") {
+			p := strings.TrimSpace(part)
+			if p == "" {
+				continue
+			}
+			n, err := strconv.Atoi(p)
+			if err != nil {
+				return nil, err
+			}
+			vals = append(vals, int32(n))
+		}
+	}
+	if len(vals) > pmedia.MaxVoiceWaveformSamples {
+		return nil, errors.New("waveform too long")
+	}
+	for i, v := range vals {
+		if v < 0 {
+			vals[i] = 0
+		} else if v > 100 {
+			vals[i] = 100
+		}
+	}
+	return vals, nil
+}
+
 func (h *Handler) dropAttachmentKeys(keys ...string) {
 	ctx, cancel := context.WithTimeout(context.Background(), cleanupTimeout)
 	defer cancel()
@@ -110,9 +143,11 @@ func (h *Handler) uploadAttachment(c *gin.Context) {
 	}
 
 	var (
-		data     []byte
-		fileName string
-		reqKind  string
+		data           []byte
+		fileName       string
+		reqKind        string
+		rawDurationMs  string
+		rawWaveform    string
 	)
 	for parts := 0; parts < maxUploadParts; parts++ {
 		part, err := mr.NextPart()
@@ -132,6 +167,22 @@ func (h *Handler) uploadAttachment(c *gin.Context) {
 				return
 			}
 			reqKind = strings.TrimSpace(string(raw))
+		case "duration_ms":
+			raw, rerr := io.ReadAll(io.LimitReader(part, 32))
+			_ = part.Close()
+			if rerr != nil {
+				abortReadError(c, rerr)
+				return
+			}
+			rawDurationMs = strings.TrimSpace(string(raw))
+		case "waveform":
+			raw, rerr := io.ReadAll(io.LimitReader(part, 2048))
+			_ = part.Close()
+			if rerr != nil {
+				abortReadError(c, rerr)
+				return
+			}
+			rawWaveform = strings.TrimSpace(string(raw))
 		case "file":
 			fileName = part.FileName()
 			raw, rerr := io.ReadAll(io.LimitReader(part, media.MaxAttachmentFileBytes+1))
@@ -176,16 +227,41 @@ func (h *Handler) uploadAttachment(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	var (
-		objKey   string
-		thumbKey *string
-		blurData *string
-		mimeType string
-		size     int64
-		width    *int32
-		height   *int32
+		objKey     string
+		thumbKey   *string
+		blurData   *string
+		mimeType   string
+		size       int64
+		width      *int32
+		height     *int32
+		durationMs *int32
+		waveform   []int32
 	)
 
-	if kind == pmedia.AttachmentKindImage {
+	if rawDurationMs != "" {
+		v, perr := strconv.Atoi(rawDurationMs)
+		maxDur := pmedia.MaxVoiceDurationMs
+		if kind == pmedia.AttachmentKindVideoNote {
+			maxDur = pmedia.MaxVideoNoteDurationMs
+		}
+		if perr != nil || v < 0 || v > maxDur {
+			httpx.Abort(c, http.StatusBadRequest, "Некорректная длительность записи", reasonAttachmentInvalid)
+			return
+		}
+		d := int32(v)
+		durationMs = &d
+	}
+	if rawWaveform != "" {
+		wf, werr := parseWaveform(rawWaveform)
+		if werr != nil {
+			httpx.Abort(c, http.StatusBadRequest, "Некорректная осциллограмма", reasonAttachmentInvalid)
+			return
+		}
+		waveform = wf
+	}
+
+	switch kind {
+	case pmedia.AttachmentKindImage:
 		proc, err := media.ProcessAttachmentImage(data)
 		switch {
 		case errors.Is(err, media.ErrFileTooLarge):
@@ -232,7 +308,59 @@ func (h *Handler) uploadAttachment(c *gin.Context) {
 		if !strings.HasSuffix(strings.ToLower(cleanName), ".jpg") && !strings.HasSuffix(strings.ToLower(cleanName), ".jpeg") {
 			cleanName = cleanName + ".jpg"
 		}
-	} else {
+	case pmedia.AttachmentKindVoice:
+		var err error
+		mimeType, err = media.ValidateAttachmentVoice(data, cleanName)
+		switch {
+		case errors.Is(err, media.ErrFileTooLarge):
+			httpx.Abort(c, http.StatusRequestEntityTooLarge, "Голосовое сообщение слишком большое (максимум 10 МБ)", httpx.ReasonTooLarge)
+			return
+		case errors.Is(err, media.ErrUnsupportedType), errors.Is(err, media.ErrForbiddenFileType):
+			httpx.Abort(c, http.StatusUnsupportedMediaType, "Неподдерживаемый формат голосового сообщения", reasonAttachmentForbidden)
+			return
+		case err != nil:
+			httpx.Abort(c, http.StatusBadRequest, "Некорректное голосовое сообщение", reasonAttachmentInvalid)
+			return
+		}
+		objKey, err = pmedia.NewAttachmentFileKey()
+		if err != nil {
+			h.log.Error("Attachment key generation failed", zap.Error(err))
+			httpx.Internal(c)
+			return
+		}
+		if err = h.media.Put(ctx, objKey, data, mimeType); err != nil {
+			h.log.Error("Attachment voice upload failed", zap.Error(err))
+			httpx.Unavailable(c)
+			return
+		}
+		size = int64(len(data))
+	case pmedia.AttachmentKindVideoNote:
+		var err error
+		mimeType, err = media.ValidateAttachmentVideoNote(data, cleanName)
+		switch {
+		case errors.Is(err, media.ErrFileTooLarge):
+			httpx.Abort(c, http.StatusRequestEntityTooLarge, "Видеокружок слишком большой (максимум 15 МБ)", httpx.ReasonTooLarge)
+			return
+		case errors.Is(err, media.ErrUnsupportedType), errors.Is(err, media.ErrForbiddenFileType):
+			httpx.Abort(c, http.StatusUnsupportedMediaType, "Неподдерживаемый формат видеокружка", reasonAttachmentForbidden)
+			return
+		case err != nil:
+			httpx.Abort(c, http.StatusBadRequest, "Некорректный видеокружок", reasonAttachmentInvalid)
+			return
+		}
+		objKey, err = pmedia.NewAttachmentFileKey()
+		if err != nil {
+			h.log.Error("Attachment key generation failed", zap.Error(err))
+			httpx.Internal(c)
+			return
+		}
+		if err = h.media.Put(ctx, objKey, data, mimeType); err != nil {
+			h.log.Error("Attachment video note upload failed", zap.Error(err))
+			httpx.Unavailable(c)
+			return
+		}
+		size = int64(len(data))
+	default:
 		var err error
 		mimeType, err = media.ValidateAttachmentFile(data, cleanName)
 		switch {
@@ -261,15 +389,17 @@ func (h *Handler) uploadAttachment(c *gin.Context) {
 	}
 
 	resp, err := h.conversations.CreateAttachment(ctx, &conversationv1.CreateAttachmentRequest{
-		Kind:      kind,
-		ObjectKey: objKey,
-		ThumbKey:  thumbKey,
-		FileName:  cleanName,
-		MimeType:  mimeType,
-		SizeBytes: size,
-		Width:     width,
-		Height:    height,
-		BlurData:  blurData,
+		Kind:       kind,
+		ObjectKey:  objKey,
+		ThumbKey:   thumbKey,
+		FileName:   cleanName,
+		MimeType:   mimeType,
+		SizeBytes:  size,
+		Width:      width,
+		Height:     height,
+		BlurData:   blurData,
+		DurationMs: durationMs,
+		Waveform:   waveform,
 	})
 	if err != nil {
 		if thumbKey != nil {
@@ -377,7 +507,11 @@ func (h *Handler) serveAttachment(c *gin.Context) {
 	type rangeGetter interface {
 		GetRange(ctx context.Context, key, rangeHeader string) (*media.RangeObject, error)
 	}
-	if rg, ok := h.media.(rangeGetter); ok && (rangeHeader != "" || strings.HasPrefix(att.GetMimeType(), "video/")) {
+	isStreamable := strings.HasPrefix(att.GetMimeType(), "video/") ||
+		strings.HasPrefix(att.GetMimeType(), "audio/") ||
+		att.GetKind() == pmedia.AttachmentKindVoice ||
+		att.GetKind() == pmedia.AttachmentKindVideoNote
+	if rg, ok := h.media.(rangeGetter); ok && (rangeHeader != "" || isStreamable) {
 		obj, rerr := rg.GetRange(c.Request.Context(), key, rangeHeader)
 		if errors.Is(rerr, media.ErrNotFound) {
 			c.AbortWithStatus(http.StatusNotFound)
@@ -437,7 +571,10 @@ func (h *Handler) serveAttachment(c *gin.Context) {
 	if att.GetKind() == pmedia.AttachmentKindImage && !forceDownload {
 		hdr.Set("Content-Type", "image/jpeg")
 		hdr.Set("Content-Disposition", `inline; filename*=UTF-8''`+encodedName)
-	} else if strings.HasPrefix(att.GetMimeType(), "video/") && !forceDownload {
+	} else if (strings.HasPrefix(att.GetMimeType(), "video/") ||
+		strings.HasPrefix(att.GetMimeType(), "audio/") ||
+		att.GetKind() == pmedia.AttachmentKindVoice ||
+		att.GetKind() == pmedia.AttachmentKindVideoNote) && !forceDownload {
 		hdr.Set("Content-Type", att.GetMimeType())
 		hdr.Set("Content-Disposition", `inline; filename*=UTF-8''`+encodedName)
 	} else {

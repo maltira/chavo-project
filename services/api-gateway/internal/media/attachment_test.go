@@ -62,6 +62,32 @@ func TestValidateAttachmentFile(t *testing.T) {
 	}
 }
 
+func TestValidateAttachmentVoiceAndVideoNote(t *testing.T) {
+	mime, err := ValidateAttachmentVoice([]byte("OggS\x00\x02opus-data"), "voice.ogg")
+	if err != nil || mime != "audio/ogg" {
+		t.Fatalf("ogg voice: %q %v", mime, err)
+	}
+	mime, err = ValidateAttachmentVoice([]byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42}, "voice.webm")
+	if err != nil || mime != "audio/webm" {
+		t.Fatalf("webm voice: %q %v", mime, err)
+	}
+	if _, err := ValidateAttachmentVoice([]byte("<html>nope</html>"), "voice.webm"); err != ErrUnsupportedType {
+		t.Fatalf("html as voice must fail: %v", err)
+	}
+
+	mime, err = ValidateAttachmentVideoNote([]byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42}, "note.webm")
+	if err != nil || mime != "video/webm" {
+		t.Fatalf("webm video_note: %q %v", mime, err)
+	}
+	mime, err = ValidateAttachmentVideoNote([]byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'm', 'p', '4', '2'}, "note.mp4")
+	if err != nil || mime != "video/mp4" {
+		t.Fatalf("mp4 video_note: %q %v", mime, err)
+	}
+	if _, err := ValidateAttachmentVideoNote([]byte("OggS\x00\x02audio"), "note.ogg"); err != ErrUnsupportedType {
+		t.Fatalf("ogg as video_note must fail: %v", err)
+	}
+}
+
 func TestAttachmentSigner(t *testing.T) {
 	s := NewSigner("super-secret")
 	raw := s.AttachmentURL("att-123", "thumb", false)

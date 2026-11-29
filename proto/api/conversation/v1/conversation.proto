@@ -155,7 +155,7 @@ message Message {
 
 message MessageAttachment {
   string id = 1;
-  // image, file (в дальнейшем voice, video_note)
+  // image, file, voice, video_note
   string kind = 2;
   // ключ объекта в хранилище MinIO (Gateway наружу не отдаёт, подменяет на подписанный URL)
   string object_key = 3;
@@ -723,6 +723,8 @@ message CreateAttachmentRequest {
   optional int32 width = 7;
   optional int32 height = 8;
   optional string blur_data = 9;
+  optional int32 duration_ms = 10;
+  repeated int32 waveform = 11;
 }
 message CreateAttachmentResponse {
   MessageAttachment attachment = 1;
@@ -759,7 +761,7 @@ message ConversationAttachmentItem {
 
 message ListConversationAttachmentsRequest {
   string conversation_id = 1;
-  // пусто - все типы, иначе image или file
+  // пусто - все типы, иначе image, file, voice или video_note
   string kind = 2;
   // id последнего вложения предыдущей страницы (keyset-пагинация)
   optional string before_id = 3;

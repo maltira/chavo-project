@@ -669,7 +669,8 @@ func (f *fakeConversations) CreateAttachment(ctx context.Context, req *conversat
 	att := &conversationv1.MessageAttachment{
 		Id: id, Kind: req.GetKind(), ObjectKey: req.GetObjectKey(), ThumbKey: req.ThumbKey,
 		FileName: req.GetFileName(), MimeType: req.GetMimeType(), SizeBytes: req.GetSizeBytes(),
-		Width: req.Width, Height: req.Height,
+		Width: req.Width, Height: req.Height, BlurData: req.BlurData,
+		DurationMs: req.DurationMs, Waveform: req.GetWaveform(),
 	}
 	f.attachments[id] = att
 	f.attachmentOwners[id] = grpcx.IncomingUserID(ctx)

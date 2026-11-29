@@ -123,3 +123,50 @@ func TestAttachmentUploadServeAndDelete(t *testing.T) {
 		t.Fatalf("expected 1 object left in store, got %d", len(e.media.objects))
 	}
 }
+
+func TestAttachmentUploadVoiceAndVideoNote(t *testing.T) {
+	e := newEnv(t)
+	_, aliceTok := e.login(t, true)
+
+	// голосовое с duration_ms и waveform
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	_ = mw.WriteField("kind", "voice")
+	_ = mw.WriteField("duration_ms", "4200")
+	_ = mw.WriteField("waveform", "[10,50,95,30]")
+	fw, _ := mw.CreateFormFile("file", "voice.ogg")
+	_, _ = fw.Write([]byte("OggS\x00\x02opus-voice-payload"))
+	_ = mw.Close()
+
+	req := httptest.NewRequest(http.MethodPost, "/api/media/attachments", &buf)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	req.Header.Set("Authorization", "Bearer "+aliceTok)
+	w := httptest.NewRecorder()
+	e.router.ServeHTTP(w, req)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("upload voice: %d %s", w.Code, w.Body.String())
+	}
+	voice := decode(t, w)
+	if voice["kind"] != "voice" || voice["mime_type"] != "audio/ogg" || voice["duration_ms"] != float64(4200) {
+		t.Fatalf("voice metadata: %v", voice)
+	}
+	wf, _ := voice["waveform"].([]any)
+	if len(wf) != 4 {
+		t.Fatalf("expected 4 waveform bars, got %v", voice["waveform"])
+	}
+	// голосовое отдаётся inline
+	serve := e.do(http.MethodGet, voice["url"].(string), "", "")
+	if serve.Code != http.StatusOK || !strings.HasPrefix(serve.Header().Get("Content-Disposition"), "inline;") {
+		t.Fatalf("serve voice: %d %v", serve.Code, serve.Header())
+	}
+
+	// видеокружок (WebM)
+	vn := uploadAttachmentReq(t, e, aliceTok, "video_note", "circle.webm", []byte{0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42})
+	if vn.Code != http.StatusCreated {
+		t.Fatalf("upload video_note: %d %s", vn.Code, vn.Body.String())
+	}
+	vnData := decode(t, vn)
+	if vnData["kind"] != "video_note" || vnData["mime_type"] != "video/webm" {
+		t.Fatalf("video_note metadata: %v", vnData)
+	}
+}

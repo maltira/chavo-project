@@ -14,15 +14,17 @@ import (
 
 // CreateAttachmentInput - метаданные загруженного в MinIO вложения до привязки к сообщению
 type CreateAttachmentInput struct {
-	Kind      string
-	ObjectKey string
-	ThumbKey  *string
-	FileName  string
-	MimeType  string
-	SizeBytes int64
-	Width     *int
-	Height    *int
-	BlurData  *string
+	Kind       string
+	ObjectKey  string
+	ThumbKey   *string
+	FileName   string
+	MimeType   string
+	SizeBytes  int64
+	Width      *int
+	Height     *int
+	BlurData   *string
+	DurationMs *int
+	Waveform   []int
 }
 
 const maxBlurDataLen = 4096
@@ -42,21 +44,50 @@ func (s *messageService) CreateAttachment(ctx context.Context, uploaderID uuid.U
 		}
 		blurData = &v
 	}
+	var durationMs *int
+	if in.DurationMs != nil {
+		d := *in.DurationMs
+		maxDur := media.MaxVoiceDurationMs
+		if in.Kind == media.AttachmentKindVideoNote {
+			maxDur = media.MaxVideoNoteDurationMs
+		}
+		if d < 0 || d > maxDur {
+			return nil, apperror.ErrIncorrectData
+		}
+		durationMs = &d
+	}
+	var waveform []int
+	if len(in.Waveform) > 0 {
+		if len(in.Waveform) > media.MaxVoiceWaveformSamples {
+			return nil, apperror.ErrIncorrectData
+		}
+		waveform = make([]int, len(in.Waveform))
+		for i, v := range in.Waveform {
+			if v < 0 {
+				v = 0
+			} else if v > 100 {
+				v = 100
+			}
+			waveform[i] = v
+		}
+	}
 	mimeType := strings.TrimSpace(in.MimeType)
 	if mimeType == "" || len(mimeType) > 128 {
 		return nil, apperror.ErrIncorrectData
 	}
 	fileName := media.SanitizeFileName(in.FileName)
 	att := models.Attachment{
-		Kind:      in.Kind,
-		ObjectKey: in.ObjectKey,
-		ThumbKey:  in.ThumbKey,
-		FileName:  fileName,
-		MimeType:  mimeType,
-		SizeBytes: in.SizeBytes,
-		Width:     in.Width,
-		Height:    in.Height,
-		BlurData:  blurData,
+		Kind:       in.Kind,
+		ObjectKey:  in.ObjectKey,
+		ThumbKey:   in.ThumbKey,
+		FileName:   fileName,
+		MimeType:   mimeType,
+		SizeBytes:  in.SizeBytes,
+		Width:      in.Width,
+		Height:     in.Height,
+		BlurData:   blurData,
+		DurationMs: durationMs,
+		Waveform:   waveform,
 	}
 	return s.attachments.Create(ctx, s.db.Q(), uploaderID, att)
 }

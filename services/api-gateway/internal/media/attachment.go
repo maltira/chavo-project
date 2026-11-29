@@ -25,6 +25,10 @@ const (
 	MaxAttachmentImageBytes = 10 << 20
 	// MaxAttachmentFileBytes - предел загружаемого файла-документа (25 МиБ)
 	MaxAttachmentFileBytes = 25 << 20
+	// MaxAttachmentVoiceBytes - предел голосового сообщения (10 МиБ)
+	MaxAttachmentVoiceBytes = 10 << 20
+	// MaxAttachmentVideoNoteBytes - предел видеокружка (15 МиБ)
+	MaxAttachmentVideoNoteBytes = 15 << 20
 	// MaxAttachmentSide - максимальная сторона фото после сжатия (пропорции сохраняются)
 	MaxAttachmentSide = 2048
 	// ThumbAttachmentSide - максимальная сторона миниатюры фото
@@ -219,6 +223,79 @@ func ValidateAttachmentFile(data []byte, fileName string) (string, error) {
 		return "application/octet-stream", nil
 	}
 	return detected, nil
+}
+
+func hasEBMLMagic(data []byte) bool {
+	return len(data) >= 4 && data[0] == 0x1A && data[1] == 0x45 && data[2] == 0xDF && data[3] == 0xA3
+}
+
+func hasOggMagic(data []byte) bool {
+	return len(data) >= 4 && string(data[:4]) == "OggS"
+}
+
+func hasMP4Magic(data []byte) bool {
+	return len(data) >= 8 && string(data[4:8]) == "ftyp"
+}
+
+func hasWAVMagic(data []byte) bool {
+	return len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WAVE"
+}
+
+func hasMP3Magic(data []byte) bool {
+	if len(data) >= 3 && string(data[:3]) == "ID3" {
+		return true
+	}
+	return len(data) >= 2 && data[0] == 0xFF && (data[1]&0xE0) == 0xE0
+}
+
+// ValidateAttachmentVoice проверяет голосовое сообщение по размеру и magic bytes (WebM/Ogg/MP4/WAV/MP3)
+func ValidateAttachmentVoice(data []byte, fileName string) (string, error) {
+	if len(data) == 0 {
+		return "", ErrInvalidImage
+	}
+	if len(data) > MaxAttachmentVoiceBytes {
+		return "", ErrFileTooLarge
+	}
+	ext := strings.ToLower(path.Ext(strings.TrimSpace(fileName)))
+	if blockedExtensions[ext] {
+		return "", ErrForbiddenFileType
+	}
+	switch {
+	case hasOggMagic(data):
+		return "audio/ogg", nil
+	case hasEBMLMagic(data):
+		return "audio/webm", nil
+	case hasMP4Magic(data):
+		return "audio/mp4", nil
+	case hasWAVMagic(data):
+		return "audio/wav", nil
+	case hasMP3Magic(data):
+		return "audio/mpeg", nil
+	default:
+		return "", ErrUnsupportedType
+	}
+}
+
+// ValidateAttachmentVideoNote проверяет видеокружок по размеру и magic bytes (WebM/MP4)
+func ValidateAttachmentVideoNote(data []byte, fileName string) (string, error) {
+	if len(data) == 0 {
+		return "", ErrInvalidImage
+	}
+	if len(data) > MaxAttachmentVideoNoteBytes {
+		return "", ErrFileTooLarge
+	}
+	ext := strings.ToLower(path.Ext(strings.TrimSpace(fileName)))
+	if blockedExtensions[ext] {
+		return "", ErrForbiddenFileType
+	}
+	switch {
+	case hasEBMLMagic(data):
+		return "video/webm", nil
+	case hasMP4Magic(data):
+		return "video/mp4", nil
+	default:
+		return "", ErrUnsupportedType
+	}
 }
 
 // Signer подписывает и проверяет короткоживущие URL вложений для <img> и скачивания в браузере

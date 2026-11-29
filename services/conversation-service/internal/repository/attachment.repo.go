@@ -91,7 +91,7 @@ func (r *attachmentRepository) BindToMessage(ctx context.Context, q DBTX, upload
 		isSpoiler := spoilers[id]
 		a, err := scanAttachment(q.QueryRow(ctx,
 			`UPDATE message_attachments a
-			 SET message_id = $3, conversation_id = $2, position = $4, is_spoiler = ($6 AND (a.kind = 'image' OR a.mime_type LIKE 'video/%'))
+			 SET message_id = $3, conversation_id = $2, position = $4, is_spoiler = ($6 AND (a.kind = 'image' OR (a.kind = 'file' AND a.mime_type LIKE 'video/%')))
 			 WHERE a.id = $1 AND a.uploader_id = $5 AND a.message_id IS NULL
 			 RETURNING `+attachmentColumns,
 			id, convID, messageID, pos, uploaderID, isSpoiler,

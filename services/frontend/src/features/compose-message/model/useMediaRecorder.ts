@@ -14,7 +14,6 @@ export interface RecordedMedia {
 export const MAX_VOICE_DURATION_MS = 15 * 60 * 1000
 export const MAX_VIDEO_NOTE_DURATION_MS = 60 * 1000
 
-const LIVE_BARS_COUNT = 32
 const FINAL_WAVEFORM_BARS = 48
 const VIDEO_NOTE_SIZE = 360
 
@@ -137,9 +136,7 @@ export function useMediaRecorder(onRecorded: (recorded: RecordedMedia) => void |
     const [mode, setMode] = useState<RecordMode>('idle')
     const [paused, setPaused] = useState(false)
     const [elapsedMs, setElapsedMs] = useState(0)
-    const [liveLevels, setLiveLevels] = useState<number[]>(() =>
-        Array.from({ length: LIVE_BARS_COUNT }, () => 12),
-    )
+    const [liveLevel, setLiveLevel] = useState(0)
     const [previewStream, setPreviewStream] = useState<MediaStream | null>(null)
     const [sending, setSending] = useState(false)
 
@@ -203,7 +200,7 @@ export function useMediaRecorder(onRecorded: (recorded: RecordedMedia) => void |
         setMode('idle')
         setPaused(false)
         setElapsedMs(0)
-        setLiveLevels(Array.from({ length: LIVE_BARS_COUNT }, () => 12))
+        setLiveLevel(0)
     }, [])
 
     const stopAndSend = useCallback(() => {
@@ -333,7 +330,7 @@ export function useMediaRecorder(onRecorded: (recorded: RecordedMedia) => void |
                     const rms = Math.sqrt(sumSq / sampleBuf.length)
                     const level = Math.max(8, Math.min(100, Math.round(rms * 340)))
                     samplesRef.current.push(level)
-                    setLiveLevels((prev) => [...prev.slice(1), level])
+                    setLiveLevel(Math.min(1, rms * 3.8))
                 }
 
                 if (nowMs >= maxDuration) {
@@ -523,7 +520,7 @@ export function useMediaRecorder(onRecorded: (recorded: RecordedMedia) => void |
         mode,
         paused,
         elapsedMs,
-        liveLevels,
+        liveLevel,
         previewStream,
         sending,
         startVoice,

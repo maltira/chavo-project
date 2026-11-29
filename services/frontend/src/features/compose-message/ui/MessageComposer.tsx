@@ -869,7 +869,7 @@ export function MessageComposer({
                 <VoiceRecorderBar
                     elapsedMs={recorder.elapsedMs}
                     paused={recorder.paused}
-                    liveLevels={recorder.liveLevels}
+                    liveLevel={recorder.liveLevel}
                     sending={recorder.sending}
                     onTogglePause={recorder.togglePause}
                     onCancel={recorder.cancel}

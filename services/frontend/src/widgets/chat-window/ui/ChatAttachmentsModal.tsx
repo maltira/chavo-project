@@ -114,7 +114,11 @@ export function ChatAttachmentsModal({ conversationId, open, onClose, onJump }: 
                             <div className={styles.fileList} aria-label="Голосовые сообщения чата">
                                 {items.map((voice) => (
                                     <div key={voice.id} className={styles.fileRow}>
-                                        <VoiceAttachment voice={voice} selecting={false} />
+                                        <VoiceAttachment
+                                            voice={voice}
+                                            selecting={false}
+                                            className={styles.voiceItem}
+                                        />
                                         <div className={styles.fileActions}>
                                             {onJump && (
                                                 <button

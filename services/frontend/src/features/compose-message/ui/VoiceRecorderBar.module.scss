@@ -9,9 +9,38 @@
     background-color: var(--color-bg-tertiary);
 }
 
+// красный скруглённый квадрат отмены записи (как в записи видеокружка)
 .cancelBtn {
-    color: var(--color-danger);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
     flex-shrink: 0;
+
+    border: none;
+    border-radius: $radius-full;
+    background: none;
+    color: var(--color-danger);
+    cursor: pointer;
+    transition:
+        opacity $transition-fast,
+        background-color $transition-fast;
+
+    &:hover:not(:disabled) {
+        background-color: alpha(var(--color-danger), 0.12);
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-danger);
+        outline-offset: 2px;
+    }
 }
 
 .status {
@@ -24,8 +53,8 @@
 }
 
 .dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     flex-shrink: 0;
     border-radius: $radius-full;
     background-color: var(--color-danger);
@@ -33,7 +62,7 @@
 }
 
 .dotPaused {
-    opacity: 0.45;
+    opacity: 0.4;
     animation: none;
 }
 
@@ -45,8 +74,8 @@
     }
 
     50% {
-        opacity: 0.35;
-        transform: scale(0.84);
+        opacity: 0.3;
+        transform: scale(0.82);
     }
 }
 
@@ -59,22 +88,14 @@
     font-variant-numeric: tabular-nums;
 }
 
-.wave {
-    display: flex;
+// тонкая бегущая 3px лента на canvas с мягким растворением у левого края
+.waveCanvas {
     flex: 1;
-    align-items: center;
-    gap: 2px;
-    height: 26px;
     min-width: 0;
-    overflow: hidden;
-}
-
-.waveBar {
-    flex: 1;
-    min-width: 2px;
-    border-radius: $radius-full;
-    background-color: alpha(var(--color-accent), 0.8);
-    transition: height 70ms ease-out;
+    height: 30px;
+    display: block;
+    color: var(--color-accent);
+    mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 100%);
 }
 
 .sendBtn {
@@ -117,9 +138,5 @@
 @media (prefers-reduced-motion: reduce) {
     .dot {
         animation: none;
-    }
-
-    .waveBar {
-        transition: none;
     }
 }

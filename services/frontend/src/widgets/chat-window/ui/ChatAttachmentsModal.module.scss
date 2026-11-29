@@ -125,6 +125,12 @@
     text-decoration: none;
 }
 
+.voiceItem {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
 .fileBadge {
     @include type(xs-regular);
 

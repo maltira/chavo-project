@@ -105,7 +105,7 @@ export function VideoNoteRecorder({
                         disabled={sending}
                         onClick={onCancel}
                     >
-                        <Icon name="trash" size={20} color="currentColor" />
+                        <Icon name="stop" size={20} color="currentColor" />
                     </button>
                     <button
                         type="button"

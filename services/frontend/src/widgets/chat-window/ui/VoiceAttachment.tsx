@@ -17,6 +17,7 @@ import styles from './VoiceAttachment.module.scss'
 interface Props {
     voice: MessageAttachment
     selecting: boolean
+    className?: string
 }
 
 const TARGET_BARS = 40
@@ -47,7 +48,7 @@ function normalizeBars(raw?: number[]): number[] {
 }
 
 // встроенный плеер голосового сообщения: play/pause, перемотка по waveform, скорость 1x/1.5x/2x и автопауза
-export function VoiceAttachment({ voice, selecting }: Props) {
+export function VoiceAttachment({ voice, selecting, className }: Props) {
     const audioRef = useRef<HTMLAudioElement>(null)
     const waveRef = useRef<HTMLDivElement>(null)
     const scrubbingRef = useRef(false)
@@ -196,7 +197,7 @@ export function VoiceAttachment({ voice, selecting }: Props) {
 
     return (
         <div
-            className={styles.card}
+            className={cn(styles.card, className)}
             aria-label={`Голосовое сообщение, ${formatDuration(duration * 1000)}`}
         >
             <audio

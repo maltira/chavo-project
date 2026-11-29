@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { findDirectWith } from '@/entities/conversation'
+import { findDirectWith, isMuted, useConversation } from '@/entities/conversation'
 import {
     useAvatarPhotos,
     useBlockStatus,
@@ -14,6 +14,7 @@ import {
     useUser,
 } from '@/entities/user'
 import { useBlockUser } from '@/features/block-user'
+import { MuteModal, useChatSettings } from '@/features/chat-actions'
 import { ProfileEditForm } from '@/features/profile-edit'
 import { AvatarShapeEditor } from '@/features/set-avatar-shape'
 import { StatusButton, StatusEditor } from '@/features/set-status'
@@ -80,6 +81,7 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
     const blockStatus = useBlockStatus(isMe ? null : userId)
     const { block, unblock, pending } = useBlockUser(userId)
     const [confirmBlock, setConfirmBlock] = useState(false)
+    const [mutePicker, setMutePicker] = useState(false)
     // свой профиль: просмотр или редактирование, и окно выбора фигуры за аватаром
     const [editing, setEditing] = useState(false)
     const [pickingShape, setPickingShape] = useState(false)
@@ -91,6 +93,12 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
     const [editingStatus, setEditingStatus] = useState(false)
     const queryClient = useQueryClient()
     const navigate = useNavigate()
+    // личный чат с этим пользователем (если уже есть): нужен для кнопки «Без звука»
+    const cachedDirect = !isMe ? findDirectWith(queryClient, userId) : undefined
+    const directQuery = useConversation(cachedDirect?.id ?? '', !!cachedDirect)
+    const directChat = directQuery.data ?? cachedDirect
+    const chatSettings = useChatSettings(directChat?.id ?? '')
+    const directMuted = directChat ? isMuted(directChat) : false
 
     // все фото удалены - просмотру показывать нечего, и при новой аватарке он сам не откроется
     if (viewing && profile && !profile.avatar_url) {
@@ -232,6 +240,19 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
                     )
                 )
             }
+            headerEnd={
+                isMe && !editing ? (
+                    <button
+                        type="button"
+                        className={styles.headerAction}
+                        aria-label="Редактировать"
+                        title="Редактировать"
+                        onClick={() => setEditing(true)}
+                    >
+                        <Icon name="edit" size={22} color="inherit" />
+                    </button>
+                ) : undefined
+            }
         >
             {isMe && editing ? (
                 <ProfileEditForm
@@ -304,13 +325,34 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
                                 <Button
                                     variant="secondary"
                                     aria-label="Написать сообщение"
+                                    title="Написать сообщение"
                                     onClick={write}
                                 >
                                     <Icon name="message" size={22} color="inherit" />
                                 </Button>
+                                {directChat && (
+                                    <Button
+                                        variant="secondary"
+                                        aria-label={directMuted ? 'Включить звук' : 'Без звука'}
+                                        title={directMuted ? 'Включить звук' : 'Без звука'}
+                                        disabled={chatSettings.isPending}
+                                        onClick={() =>
+                                            directMuted
+                                                ? chatSettings.mutate({ kind: 'unmute' })
+                                                : setMutePicker(true)
+                                        }
+                                    >
+                                        <Icon
+                                            name={directMuted ? 'notif' : 'notif-off'}
+                                            size={22}
+                                            color="inherit"
+                                        />
+                                    </Button>
+                                )}
                                 <Button
                                     variant="danger"
                                     aria-label={blockedByMe ? 'Разблокировать' : 'Заблокировать'}
+                                    title={blockedByMe ? 'Разблокировать' : 'Заблокировать'}
                                     disabled={pending || blockStatus.isPending}
                                     onClick={() =>
                                         blockedByMe ? unblock.mutate() : setConfirmBlock(true)
@@ -323,14 +365,22 @@ function ProfileContent({ userId, open, onClose }: ContentProps) {
                         )}
 
                         <InfoList items={info} />
-
-                        {isMe && (
-                            <Button variant="secondary" onClick={() => setEditing(true)}>
-                                Редактировать
-                            </Button>
-                        )}
                     </div>
                 </>
+            )}
+
+            {mutePicker && directChat && (
+                <MuteModal
+                    open
+                    onClose={() => setMutePicker(false)}
+                    pending={chatSettings.isPending}
+                    onPick={(duration) =>
+                        chatSettings.mutate(
+                            { kind: 'mute', duration },
+                            { onSuccess: () => setMutePicker(false) },
+                        )
+                    }
+                />
             )}
 
             <ConfirmModal

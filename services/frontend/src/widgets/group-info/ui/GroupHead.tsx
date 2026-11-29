@@ -15,7 +15,7 @@ interface Props {
 
 // аватар 96 с фигурой, название и число участников
 export function GroupHead({ name, avatarUrl, shape, membersCount, onOpenPhoto }: Props) {
-    const avatar = <UserAvatar src={avatarUrl} shape={shape} size={96} />
+    const avatar = <UserAvatar src={avatarUrl} shape={shape} animateShape size={96} />
     return (
         <div className={styles.head}>
             {avatarUrl && onOpenPhoto ? (

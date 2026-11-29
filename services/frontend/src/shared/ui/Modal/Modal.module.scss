@@ -87,10 +87,16 @@
     text-align: center;
 }
 
-.close {
+.end {
     display: inline-flex;
+    align-items: center;
+    gap: 12px;
     justify-self: end;
     grid-column: 3;
+}
+
+.close {
+    display: inline-flex;
     padding: 0;
 
     border: none;

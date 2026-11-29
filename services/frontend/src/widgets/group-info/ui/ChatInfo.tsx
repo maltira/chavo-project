@@ -1,16 +1,19 @@
 import { useState } from 'react'
 
 import {
+    isMuted,
     useConversation,
     useGroupAvatar,
     useGroupAvatarPhotos,
     useGroupMembers,
 } from '@/entities/conversation'
-import { ChatLink, inviteCodeOf } from '@/features/group/invite-link'
+import { MuteModal, useChatSettings } from '@/features/chat-actions'
+import { ChatLink, inviteCodeOf, ResetChatLinkButton } from '@/features/group/invite-link'
 import { AddMembersPicker } from '@/features/group/members'
 import { GroupSettingsForm } from '@/features/group/settings'
 import { AvatarShapeEditor } from '@/features/set-avatar-shape'
 import { StatusButton, StatusEditor } from '@/features/set-status'
+import { chatLinkUrl } from '@/shared/config'
 import { formatDate } from '@/shared/lib'
 import type { InfoItem } from '@/shared/ui'
 import {
@@ -55,9 +58,12 @@ interface Props {
 // своя группа: сведения, настройки (админ), статус группы, участники и их добавление - экраны одного окна
 export function ChatInfo({ id, open, onClose }: Props) {
     const chat = useConversation(id)
+    const chatSettings = useChatSettings(id)
     const [screen, setScreen] = useState<Screen>('info')
+    const [mutePicker, setMutePicker] = useState(false)
     const data = chat.data
     const isAdmin = data?.my_role === 'admin'
+    const muted = data ? isMuted(data) : false
     // кто уже в группе - для выбора новых участников
     const members = useGroupMembers(id, screen === 'add')
     // фото группы на весь экран с историей аватарок; менять её может админ
@@ -193,8 +199,15 @@ export function ChatInfo({ id, open, onClose }: Props) {
         info.push({ icon: 'shape-message', label: 'Описание', value: data.description })
     }
     // ссылка открытой группы видна всем, закрытой - только админам
-    if (inviteCodeOf(data)) {
-        info.push({ icon: 'link', label: 'Ссылка на чат', value: <ChatLink chat={data} /> })
+    const inviteCode = inviteCodeOf(data)
+    if (inviteCode) {
+        info.push({
+            icon: 'link',
+            label: 'Ссылка на чат',
+            value: <ChatLink chat={data} />,
+            copyValue: chatLinkUrl(inviteCode),
+            action: <ResetChatLinkButton chat={data} />,
+        })
     }
 
     return (
@@ -256,11 +269,36 @@ export function ChatInfo({ id, open, onClose }: Props) {
                         variant="secondary"
                         icon="users"
                         aria-label="Участники"
+                        title="Участники"
                         onClick={() => setScreen('members')}
+                    />
+                    <Button
+                        variant="secondary"
+                        icon={muted ? 'notif' : 'notif-off'}
+                        aria-label={muted ? 'Включить звук' : 'Без звука'}
+                        title={muted ? 'Включить звук' : 'Без звука'}
+                        disabled={chatSettings.isPending}
+                        onClick={() =>
+                            muted ? chatSettings.mutate({ kind: 'unmute' }) : setMutePicker(true)
+                        }
                     />
                 </div>
                 <InfoList items={info} />
             </div>
+
+            {mutePicker && (
+                <MuteModal
+                    open
+                    onClose={() => setMutePicker(false)}
+                    pending={chatSettings.isPending}
+                    onPick={(duration) =>
+                        chatSettings.mutate(
+                            { kind: 'mute', duration },
+                            { onSuccess: () => setMutePicker(false) },
+                        )
+                    }
+                />
+            )}
         </Modal>
     )
 }

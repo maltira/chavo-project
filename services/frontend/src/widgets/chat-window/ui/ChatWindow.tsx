@@ -369,6 +369,7 @@ export function ChatWindow({ conversationId }: Props) {
                 position={menuAt}
                 onClose={() => setMenuAt(null)}
                 onOpenAttachments={() => setAttachmentsOpen(true)}
+                showMute={false}
             />
             <ChatAttachmentsModal
                 conversationId={conversationId}

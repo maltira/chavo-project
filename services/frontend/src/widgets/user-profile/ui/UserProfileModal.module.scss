@@ -78,7 +78,8 @@
     }
 }
 
-.back {
+.back,
+.headerAction {
     display: inline-flex;
     padding: 0;
 
@@ -86,7 +87,7 @@
     background: none;
     color: var(--color-text);
     cursor: pointer;
-    opacity: 0.6;
+    opacity: 0.72;
     transition: opacity $transition-fast;
 
     &:hover,

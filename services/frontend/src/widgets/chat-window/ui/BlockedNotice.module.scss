@@ -23,16 +23,32 @@
 }
 
 .unblock {
-    @include type(button-medium);
+    @include type(tag-medium);
 
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 14px;
+    flex-shrink: 0;
+
+    border: 1px solid alpha(var(--color-text), 0.12);
+    border-radius: $radius-full;
+    background-color: var(--color-bg-muted);
+    color: var(--color-text);
     cursor: pointer;
+    transition:
+        background-color $transition-fast,
+        border-color $transition-fast,
+        transform $transition-fast;
 
-    &:hover {
-        text-decoration: underline;
+    &:hover:not(:disabled) {
+        border-color: alpha(var(--color-text), 0.22);
+        background-color: alpha(var(--color-text), 0.14);
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(0.97);
     }
 
     &:focus-visible {
@@ -41,7 +57,7 @@
     }
 
     &:disabled {
-        opacity: 0.3;
+        opacity: 0.35;
         pointer-events: none;
     }
 }

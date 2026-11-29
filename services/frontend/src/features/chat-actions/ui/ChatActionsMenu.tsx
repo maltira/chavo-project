@@ -19,11 +19,19 @@ interface Props {
     onClose: () => void
     // открыть раздел «Вложения» (фото и файлы чата)
     onOpenAttachments?: () => void
+    // показывать ли «Без звука» в меню (в списке чатов и группах - да; в шапке личного чата - в профиле)
+    showMute?: boolean
 }
 
 // меню чата (правая кнопка в списке и «⋮» в шапке): сведения, вложения, прочитать, закреп, «без звука», архив,
 // очистить историю, покинуть/удалить группу
-export function ChatActionsMenu({ chat, position, onClose, onOpenAttachments }: Props) {
+export function ChatActionsMenu({
+    chat,
+    position,
+    onClose,
+    onOpenAttachments,
+    showMute = true,
+}: Props) {
     const openInfo = useOpenChatInfo()
     const leave = useLeaveChat()
     const clear = useClearHistory()
@@ -66,14 +74,16 @@ export function ChatActionsMenu({ chat, position, onClose, onOpenAttachments }: 
                 >
                     {chat.pinned_at ? 'Открепить чат' : 'Закрепить чат'}
                 </MenuItem>
-                <MenuItem
-                    icon={muted ? 'notif' : 'notif-off'}
-                    onClick={() =>
-                        muted ? settings.mutate({ kind: 'unmute' }) : setMutePicker(true)
-                    }
-                >
-                    {muted ? 'Включить звук' : 'Без звука'}
-                </MenuItem>
+                {showMute && (
+                    <MenuItem
+                        icon={muted ? 'notif' : 'notif-off'}
+                        onClick={() =>
+                            muted ? settings.mutate({ kind: 'unmute' }) : setMutePicker(true)
+                        }
+                    >
+                        {muted ? 'Включить звук' : 'Без звука'}
+                    </MenuItem>
+                )}
                 <MenuItem
                     icon="archive"
                     onClick={() =>

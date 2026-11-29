@@ -1,12 +1,15 @@
 .root {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
     min-width: 0;
 }
 
 .link {
+    flex: 1;
+    min-width: 0;
     max-width: 100%;
     padding: 0;
     overflow: hidden;
@@ -31,5 +34,35 @@
 }
 
 .reset {
-    @include type(tag-regular);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    flex-shrink: 0;
+
+    border: none;
+    border-radius: $radius-full;
+    background: none;
+    color: alpha(var(--color-text), 0.65);
+    cursor: pointer;
+    transition:
+        background-color $transition-fast,
+        color $transition-fast;
+
+    &:hover:not(:disabled) {
+        background-color: alpha(var(--color-text), 0.08);
+        color: var(--color-text);
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+    }
 }

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 
 import type { GroupPreview } from '@/entities/conversation'
 import { useJoinGroup, useRequestJoin } from '@/features/join-group'
-import { chatLinkText, chatPath } from '@/shared/config'
+import { chatLinkText, chatLinkUrl, chatPath } from '@/shared/config'
 import type { InfoItem } from '@/shared/ui'
 import { Button, InfoList, Modal, ProfileCover, Status } from '@/shared/ui'
 
@@ -27,7 +27,12 @@ export function PreviewInfo({ group, open, onClose }: Props) {
         info.push({ icon: 'shape-message', label: 'Описание', value: group.description })
     }
     if (group.visibility === 'public' && group.slug) {
-        info.push({ icon: 'link', label: 'Ссылка на чат', value: chatLinkText(group.slug) })
+        info.push({
+            icon: 'link',
+            label: 'Ссылка на чат',
+            value: chatLinkText(group.slug),
+            copyValue: chatLinkUrl(group.slug),
+        })
     }
 
     let action

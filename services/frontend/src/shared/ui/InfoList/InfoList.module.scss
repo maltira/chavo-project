@@ -29,6 +29,17 @@
     color: var(--color-text);
 }
 
+.iconButton {
+    padding: 0;
+    border: none;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
 .texts {
     display: flex;
     flex: 1;
@@ -52,4 +63,10 @@
     color: var(--color-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.action {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
 }

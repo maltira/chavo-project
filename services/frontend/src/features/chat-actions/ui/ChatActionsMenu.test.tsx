@@ -29,11 +29,16 @@ const group = {
 
 const fetchMock = vi.fn()
 
-function renderMenu(chat: ConversationSummary) {
+function renderMenu(chat: ConversationSummary, showMute?: boolean) {
     render(
         <QueryClientProvider client={new QueryClient()}>
             <MemoryRouter>
-                <ChatActionsMenu chat={chat} position={{ x: 0, y: 0 }} onClose={vi.fn()} />
+                <ChatActionsMenu
+                    chat={chat}
+                    position={{ x: 0, y: 0 }}
+                    onClose={vi.fn()}
+                    showMute={showMute}
+                />
             </MemoryRouter>
         </QueryClientProvider>,
     )
@@ -51,16 +56,22 @@ describe('ChatActionsMenu', () => {
         vi.unstubAllGlobals()
     })
 
-    it('a direct chat has read, but no info or leave', () => {
+    it('a direct chat has read and mute in list menu, but no info or leave; header menu hides mute', () => {
         renderMenu(direct)
         expect(screen.queryByRole('menuitem', { name: 'Покинуть чат' })).toBeNull()
         expect(screen.queryByRole('menuitem', { name: 'Сведения о чате' })).toBeNull()
+        expect(screen.getByRole('menuitem', { name: 'Без звука' })).toBeInTheDocument()
 
         fireEvent.click(screen.getByRole('menuitem', { name: 'Прочитать чат' }))
         expect(fetchMock).toHaveBeenCalledWith(
             '/api/conversations/d1/read',
             expect.objectContaining({ body: '{"message_id":"m9"}' }),
         )
+    })
+
+    it('hides mute item when showMute is false', () => {
+        renderMenu(direct, false)
+        expect(screen.queryByRole('menuitem', { name: 'Без звука' })).toBeNull()
     })
 
     it('a member leaves the group after confirmation', async () => {
@@ -84,9 +95,9 @@ describe('ChatActionsMenu', () => {
         expect(useGroupCard.getState().target).toEqual({ kind: 'chat', id: 'g1' })
     })
 
-    it('pins, archives and unmutes the chat', async () => {
+    it('pins, archives and unmutes a group chat', async () => {
         renderMenu({
-            ...direct,
+            ...group,
             muted_until: '9999-12-31T00:00:00Z',
             pinned_at: null,
             archived_at: null,
@@ -97,29 +108,29 @@ describe('ChatActionsMenu', () => {
         await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
         const calls = fetchMock.mock.calls.map(([url, init]) => `${init.method} ${url}`)
         expect(calls).toEqual([
-            'POST /api/conversations/d1/pin',
-            'POST /api/conversations/d1/archive',
-            'DELETE /api/conversations/d1/mute',
+            'POST /api/conversations/g1/pin',
+            'POST /api/conversations/g1/archive',
+            'DELETE /api/conversations/g1/mute',
         ])
     })
 
-    it('mutes for the picked duration', async () => {
+    it('mutes a group chat for the picked duration', async () => {
         fetchMock.mockImplementation((url: string) =>
             Promise.resolve(
                 new Response(
                     url === '/api/customization'
                         ? '{"status":{"icons":[],"durations":[]},"avatar_shapes":[],"mute_durations":["1h","8h","2d","forever"]}'
-                        : '{"conversation_id":"d1","muted_until":"2026-01-01T08:00:00Z","archived_at":null,"pinned_at":null}',
+                        : '{"conversation_id":"g1","muted_until":"2026-01-01T08:00:00Z","archived_at":null,"pinned_at":null}',
                 ),
             ),
         )
-        renderMenu({ ...direct, muted_until: null })
+        renderMenu({ ...group, muted_until: null })
         fireEvent.click(screen.getByRole('menuitem', { name: 'Без звука' }))
         const dialog = screen.getByRole('dialog', { name: 'Без звука' })
         fireEvent.click(await within(dialog).findByRole('button', { name: 'На 8 часов' }))
         await vi.waitFor(() =>
             expect(fetchMock).toHaveBeenCalledWith(
-                '/api/conversations/d1/mute',
+                '/api/conversations/g1/mute',
                 expect.objectContaining({ method: 'POST', body: '{"duration":"8h"}' }),
             ),
         )

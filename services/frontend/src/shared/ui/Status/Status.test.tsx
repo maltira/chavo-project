@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import { Status } from './index'
 
@@ -23,5 +23,20 @@ describe('Status', () => {
     it('is hidden after expiry', () => {
         render(<Status {...base} expiresAt={new Date(Date.now() - 1000).toISOString()} />)
         expect(screen.queryByText('Сегодня отдыхаю')).toBeNull()
+    })
+
+    it('shows full text in a tooltip on hover when truncated', () => {
+        render(<Status {...base} text="В отпуске до понедельника, отвечаю редко" />)
+        const textEl = screen.getByText('В отпуске до понедельника, отвечаю редко')
+        Object.defineProperty(textEl, 'scrollWidth', { value: 260, configurable: true })
+        Object.defineProperty(textEl, 'clientWidth', { value: 120, configurable: true })
+
+        fireEvent.mouseEnter(textEl.parentElement!)
+        expect(screen.getByRole('tooltip')).toHaveTextContent(
+            'В отпуске до понедельника, отвечаю редко',
+        )
+
+        fireEvent.mouseLeave(textEl.parentElement!)
+        expect(screen.queryByRole('tooltip')).toBeNull()
     })
 })

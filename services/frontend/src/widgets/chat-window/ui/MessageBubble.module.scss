@@ -138,6 +138,11 @@ $tail-height: 14px;
         box-shadow: 0 0 0 2px var(--color-accent);
     }
 
+    // чистый видеокружок без текста/заголовка - прозрачный контейнер вокруг круга
+    &.bubbleCircleOnly {
+        background-color: transparent !important;
+    }
+
     &.deleted .text {
         color: alpha(var(--color-text), 0.6);
         font-style: italic;
@@ -475,6 +480,34 @@ $tail-height: 14px;
     white-space: nowrap;
     user-select: none;
     pointer-events: none;
+}
+
+// видеокружки
+.videoNoteList {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px 6px;
+}
+
+.videoNoteListFrameless {
+    padding: 0;
+    align-items: flex-end;
+}
+
+.metaRowPill {
+    padding: 2px 8px;
+    border-radius: $radius-full;
+    background-color: var(--color-bg-tertiary);
+}
+
+// голосовые сообщения
+.voiceList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px 6px;
 }
 
 // встроенные видеоролики со спойлером

@@ -11,14 +11,17 @@ import {
     getLinkPreview,
     isVideoFile,
     MAX_MESSAGE_LENGTH,
+    uploadAttachment,
     useDrafts,
 } from '@/entities/message'
 import type { Message } from '@/entities/message'
 import { useFavoriteEmojis, UserAvatar } from '@/entities/user'
 import type { Profile } from '@/entities/user'
+import { errorMessage } from '@/shared/api'
 import {
     cn,
     extractFirstUrl,
+    notify,
     sameValue,
     trimValue,
     useDebouncedValue,
@@ -30,9 +33,13 @@ import type { RichEditorHandle, ViewerPhoto } from '@/shared/ui'
 
 import { useAttachmentQueue } from '../model/useAttachmentQueue'
 import { useEditMessage } from '../model/useEditMessage'
+import { useMediaRecorder } from '../model/useMediaRecorder'
+import type { RecordedMedia } from '../model/useMediaRecorder'
 import { useSendMessage } from '../model/useSendMessage'
 import styles from './MessageComposer.module.scss'
 import { PhotoEditorModal } from './PhotoEditorModal'
+import { VideoNoteRecorder } from './VideoNoteRecorder'
+import { VoiceRecorderBar } from './VoiceRecorderBar'
 
 export interface ReplyTarget {
     id: string
@@ -176,6 +183,56 @@ export function MessageComposer({
     const attachments = useAttachmentQueue()
     const [previewPhotoId, setPreviewPhotoId] = useState<string | null>(null)
     const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null)
+
+    const handleRecordedMedia = useCallback(
+        async (recorded: RecordedMedia) => {
+            try {
+                const uploaded = await uploadAttachment(recorded.file, {
+                    kind: recorded.kind,
+                    durationMs: recorded.durationMs,
+                    waveform: recorded.waveform,
+                })
+                send.mutate({
+                    ...(conversationId
+                        ? { conversation_id: conversationId }
+                        : { recipient_id: recipientId }),
+                    content: '',
+                    attachment_ids: [uploaded.id],
+                    optimisticAttachments: [uploaded],
+                    reply_to_message_id: replyTo?.id ?? null,
+                })
+                if (replyTo) {
+                    onCancel()
+                }
+            } catch (err) {
+                notify({
+                    id: 'record-upload-error',
+                    icon: 'warn',
+                    title: errorMessage(err, {
+                        TOO_LARGE: 'Запись слишком большая',
+                        ATTACHMENT_TYPE_FORBIDDEN: 'Формат записи не поддерживается сервером',
+                    }),
+                })
+            }
+        },
+        [conversationId, recipientId, replyTo, onCancel, send],
+    )
+    const recorder = useMediaRecorder(handleRecordedMedia)
+
+    // Esc отменяет активную запись голосового или видеокружка
+    useEffect(() => {
+        if (recorder.mode === 'idle') {
+            return
+        }
+        const onKeyDown = (event: globalThis.KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault()
+                recorder.cancel()
+            }
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [recorder])
 
     // файлы, перетащенные в окно чата, попадают в ту же очередь загрузки
     const lastDropIdRef = useRef<number | null>(null)
@@ -796,134 +853,178 @@ export function MessageComposer({
                 )}
             />
 
-            <div className={styles.row}>
-                {!editing && (
-                    <>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            multiple
-                            className={styles.hiddenInput}
-                            aria-label="Выбрать файлы"
-                            onChange={handleFileInputChange}
-                        />
-                        <IconButton
-                            icon="files"
-                            aria-label="Прикрепить файл"
-                            className={styles.attachBtn}
-                            disabled={!attachments.canAddMore}
-                            onClick={() => fileInputRef.current?.click()}
-                        />
-                    </>
-                )}
-                <RichEditor
-                    ref={editorRef}
-                    className={styles.field}
-                    initial={initial}
-                    placeholder={
-                        !editing && attachments.items.length > 0
-                            ? 'Добавить подпись'
-                            : 'Введите сообщение'
-                    }
-                    aria-label="Сообщение"
-                    maxLength={MAX_MESSAGE_LENGTH}
-                    onChange={handleChange}
-                    onCaretChange={handleCaretChange}
-                    onSpecialKeyDown={handleSpecialKeyDown}
-                    onPasteFiles={!editing ? attachments.addFiles : undefined}
-                    onSubmit={submit}
-                    onEscape={() => {
-                        if (mention) {
-                            setMention(null)
-                            return
-                        }
-                        if (editing || replyTo) {
-                            onCancel()
-                        }
-                    }}
+            {recorder.mode === 'video_note' && (
+                <VideoNoteRecorder
+                    previewStream={recorder.previewStream}
+                    elapsedMs={recorder.elapsedMs}
+                    paused={recorder.paused}
+                    sending={recorder.sending}
+                    onTogglePause={recorder.togglePause}
+                    onCancel={recorder.cancel}
+                    onSend={recorder.stopAndSend}
                 />
-                {/* Esc закрывает панель и возвращает фокус в поле */}
-                <div
-                    ref={emojiRef}
-                    className={styles.emoji}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Escape' && emojiOpen) {
-                            event.stopPropagation()
-                            editorRef.current?.focus()
-                        }
-                    }}
-                >
-                    {emojiOpen && (
-                        <div className={styles.emojiPanel}>
-                            <EmojiPicker
-                                onPick={insertEmoji}
-                                favorites={favorites.list}
-                                onToggleFavorite={favorites.toggle}
+            )}
+
+            {recorder.mode === 'voice' ? (
+                <VoiceRecorderBar
+                    elapsedMs={recorder.elapsedMs}
+                    paused={recorder.paused}
+                    liveLevels={recorder.liveLevels}
+                    sending={recorder.sending}
+                    onTogglePause={recorder.togglePause}
+                    onCancel={recorder.cancel}
+                    onSend={recorder.stopAndSend}
+                />
+            ) : (
+                <div className={styles.row}>
+                    {!editing && (
+                        <>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                className={styles.hiddenInput}
+                                aria-label="Выбрать файлы"
+                                onChange={handleFileInputChange}
                             />
-                        </div>
+                            <IconButton
+                                icon="files"
+                                aria-label="Прикрепить файл"
+                                className={styles.attachBtn}
+                                disabled={!attachments.canAddMore || recorder.mode !== 'idle'}
+                                onClick={() => fileInputRef.current?.click()}
+                            />
+                        </>
                     )}
-                    <IconButton
-                        icon="emoji"
-                        aria-label="Эмодзи"
-                        aria-haspopup="dialog"
-                        aria-expanded={emojiOpen}
-                        isActive={emojiOpen}
-                        onClick={() => setEmojiOpen((open) => !open)}
+                    <RichEditor
+                        ref={editorRef}
+                        className={styles.field}
+                        initial={initial}
+                        placeholder={
+                            !editing && attachments.items.length > 0
+                                ? 'Добавить подпись'
+                                : 'Введите сообщение'
+                        }
+                        aria-label="Сообщение"
+                        maxLength={MAX_MESSAGE_LENGTH}
+                        onChange={handleChange}
+                        onCaretChange={handleCaretChange}
+                        onSpecialKeyDown={handleSpecialKeyDown}
+                        onPasteFiles={!editing ? attachments.addFiles : undefined}
+                        onSubmit={submit}
+                        onEscape={() => {
+                            if (mention) {
+                                setMention(null)
+                                return
+                            }
+                            if (editing || replyTo) {
+                                onCancel()
+                            }
+                        }}
                     />
-                </div>
-                <div ref={sendWrapRef} className={styles.sendWrap}>
-                    {silentMenuOpen && !editing && canSubmit && (
-                        <div
-                            role="menu"
-                            aria-label="Способ отправки"
-                            className={styles.silentMenu}
-                        >
-                            <button
-                                type="button"
-                                role="menuitem"
-                                className={styles.silentItem}
-                                onClick={() => submit(true)}
+                    {/* Esc закрывает панель и возвращает фокус в поле */}
+                    <div
+                        ref={emojiRef}
+                        className={styles.emoji}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape' && emojiOpen) {
+                                event.stopPropagation()
+                                editorRef.current?.focus()
+                            }
+                        }}
+                    >
+                        {emojiOpen && (
+                            <div className={styles.emojiPanel}>
+                                <EmojiPicker
+                                    onPick={insertEmoji}
+                                    favorites={favorites.list}
+                                    onToggleFavorite={favorites.toggle}
+                                />
+                            </div>
+                        )}
+                        <IconButton
+                            icon="emoji"
+                            aria-label="Эмодзи"
+                            aria-haspopup="dialog"
+                            aria-expanded={emojiOpen}
+                            isActive={emojiOpen}
+                            onClick={() => setEmojiOpen((open) => !open)}
+                        />
+                    </div>
+                    {!editing && (
+                        <>
+                            <IconButton
+                                icon="mic"
+                                aria-label="Записать голосовое"
+                                title="Записать голосовое"
+                                className={styles.attachBtn}
+                                disabled={recorder.mode !== 'idle' || recorder.sending}
+                                onClick={() => void recorder.startVoice()}
+                            />
+                            <IconButton
+                                icon="video-circle"
+                                aria-label="Записать видеокружок"
+                                title="Записать видеокружок"
+                                className={styles.attachBtn}
+                                disabled={recorder.mode !== 'idle' || recorder.sending}
+                                onClick={() => void recorder.startVideoNote()}
+                            />
+                        </>
+                    )}
+                    <div ref={sendWrapRef} className={styles.sendWrap}>
+                        {silentMenuOpen && !editing && canSubmit && (
+                            <div
+                                role="menu"
+                                aria-label="Способ отправки"
+                                className={styles.silentMenu}
                             >
-                                <Icon name="notif-off" size={16} color="currentColor" />
-                                <span>Отправить без звука</span>
-                            </button>
-                        </div>
-                    )}
-                    <IconButton
-                        icon={editing ? 'check' : 'send'}
-                        aria-label={editing ? 'Сохранить' : 'Отправить'}
-                        className={styles.send}
-                        disabled={!canSubmit}
-                        onClick={() => {
-                            if (suppressClickRef.current) {
-                                suppressClickRef.current = false
-                                return
-                            }
-                            submit(false)
-                        }}
-                        onContextMenu={(event) => {
-                            if (editing || !canSubmit) {
-                                return
-                            }
-                            event.preventDefault()
-                            setSilentMenuOpen((open) => !open)
-                        }}
-                        onPointerDown={(event) => {
-                            if (editing || !canSubmit || event.pointerType !== 'touch') {
-                                return
-                            }
-                            clearSendLongPress()
-                            sendPressTimerRef.current = setTimeout(() => {
-                                sendPressTimerRef.current = null
-                                suppressClickRef.current = true
-                                setSilentMenuOpen(true)
-                            }, SEND_LONG_PRESS_MS)
-                        }}
-                        onPointerUp={clearSendLongPress}
-                        onPointerCancel={clearSendLongPress}
-                    />
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={styles.silentItem}
+                                    onClick={() => submit(true)}
+                                >
+                                    <Icon name="notif-off" size={16} color="currentColor" />
+                                    <span>Отправить без звука</span>
+                                </button>
+                            </div>
+                        )}
+                        <IconButton
+                            icon={editing ? 'check' : 'send'}
+                            aria-label={editing ? 'Сохранить' : 'Отправить'}
+                            className={styles.send}
+                            disabled={!canSubmit || recorder.mode !== 'idle'}
+                            onClick={() => {
+                                if (suppressClickRef.current) {
+                                    suppressClickRef.current = false
+                                    return
+                                }
+                                submit(false)
+                            }}
+                            onContextMenu={(event) => {
+                                if (editing || !canSubmit) {
+                                    return
+                                }
+                                event.preventDefault()
+                                setSilentMenuOpen((open) => !open)
+                            }}
+                            onPointerDown={(event) => {
+                                if (editing || !canSubmit || event.pointerType !== 'touch') {
+                                    return
+                                }
+                                clearSendLongPress()
+                                sendPressTimerRef.current = setTimeout(() => {
+                                    sendPressTimerRef.current = null
+                                    suppressClickRef.current = true
+                                    setSilentMenuOpen(true)
+                                }, SEND_LONG_PRESS_MS)
+                            }}
+                            onPointerUp={clearSendLongPress}
+                            onPointerCancel={clearSendLongPress}
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
             {previewPhotoId && stagedViewerPhotos.length > 0 && (
                 <PhotoViewer
                     photos={stagedViewerPhotos}

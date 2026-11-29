@@ -58,6 +58,7 @@ export type { UploadAttachmentOptions } from './api/attachments'
 export {
     attachmentPreviewText,
     fileExtension,
+    formatDuration,
     formatFileSize,
     isVideoAttachment,
     isVideoFile,

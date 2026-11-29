@@ -130,4 +130,51 @@ describe('MessageBubble attachments', () => {
         fireEvent.click(openBtn)
         expect(screen.getByRole('dialog', { name: 'Фото' })).toBeInTheDocument()
     })
+
+    it('renders voice attachment with waveform, duration and 1x/1.5x/2x speed toggle', () => {
+        const voice: MessageAttachment = {
+            id: 'voice-1',
+            kind: 'voice',
+            file_name: 'voice.webm',
+            mime_type: 'audio/webm',
+            size_bytes: 12_000,
+            duration_ms: 15_000,
+            waveform: [10, 40, 80, 60, 20],
+            url: '/api/media/attachments/voice-1',
+            download_url: '/api/media/attachments/voice-1?download=1',
+        }
+        renderBubble(baseMessage({ attachments: [voice] }))
+
+        expect(screen.getByText('0:15')).toBeInTheDocument()
+        expect(
+            screen.getByRole('slider', { name: 'Перемотка голосового сообщения' }),
+        ).toBeInTheDocument()
+
+        const speedBtn = screen.getByRole('button', { name: 'Скорость воспроизведения 1x' })
+        fireEvent.click(speedBtn)
+        expect(screen.getByRole('button', { name: 'Скорость воспроизведения 1.5x' })).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'Скорость воспроизведения 1.5x' }))
+        expect(screen.getByRole('button', { name: 'Скорость воспроизведения 2x' })).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'Скорость воспроизведения 2x' }))
+        expect(screen.getByRole('button', { name: 'Скорость воспроизведения 1x' })).toBeInTheDocument()
+    })
+
+    it('renders circular video note with play control and duration', () => {
+        const note: MessageAttachment = {
+            id: 'vn-1',
+            kind: 'video_note',
+            file_name: 'video_note.webm',
+            mime_type: 'video/webm',
+            size_bytes: 140_000,
+            duration_ms: 9_000,
+            url: '/api/media/attachments/vn-1',
+            download_url: '/api/media/attachments/vn-1?download=1',
+        }
+        renderBubble(baseMessage({ attachments: [note] }))
+
+        expect(screen.getByText('0:09')).toBeInTheDocument()
+        expect(
+            screen.getByRole('button', { name: 'Воспроизвести видеосообщение' }),
+        ).toBeInTheDocument()
+    })
 })

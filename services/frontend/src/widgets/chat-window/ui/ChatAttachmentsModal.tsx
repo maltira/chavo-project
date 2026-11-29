@@ -13,6 +13,7 @@ import type { SegmentedOption, ViewerPhoto } from '@/shared/ui'
 
 import styles from './ChatAttachmentsModal.module.scss'
 import { ProgressivePhoto } from './ProgressivePhoto'
+import { VoiceAttachment } from './VoiceAttachment'
 
 interface Props {
     conversationId: string
@@ -25,6 +26,7 @@ interface Props {
 const TABS: SegmentedOption<AttachmentKind>[] = [
     { value: 'image', label: 'Фото' },
     { value: 'file', label: 'Файлы' },
+    { value: 'voice', label: 'Голосовые' },
 ]
 
 // окно «Вложения» чата: вкладки «Фото» (сетка + лайтбокс) и «Файлы» (список со скачиванием и переходом к сообщению)
@@ -95,10 +97,43 @@ export function ChatAttachmentsModal({ conversationId, open, onClose, onJump }: 
                             </div>
                         ) : items.length === 0 ? (
                             <div className={styles.state}>
-                                <Icon name="files" size={32} color="currentColor" />
+                                <Icon
+                                    name={tab === 'voice' ? 'mic' : 'files'}
+                                    size={32}
+                                    color="currentColor"
+                                />
                                 <p className={styles.stateText}>
-                                    {tab === 'image' ? 'Фотографий пока нет' : 'Файлов пока нет'}
+                                    {tab === 'image'
+                                        ? 'Фотографий пока нет'
+                                        : tab === 'voice'
+                                          ? 'Голосовых сообщений пока нет'
+                                          : 'Файлов пока нет'}
                                 </p>
+                            </div>
+                        ) : tab === 'voice' ? (
+                            <div className={styles.fileList} aria-label="Голосовые сообщения чата">
+                                {items.map((voice) => (
+                                    <div key={voice.id} className={styles.fileRow}>
+                                        <VoiceAttachment voice={voice} selecting={false} />
+                                        <div className={styles.fileActions}>
+                                            {onJump && (
+                                                <button
+                                                    type="button"
+                                                    className={styles.fileIconBtn}
+                                                    title="Перейти к сообщению"
+                                                    aria-label="Перейти к голосовому сообщению"
+                                                    onClick={() => jumpTo(voice.message_id)}
+                                                >
+                                                    <Icon
+                                                        name="message"
+                                                        size={18}
+                                                        color="currentColor"
+                                                    />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : tab === 'image' ? (
                             <div className={styles.photoGrid} aria-label="Фотографии чата">

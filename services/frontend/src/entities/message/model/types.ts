@@ -15,7 +15,7 @@ export interface LinkPreview {
     site_name?: string | null
 }
 
-export type AttachmentKind = 'image' | 'file'
+export type AttachmentKind = 'image' | 'file' | 'voice' | 'video_note'
 
 export interface MessageAttachment {
     id: string

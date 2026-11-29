@@ -1,5 +1,10 @@
 import type { MessageAttachment } from '../model/types'
-import { attachmentPreviewText, fileExtension, formatFileSize } from './attachments'
+import {
+    attachmentPreviewText,
+    fileExtension,
+    formatDuration,
+    formatFileSize,
+} from './attachments'
 import { formatTransferProgress } from './mediaLoader'
 
 const img = (id: string): MessageAttachment => ({
@@ -57,5 +62,39 @@ describe('attachments helpers', () => {
         expect(formatTransferProgress(512, 900)).toBe('512 / 900 Б')
         expect(formatTransferProgress(42 * 1024, 180 * 1024)).toBe('42 / 180 КБ')
         expect(formatTransferProgress(600 * 1024, 2.4 * 1024 * 1024)).toBe('0.6 / 2.4 МБ')
+    })
+
+    it('formats duration and builds preview labels for voice and video notes', () => {
+        expect(formatDuration(0)).toBe('0:00')
+        expect(formatDuration(7_400)).toBe('0:07')
+        expect(formatDuration(83_000)).toBe('1:23')
+        expect(
+            attachmentPreviewText([
+                {
+                    id: 'v1',
+                    kind: 'voice',
+                    file_name: 'voice.webm',
+                    mime_type: 'audio/webm',
+                    size_bytes: 5000,
+                    duration_ms: 4000,
+                    url: '/api/media/attachments/v1',
+                    download_url: '/api/media/attachments/v1?download=1',
+                },
+            ]),
+        ).toBe('Голосовое сообщение')
+        expect(
+            attachmentPreviewText([
+                {
+                    id: 'vn1',
+                    kind: 'video_note',
+                    file_name: 'video_note.webm',
+                    mime_type: 'video/webm',
+                    size_bytes: 25000,
+                    duration_ms: 12000,
+                    url: '/api/media/attachments/vn1',
+                    download_url: '/api/media/attachments/vn1?download=1',
+                },
+            ]),
+        ).toBe('Видеосообщение')
     })
 })

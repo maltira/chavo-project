@@ -18,6 +18,8 @@ import type { ViewerPhoto } from '@/shared/ui'
 import styles from './MessageBubble.module.scss'
 import { ProgressivePhoto } from './ProgressivePhoto'
 import { VideoAttachment } from './VideoAttachment'
+import { VideoNoteAttachment } from './VideoNoteAttachment'
+import { VoiceAttachment } from './VoiceAttachment'
 
 interface Props {
     message: Message
@@ -227,8 +229,16 @@ export function MessageBubble({
     const hasReactions = !deleted && reactions.length > 0
     const attachments = deleted ? [] : (message.attachments ?? [])
     const imageAttachments = attachments.filter((a) => a.kind === 'image')
+    const videoNoteAttachments = attachments.filter((a) => a.kind === 'video_note')
+    const voiceAttachments = attachments.filter((a) => a.kind === 'voice')
     const videoAttachments = attachments.filter((a) => isVideoAttachment(a))
-    const fileAttachments = attachments.filter((a) => a.kind !== 'image' && !isVideoAttachment(a))
+    const fileAttachments = attachments.filter(
+        (a) =>
+            a.kind !== 'image' &&
+            a.kind !== 'voice' &&
+            a.kind !== 'video_note' &&
+            !isVideoAttachment(a),
+    )
     const hasAttachments = attachments.length > 0
     const hasText = !deleted && (message.content ?? '').length > 0
     // подпись отсутствует, есть только фото, нет реакций и превью ссылки - время поверх правого нижнего угла фото
@@ -236,19 +246,36 @@ export function MessageBubble({
         !deleted &&
         !hasText &&
         imageAttachments.length > 0 &&
+        videoNoteAttachments.length === 0 &&
+        voiceAttachments.length === 0 &&
         videoAttachments.length === 0 &&
         fileAttachments.length === 0 &&
         !hasReactions &&
         !message.link_preview
-    // подпись отсутствует, есть видео/файлы, нет реакций - компактная строка метаданных под ними
+    // подпись отсутствует, есть голосовые/кружки/видео/файлы, нет реакций - компактная строка метаданных под ними
     const mediaBottomMeta =
         !deleted &&
         !hasText &&
-        (videoAttachments.length > 0 || fileAttachments.length > 0) &&
+        (videoNoteAttachments.length > 0 ||
+            voiceAttachments.length > 0 ||
+            videoAttachments.length > 0 ||
+            fileAttachments.length > 0) &&
         !hasReactions &&
         !message.link_preview
     const showBody = deleted || hasText || (!hasAttachments && !hasReactions)
     const hasTopHeader = showAuthor || !!message.is_forwarded || !!message.reply_to_message_id
+    // чистый видеокружок без текста, заголовка и реакций отображается без рамки пузыря (как в Telegram)
+    const circleOnlyBubble =
+        !deleted &&
+        !hasText &&
+        !hasTopHeader &&
+        !hasReactions &&
+        !message.link_preview &&
+        videoNoteAttachments.length === 1 &&
+        imageAttachments.length === 0 &&
+        voiceAttachments.length === 0 &&
+        videoAttachments.length === 0 &&
+        fileAttachments.length === 0
 
     function revealAllImageSpoilers() {
         setRevealedSpoilers((prev) => {
@@ -424,7 +451,8 @@ export function MessageBubble({
                 <div
                     className={cn(
                         styles.bubble,
-                        tail && styles.tail,
+                        tail && !circleOnlyBubble && styles.tail,
+                        circleOnlyBubble && styles.bubbleCircleOnly,
                         deleted && styles.deleted,
                         highlighted && styles.highlighted,
                     )}
@@ -658,12 +686,84 @@ export function MessageBubble({
                             )}
                         </div>
                     )}
-                    {videoAttachments.length > 0 && (
+                    {videoNoteAttachments.length > 0 && (
                         <div
                             ref={!showBody && imageAttachments.length === 0 ? bodyRef : undefined}
                             className={cn(
-                                styles.videoList,
+                                styles.videoNoteList,
+                                circleOnlyBubble && styles.videoNoteListFrameless,
                                 imageAttachments.length > 0 && styles.fileListAfterMedia,
+                            )}
+                            aria-label="Видеосообщения"
+                        >
+                            {videoNoteAttachments.map((note) => (
+                                <VideoNoteAttachment
+                                    key={note.id}
+                                    note={note}
+                                    selecting={selecting}
+                                />
+                            ))}
+                            {mediaBottomMeta &&
+                                voiceAttachments.length === 0 &&
+                                videoAttachments.length === 0 &&
+                                fileAttachments.length === 0 && (
+                                    <span
+                                        className={cn(
+                                            styles.metaRow,
+                                            circleOnlyBubble && styles.metaRowPill,
+                                        )}
+                                    >
+                                        {metaContent}
+                                    </span>
+                                )}
+                        </div>
+                    )}
+                    {voiceAttachments.length > 0 && (
+                        <div
+                            ref={
+                                !showBody &&
+                                imageAttachments.length === 0 &&
+                                videoNoteAttachments.length === 0
+                                    ? bodyRef
+                                    : undefined
+                            }
+                            className={cn(
+                                styles.voiceList,
+                                (imageAttachments.length > 0 || videoNoteAttachments.length > 0) &&
+                                    styles.fileListAfterMedia,
+                            )}
+                            aria-label="Голосовые сообщения"
+                        >
+                            {voiceAttachments.map((voice) => (
+                                <VoiceAttachment
+                                    key={voice.id}
+                                    voice={voice}
+                                    selecting={selecting}
+                                />
+                            ))}
+                            {mediaBottomMeta &&
+                                videoAttachments.length === 0 &&
+                                fileAttachments.length === 0 && (
+                                    <span className={styles.metaRow}>{metaContent}</span>
+                                )}
+                        </div>
+                    )}
+                    {videoAttachments.length > 0 && (
+                        <div
+                            ref={
+                                !showBody &&
+                                imageAttachments.length === 0 &&
+                                videoNoteAttachments.length === 0 &&
+                                voiceAttachments.length === 0
+                                    ? bodyRef
+                                    : undefined
+                            }
+                            className={cn(
+                                styles.videoList,
+                                (imageAttachments.length > 0 ||
+                                    videoNoteAttachments.length > 0 ||
+                                    voiceAttachments.length > 0) &&
+                                    styles.fileListAfterMedia,
                             )}
                             aria-label="Видеовложения"
                         >
@@ -690,13 +790,18 @@ export function MessageBubble({
                             ref={
                                 !showBody &&
                                 imageAttachments.length === 0 &&
+                                videoNoteAttachments.length === 0 &&
+                                voiceAttachments.length === 0 &&
                                 videoAttachments.length === 0
                                     ? bodyRef
                                     : undefined
                             }
                             className={cn(
                                 styles.fileList,
-                                (imageAttachments.length > 0 || videoAttachments.length > 0) &&
+                                (imageAttachments.length > 0 ||
+                                    videoNoteAttachments.length > 0 ||
+                                    voiceAttachments.length > 0 ||
+                                    videoAttachments.length > 0) &&
                                     styles.fileListAfterMedia,
                             )}
                             aria-label="Прикреплённые файлы"

@@ -20,6 +20,8 @@ export function isImageFile(file: File): boolean {
 
 export interface UploadAttachmentOptions {
     kind?: AttachmentKind
+    durationMs?: number
+    waveform?: number[]
     onProgress?: (percent: number) => void
     signal?: AbortSignal
 }
@@ -112,6 +114,12 @@ export async function uploadAttachment(
         form.append('file', file)
         if (options.kind) {
             form.append('kind', options.kind)
+        }
+        if (options.durationMs !== undefined && Number.isFinite(options.durationMs)) {
+            form.append('duration_ms', String(Math.max(0, Math.round(options.durationMs))))
+        }
+        if (options.waveform && options.waveform.length > 0) {
+            form.append('waveform', JSON.stringify(options.waveform))
         }
         return form
     }

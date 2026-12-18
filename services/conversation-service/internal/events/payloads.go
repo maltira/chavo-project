@@ -59,8 +59,9 @@ type MessageUpdatedPayload struct {
 	EntitiesEnc []byte          `json:"entities_enc,omitempty"`
 	Entities    []models.Entity `json:"entities"`
 	// новое превью целиком; при наличии в outbox лежит LinkPreviewEnc, иначе null
-	LinkPreviewEnc []byte              `json:"link_preview_enc,omitempty"`
-	LinkPreview    *models.LinkPreview `json:"link_preview"`
+	LinkPreviewEnc []byte               `json:"link_preview_enc,omitempty"`
+	LinkPreview    *models.LinkPreview  `json:"link_preview"`
+	Attachments    *[]models.Attachment `json:"attachments,omitempty"`
 }
 
 type MessageDeletedPayload struct {

@@ -3063,6 +3063,590 @@ func (*ClearProfileCoverResponse) Descriptor() ([]byte, []int) {
 	return file_user_v1_user_proto_rawDescGZIP(), []int{60}
 }
 
+type AdminGetProfilesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserIds       []string               `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetProfilesRequest) Reset() {
+	*x = AdminGetProfilesRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetProfilesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetProfilesRequest) ProtoMessage() {}
+
+func (x *AdminGetProfilesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetProfilesRequest.ProtoReflect.Descriptor instead.
+func (*AdminGetProfilesRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *AdminGetProfilesRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+type AdminGetProfilesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profiles      []*Profile             `protobuf:"bytes,1,rep,name=profiles,proto3" json:"profiles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetProfilesResponse) Reset() {
+	*x = AdminGetProfilesResponse{}
+	mi := &file_user_v1_user_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetProfilesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetProfilesResponse) ProtoMessage() {}
+
+func (x *AdminGetProfilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetProfilesResponse.ProtoReflect.Descriptor instead.
+func (*AdminGetProfilesResponse) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *AdminGetProfilesResponse) GetProfiles() []*Profile {
+	if x != nil {
+		return x.Profiles
+	}
+	return nil
+}
+
+type AdminSearchProfilesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminSearchProfilesRequest) Reset() {
+	*x = AdminSearchProfilesRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminSearchProfilesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminSearchProfilesRequest) ProtoMessage() {}
+
+func (x *AdminSearchProfilesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminSearchProfilesRequest.ProtoReflect.Descriptor instead.
+func (*AdminSearchProfilesRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *AdminSearchProfilesRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *AdminSearchProfilesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *AdminSearchProfilesRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type AdminSearchProfilesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profiles      []*Profile             `protobuf:"bytes,1,rep,name=profiles,proto3" json:"profiles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminSearchProfilesResponse) Reset() {
+	*x = AdminSearchProfilesResponse{}
+	mi := &file_user_v1_user_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminSearchProfilesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminSearchProfilesResponse) ProtoMessage() {}
+
+func (x *AdminSearchProfilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminSearchProfilesResponse.ProtoReflect.Descriptor instead.
+func (*AdminSearchProfilesResponse) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *AdminSearchProfilesResponse) GetProfiles() []*Profile {
+	if x != nil {
+		return x.Profiles
+	}
+	return nil
+}
+
+type AdminModerateProfileRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	UserId           string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ClearAvatar      bool                   `protobuf:"varint,2,opt,name=clear_avatar,json=clearAvatar,proto3" json:"clear_avatar,omitempty"`
+	ClearStatus      bool                   `protobuf:"varint,3,opt,name=clear_status,json=clearStatus,proto3" json:"clear_status,omitempty"`
+	ClearCover       bool                   `protobuf:"varint,4,opt,name=clear_cover,json=clearCover,proto3" json:"clear_cover,omitempty"`
+	ClearAvatarShape bool                   `protobuf:"varint,5,opt,name=clear_avatar_shape,json=clearAvatarShape,proto3" json:"clear_avatar_shape,omitempty"`
+	ClearBio         bool                   `protobuf:"varint,6,opt,name=clear_bio,json=clearBio,proto3" json:"clear_bio,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AdminModerateProfileRequest) Reset() {
+	*x = AdminModerateProfileRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminModerateProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminModerateProfileRequest) ProtoMessage() {}
+
+func (x *AdminModerateProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminModerateProfileRequest.ProtoReflect.Descriptor instead.
+func (*AdminModerateProfileRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *AdminModerateProfileRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AdminModerateProfileRequest) GetClearAvatar() bool {
+	if x != nil {
+		return x.ClearAvatar
+	}
+	return false
+}
+
+func (x *AdminModerateProfileRequest) GetClearStatus() bool {
+	if x != nil {
+		return x.ClearStatus
+	}
+	return false
+}
+
+func (x *AdminModerateProfileRequest) GetClearCover() bool {
+	if x != nil {
+		return x.ClearCover
+	}
+	return false
+}
+
+func (x *AdminModerateProfileRequest) GetClearAvatarShape() bool {
+	if x != nil {
+		return x.ClearAvatarShape
+	}
+	return false
+}
+
+func (x *AdminModerateProfileRequest) GetClearBio() bool {
+	if x != nil {
+		return x.ClearBio
+	}
+	return false
+}
+
+type AdminModerateProfileResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RemovedAvatarUrls []string               `protobuf:"bytes,1,rep,name=removed_avatar_urls,json=removedAvatarUrls,proto3" json:"removed_avatar_urls,omitempty"`
+	Profile           *Profile               `protobuf:"bytes,2,opt,name=profile,proto3" json:"profile,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AdminModerateProfileResponse) Reset() {
+	*x = AdminModerateProfileResponse{}
+	mi := &file_user_v1_user_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminModerateProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminModerateProfileResponse) ProtoMessage() {}
+
+func (x *AdminModerateProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminModerateProfileResponse.ProtoReflect.Descriptor instead.
+func (*AdminModerateProfileResponse) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *AdminModerateProfileResponse) GetRemovedAvatarUrls() []string {
+	if x != nil {
+		return x.RemovedAvatarUrls
+	}
+	return nil
+}
+
+func (x *AdminModerateProfileResponse) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+type AdminGetAvatarStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetAvatarStatsRequest) Reset() {
+	*x = AdminGetAvatarStatsRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetAvatarStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetAvatarStatsRequest) ProtoMessage() {}
+
+func (x *AdminGetAvatarStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetAvatarStatsRequest.ProtoReflect.Descriptor instead.
+func (*AdminGetAvatarStatsRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{67}
+}
+
+type AdminGetAvatarStatsResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	TotalAvatars    int64                  `protobuf:"varint,1,opt,name=total_avatars,json=totalAvatars,proto3" json:"total_avatars,omitempty"`
+	UsersWithAvatar int64                  `protobuf:"varint,2,opt,name=users_with_avatar,json=usersWithAvatar,proto3" json:"users_with_avatar,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AdminGetAvatarStatsResponse) Reset() {
+	*x = AdminGetAvatarStatsResponse{}
+	mi := &file_user_v1_user_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetAvatarStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetAvatarStatsResponse) ProtoMessage() {}
+
+func (x *AdminGetAvatarStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetAvatarStatsResponse.ProtoReflect.Descriptor instead.
+func (*AdminGetAvatarStatsResponse) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *AdminGetAvatarStatsResponse) GetTotalAvatars() int64 {
+	if x != nil {
+		return x.TotalAvatars
+	}
+	return 0
+}
+
+func (x *AdminGetAvatarStatsResponse) GetUsersWithAvatar() int64 {
+	if x != nil {
+		return x.UsersWithAvatar
+	}
+	return 0
+}
+
+type ListAvatarCleanupJobsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAvatarCleanupJobsRequest) Reset() {
+	*x = ListAvatarCleanupJobsRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAvatarCleanupJobsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAvatarCleanupJobsRequest) ProtoMessage() {}
+
+func (x *ListAvatarCleanupJobsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAvatarCleanupJobsRequest.ProtoReflect.Descriptor instead.
+func (*ListAvatarCleanupJobsRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{69}
+}
+
+type ListAvatarCleanupJobsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ObjectKeys    []string               `protobuf:"bytes,1,rep,name=object_keys,json=objectKeys,proto3" json:"object_keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAvatarCleanupJobsResponse) Reset() {
+	*x = ListAvatarCleanupJobsResponse{}
+	mi := &file_user_v1_user_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAvatarCleanupJobsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAvatarCleanupJobsResponse) ProtoMessage() {}
+
+func (x *ListAvatarCleanupJobsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAvatarCleanupJobsResponse.ProtoReflect.Descriptor instead.
+func (*ListAvatarCleanupJobsResponse) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *ListAvatarCleanupJobsResponse) GetObjectKeys() []string {
+	if x != nil {
+		return x.ObjectKeys
+	}
+	return nil
+}
+
+type FinishAvatarCleanupJobRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ObjectKey     string                 `protobuf:"bytes,1,opt,name=object_key,json=objectKey,proto3" json:"object_key,omitempty"`
+	Succeeded     bool                   `protobuf:"varint,2,opt,name=succeeded,proto3" json:"succeeded,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinishAvatarCleanupJobRequest) Reset() {
+	*x = FinishAvatarCleanupJobRequest{}
+	mi := &file_user_v1_user_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishAvatarCleanupJobRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishAvatarCleanupJobRequest) ProtoMessage() {}
+
+func (x *FinishAvatarCleanupJobRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishAvatarCleanupJobRequest.ProtoReflect.Descriptor instead.
+func (*FinishAvatarCleanupJobRequest) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *FinishAvatarCleanupJobRequest) GetObjectKey() string {
+	if x != nil {
+		return x.ObjectKey
+	}
+	return ""
+}
+
+func (x *FinishAvatarCleanupJobRequest) GetSucceeded() bool {
+	if x != nil {
+		return x.Succeeded
+	}
+	return false
+}
+
+type FinishAvatarCleanupJobResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinishAvatarCleanupJobResponse) Reset() {
+	*x = FinishAvatarCleanupJobResponse{}
+	mi := &file_user_v1_user_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishAvatarCleanupJobResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishAvatarCleanupJobResponse) ProtoMessage() {}
+
+func (x *FinishAvatarCleanupJobResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_v1_user_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishAvatarCleanupJobResponse.ProtoReflect.Descriptor instead.
+func (*FinishAvatarCleanupJobResponse) Descriptor() ([]byte, []int) {
+	return file_user_v1_user_proto_rawDescGZIP(), []int{72}
+}
+
 var File_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_user_v1_user_proto_rawDesc = "" +
@@ -3280,7 +3864,41 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\x17SetProfileCoverResponse\x12B\n" +
 	"\rprofile_cover\x18\x01 \x01(\v2\x1d.profilecover.v1.ProfileCoverR\fprofileCover\"\x1a\n" +
 	"\x18ClearProfileCoverRequest\"\x1b\n" +
-	"\x19ClearProfileCoverResponse2\xcc\f\n" +
+	"\x19ClearProfileCoverResponse\"4\n" +
+	"\x17AdminGetProfilesRequest\x12\x19\n" +
+	"\buser_ids\x18\x01 \x03(\tR\auserIds\"H\n" +
+	"\x18AdminGetProfilesResponse\x12,\n" +
+	"\bprofiles\x18\x01 \x03(\v2\x10.user.v1.ProfileR\bprofiles\"`\n" +
+	"\x1aAdminSearchProfilesRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\"K\n" +
+	"\x1bAdminSearchProfilesResponse\x12,\n" +
+	"\bprofiles\x18\x01 \x03(\v2\x10.user.v1.ProfileR\bprofiles\"\xe8\x01\n" +
+	"\x1bAdminModerateProfileRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
+	"\fclear_avatar\x18\x02 \x01(\bR\vclearAvatar\x12!\n" +
+	"\fclear_status\x18\x03 \x01(\bR\vclearStatus\x12\x1f\n" +
+	"\vclear_cover\x18\x04 \x01(\bR\n" +
+	"clearCover\x12,\n" +
+	"\x12clear_avatar_shape\x18\x05 \x01(\bR\x10clearAvatarShape\x12\x1b\n" +
+	"\tclear_bio\x18\x06 \x01(\bR\bclearBio\"z\n" +
+	"\x1cAdminModerateProfileResponse\x12.\n" +
+	"\x13removed_avatar_urls\x18\x01 \x03(\tR\x11removedAvatarUrls\x12*\n" +
+	"\aprofile\x18\x02 \x01(\v2\x10.user.v1.ProfileR\aprofile\"\x1c\n" +
+	"\x1aAdminGetAvatarStatsRequest\"n\n" +
+	"\x1bAdminGetAvatarStatsResponse\x12#\n" +
+	"\rtotal_avatars\x18\x01 \x01(\x03R\ftotalAvatars\x12*\n" +
+	"\x11users_with_avatar\x18\x02 \x01(\x03R\x0fusersWithAvatar\"\x1e\n" +
+	"\x1cListAvatarCleanupJobsRequest\"@\n" +
+	"\x1dListAvatarCleanupJobsResponse\x12\x1f\n" +
+	"\vobject_keys\x18\x01 \x03(\tR\n" +
+	"objectKeys\"\\\n" +
+	"\x1dFinishAvatarCleanupJobRequest\x12\x1d\n" +
+	"\n" +
+	"object_key\x18\x01 \x01(\tR\tobjectKey\x12\x1c\n" +
+	"\tsucceeded\x18\x02 \x01(\bR\tsucceeded\" \n" +
+	"\x1eFinishAvatarCleanupJobResponse2\xcc\f\n" +
 	"\vUserService\x12N\n" +
 	"\rCreateProfile\x12\x1d.user.v1.CreateProfileRequest\x1a\x1e.user.v1.CreateProfileResponse\x126\n" +
 	"\x05GetMe\x12\x15.user.v1.GetMeRequest\x1a\x16.user.v1.GetMeResponse\x12?\n" +
@@ -3303,7 +3921,7 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\x0eSetAvatarShape\x12\x1e.user.v1.SetAvatarShapeRequest\x1a\x1f.user.v1.SetAvatarShapeResponse\x12W\n" +
 	"\x10ClearAvatarShape\x12 .user.v1.ClearAvatarShapeRequest\x1a!.user.v1.ClearAvatarShapeResponse\x12T\n" +
 	"\x0fSetProfileCover\x12\x1f.user.v1.SetProfileCoverRequest\x1a .user.v1.SetProfileCoverResponse\x12Z\n" +
-	"\x11ClearProfileCover\x12!.user.v1.ClearProfileCoverRequest\x1a\".user.v1.ClearProfileCoverResponse2\xf8\x04\n" +
+	"\x11ClearProfileCover\x12!.user.v1.ClearProfileCoverRequest\x1a\".user.v1.ClearProfileCoverResponse2\xcd\t\n" +
 	"\x13UserInternalService\x12W\n" +
 	"\x10MessagingAllowed\x12 .user.v1.MessagingAllowedRequest\x1a!.user.v1.MessagingAllowedResponse\x12E\n" +
 	"\n" +
@@ -3313,7 +3931,13 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\n" +
 	"BlockedIDs\x12\x1a.user.v1.BlockedIDsRequest\x1a\x1b.user.v1.BlockedIDsResponse\x12c\n" +
 	"\x14ForwardAuthorsHidden\x12$.user.v1.ForwardAuthorsHiddenRequest\x1a%.user.v1.ForwardAuthorsHiddenResponse\x12`\n" +
-	"\x13SearchProfilesByIDs\x12#.user.v1.SearchProfilesByIDsRequest\x1a$.user.v1.SearchProfilesByIDsResponseBFZDgithub.com/maltira/chavo-project-backend/proto/gen/go/user/v1;userv1b\x06proto3"
+	"\x13SearchProfilesByIDs\x12#.user.v1.SearchProfilesByIDsRequest\x1a$.user.v1.SearchProfilesByIDsResponse\x12W\n" +
+	"\x10AdminGetProfiles\x12 .user.v1.AdminGetProfilesRequest\x1a!.user.v1.AdminGetProfilesResponse\x12`\n" +
+	"\x13AdminSearchProfiles\x12#.user.v1.AdminSearchProfilesRequest\x1a$.user.v1.AdminSearchProfilesResponse\x12c\n" +
+	"\x14AdminModerateProfile\x12$.user.v1.AdminModerateProfileRequest\x1a%.user.v1.AdminModerateProfileResponse\x12`\n" +
+	"\x13AdminGetAvatarStats\x12#.user.v1.AdminGetAvatarStatsRequest\x1a$.user.v1.AdminGetAvatarStatsResponse\x12f\n" +
+	"\x15ListAvatarCleanupJobs\x12%.user.v1.ListAvatarCleanupJobsRequest\x1a&.user.v1.ListAvatarCleanupJobsResponse\x12i\n" +
+	"\x16FinishAvatarCleanupJob\x12&.user.v1.FinishAvatarCleanupJobRequest\x1a'.user.v1.FinishAvatarCleanupJobResponseBFZDgithub.com/maltira/chavo-project-backend/proto/gen/go/user/v1;userv1b\x06proto3"
 
 var (
 	file_user_v1_user_proto_rawDescOnce sync.Once
@@ -3327,88 +3951,100 @@ func file_user_v1_user_proto_rawDescGZIP() []byte {
 	return file_user_v1_user_proto_rawDescData
 }
 
-var file_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
+var file_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 75)
 var file_user_v1_user_proto_goTypes = []any{
-	(*Profile)(nil),                      // 0: user.v1.Profile
-	(*AvatarPhoto)(nil),                  // 1: user.v1.AvatarPhoto
-	(*ListAvatarsRequest)(nil),           // 2: user.v1.ListAvatarsRequest
-	(*ListAvatarsResponse)(nil),          // 3: user.v1.ListAvatarsResponse
-	(*AddAvatarRequest)(nil),             // 4: user.v1.AddAvatarRequest
-	(*AddAvatarResponse)(nil),            // 5: user.v1.AddAvatarResponse
-	(*SelectAvatarRequest)(nil),          // 6: user.v1.SelectAvatarRequest
-	(*SelectAvatarResponse)(nil),         // 7: user.v1.SelectAvatarResponse
-	(*DeleteAvatarRequest)(nil),          // 8: user.v1.DeleteAvatarRequest
-	(*DeleteAvatarResponse)(nil),         // 9: user.v1.DeleteAvatarResponse
-	(*Settings)(nil),                     // 10: user.v1.Settings
-	(*BlockedEntry)(nil),                 // 11: user.v1.BlockedEntry
-	(*CreateProfileRequest)(nil),         // 12: user.v1.CreateProfileRequest
-	(*CreateProfileResponse)(nil),        // 13: user.v1.CreateProfileResponse
-	(*GetMeRequest)(nil),                 // 14: user.v1.GetMeRequest
-	(*GetMeResponse)(nil),                // 15: user.v1.GetMeResponse
-	(*UpdateMeRequest)(nil),              // 16: user.v1.UpdateMeRequest
-	(*UpdateMeResponse)(nil),             // 17: user.v1.UpdateMeResponse
-	(*GetProfileRequest)(nil),            // 18: user.v1.GetProfileRequest
-	(*GetProfileResponse)(nil),           // 19: user.v1.GetProfileResponse
-	(*SearchProfilesRequest)(nil),        // 20: user.v1.SearchProfilesRequest
-	(*SearchProfilesResponse)(nil),       // 21: user.v1.SearchProfilesResponse
-	(*ListBlockedRequest)(nil),           // 22: user.v1.ListBlockedRequest
-	(*ListBlockedResponse)(nil),          // 23: user.v1.ListBlockedResponse
-	(*GetBlockStatusRequest)(nil),        // 24: user.v1.GetBlockStatusRequest
-	(*GetBlockStatusResponse)(nil),       // 25: user.v1.GetBlockStatusResponse
-	(*BlockUserRequest)(nil),             // 26: user.v1.BlockUserRequest
-	(*BlockUserResponse)(nil),            // 27: user.v1.BlockUserResponse
-	(*UnblockUserRequest)(nil),           // 28: user.v1.UnblockUserRequest
-	(*UnblockUserResponse)(nil),          // 29: user.v1.UnblockUserResponse
-	(*GetSettingsRequest)(nil),           // 30: user.v1.GetSettingsRequest
-	(*GetSettingsResponse)(nil),          // 31: user.v1.GetSettingsResponse
-	(*UpdateSettingsRequest)(nil),        // 32: user.v1.UpdateSettingsRequest
-	(*EmojiList)(nil),                    // 33: user.v1.EmojiList
-	(*UpdateSettingsResponse)(nil),       // 34: user.v1.UpdateSettingsResponse
-	(*ForwardAuthorsHiddenRequest)(nil),  // 35: user.v1.ForwardAuthorsHiddenRequest
-	(*ForwardAuthorsHiddenResponse)(nil), // 36: user.v1.ForwardAuthorsHiddenResponse
-	(*SearchProfilesByIDsRequest)(nil),   // 37: user.v1.SearchProfilesByIDsRequest
-	(*SearchProfilesByIDsResponse)(nil),  // 38: user.v1.SearchProfilesByIDsResponse
-	(*MessagingAllowedRequest)(nil),      // 39: user.v1.MessagingAllowedRequest
-	(*MessagingAllowedResponse)(nil),     // 40: user.v1.MessagingAllowedResponse
-	(*UserExistsRequest)(nil),            // 41: user.v1.UserExistsRequest
-	(*UserExistsResponse)(nil),           // 42: user.v1.UserExistsResponse
-	(*GroupInviteAllowedRequest)(nil),    // 43: user.v1.GroupInviteAllowedRequest
-	(*GroupInviteAllowedResponse)(nil),   // 44: user.v1.GroupInviteAllowedResponse
-	(*PresenceVisibleRequest)(nil),       // 45: user.v1.PresenceVisibleRequest
-	(*PresenceVisibleResponse)(nil),      // 46: user.v1.PresenceVisibleResponse
-	(*BlockedIDsRequest)(nil),            // 47: user.v1.BlockedIDsRequest
-	(*BlockedIDsResponse)(nil),           // 48: user.v1.BlockedIDsResponse
-	(*SetStatusRequest)(nil),             // 49: user.v1.SetStatusRequest
-	(*SetStatusResponse)(nil),            // 50: user.v1.SetStatusResponse
-	(*ClearStatusRequest)(nil),           // 51: user.v1.ClearStatusRequest
-	(*ClearStatusResponse)(nil),          // 52: user.v1.ClearStatusResponse
-	(*SetAvatarShapeRequest)(nil),        // 53: user.v1.SetAvatarShapeRequest
-	(*SetAvatarShapeResponse)(nil),       // 54: user.v1.SetAvatarShapeResponse
-	(*ClearAvatarShapeRequest)(nil),      // 55: user.v1.ClearAvatarShapeRequest
-	(*ClearAvatarShapeResponse)(nil),     // 56: user.v1.ClearAvatarShapeResponse
-	(*SetProfileCoverRequest)(nil),       // 57: user.v1.SetProfileCoverRequest
-	(*SetProfileCoverResponse)(nil),      // 58: user.v1.SetProfileCoverResponse
-	(*ClearProfileCoverRequest)(nil),     // 59: user.v1.ClearProfileCoverRequest
-	(*ClearProfileCoverResponse)(nil),    // 60: user.v1.ClearProfileCoverResponse
-	nil,                                  // 61: user.v1.PresenceVisibleResponse.VisibleEntry
-	nil,                                  // 62: user.v1.PresenceVisibleResponse.LastSeenAtEntry
-	(*timestamppb.Timestamp)(nil),        // 63: google.protobuf.Timestamp
-	(*v1.Status)(nil),                    // 64: status.v1.Status
-	(*v11.AvatarShape)(nil),              // 65: avatarshape.v1.AvatarShape
-	(*v12.ProfileCover)(nil),             // 66: profilecover.v1.ProfileCover
+	(*Profile)(nil),                        // 0: user.v1.Profile
+	(*AvatarPhoto)(nil),                    // 1: user.v1.AvatarPhoto
+	(*ListAvatarsRequest)(nil),             // 2: user.v1.ListAvatarsRequest
+	(*ListAvatarsResponse)(nil),            // 3: user.v1.ListAvatarsResponse
+	(*AddAvatarRequest)(nil),               // 4: user.v1.AddAvatarRequest
+	(*AddAvatarResponse)(nil),              // 5: user.v1.AddAvatarResponse
+	(*SelectAvatarRequest)(nil),            // 6: user.v1.SelectAvatarRequest
+	(*SelectAvatarResponse)(nil),           // 7: user.v1.SelectAvatarResponse
+	(*DeleteAvatarRequest)(nil),            // 8: user.v1.DeleteAvatarRequest
+	(*DeleteAvatarResponse)(nil),           // 9: user.v1.DeleteAvatarResponse
+	(*Settings)(nil),                       // 10: user.v1.Settings
+	(*BlockedEntry)(nil),                   // 11: user.v1.BlockedEntry
+	(*CreateProfileRequest)(nil),           // 12: user.v1.CreateProfileRequest
+	(*CreateProfileResponse)(nil),          // 13: user.v1.CreateProfileResponse
+	(*GetMeRequest)(nil),                   // 14: user.v1.GetMeRequest
+	(*GetMeResponse)(nil),                  // 15: user.v1.GetMeResponse
+	(*UpdateMeRequest)(nil),                // 16: user.v1.UpdateMeRequest
+	(*UpdateMeResponse)(nil),               // 17: user.v1.UpdateMeResponse
+	(*GetProfileRequest)(nil),              // 18: user.v1.GetProfileRequest
+	(*GetProfileResponse)(nil),             // 19: user.v1.GetProfileResponse
+	(*SearchProfilesRequest)(nil),          // 20: user.v1.SearchProfilesRequest
+	(*SearchProfilesResponse)(nil),         // 21: user.v1.SearchProfilesResponse
+	(*ListBlockedRequest)(nil),             // 22: user.v1.ListBlockedRequest
+	(*ListBlockedResponse)(nil),            // 23: user.v1.ListBlockedResponse
+	(*GetBlockStatusRequest)(nil),          // 24: user.v1.GetBlockStatusRequest
+	(*GetBlockStatusResponse)(nil),         // 25: user.v1.GetBlockStatusResponse
+	(*BlockUserRequest)(nil),               // 26: user.v1.BlockUserRequest
+	(*BlockUserResponse)(nil),              // 27: user.v1.BlockUserResponse
+	(*UnblockUserRequest)(nil),             // 28: user.v1.UnblockUserRequest
+	(*UnblockUserResponse)(nil),            // 29: user.v1.UnblockUserResponse
+	(*GetSettingsRequest)(nil),             // 30: user.v1.GetSettingsRequest
+	(*GetSettingsResponse)(nil),            // 31: user.v1.GetSettingsResponse
+	(*UpdateSettingsRequest)(nil),          // 32: user.v1.UpdateSettingsRequest
+	(*EmojiList)(nil),                      // 33: user.v1.EmojiList
+	(*UpdateSettingsResponse)(nil),         // 34: user.v1.UpdateSettingsResponse
+	(*ForwardAuthorsHiddenRequest)(nil),    // 35: user.v1.ForwardAuthorsHiddenRequest
+	(*ForwardAuthorsHiddenResponse)(nil),   // 36: user.v1.ForwardAuthorsHiddenResponse
+	(*SearchProfilesByIDsRequest)(nil),     // 37: user.v1.SearchProfilesByIDsRequest
+	(*SearchProfilesByIDsResponse)(nil),    // 38: user.v1.SearchProfilesByIDsResponse
+	(*MessagingAllowedRequest)(nil),        // 39: user.v1.MessagingAllowedRequest
+	(*MessagingAllowedResponse)(nil),       // 40: user.v1.MessagingAllowedResponse
+	(*UserExistsRequest)(nil),              // 41: user.v1.UserExistsRequest
+	(*UserExistsResponse)(nil),             // 42: user.v1.UserExistsResponse
+	(*GroupInviteAllowedRequest)(nil),      // 43: user.v1.GroupInviteAllowedRequest
+	(*GroupInviteAllowedResponse)(nil),     // 44: user.v1.GroupInviteAllowedResponse
+	(*PresenceVisibleRequest)(nil),         // 45: user.v1.PresenceVisibleRequest
+	(*PresenceVisibleResponse)(nil),        // 46: user.v1.PresenceVisibleResponse
+	(*BlockedIDsRequest)(nil),              // 47: user.v1.BlockedIDsRequest
+	(*BlockedIDsResponse)(nil),             // 48: user.v1.BlockedIDsResponse
+	(*SetStatusRequest)(nil),               // 49: user.v1.SetStatusRequest
+	(*SetStatusResponse)(nil),              // 50: user.v1.SetStatusResponse
+	(*ClearStatusRequest)(nil),             // 51: user.v1.ClearStatusRequest
+	(*ClearStatusResponse)(nil),            // 52: user.v1.ClearStatusResponse
+	(*SetAvatarShapeRequest)(nil),          // 53: user.v1.SetAvatarShapeRequest
+	(*SetAvatarShapeResponse)(nil),         // 54: user.v1.SetAvatarShapeResponse
+	(*ClearAvatarShapeRequest)(nil),        // 55: user.v1.ClearAvatarShapeRequest
+	(*ClearAvatarShapeResponse)(nil),       // 56: user.v1.ClearAvatarShapeResponse
+	(*SetProfileCoverRequest)(nil),         // 57: user.v1.SetProfileCoverRequest
+	(*SetProfileCoverResponse)(nil),        // 58: user.v1.SetProfileCoverResponse
+	(*ClearProfileCoverRequest)(nil),       // 59: user.v1.ClearProfileCoverRequest
+	(*ClearProfileCoverResponse)(nil),      // 60: user.v1.ClearProfileCoverResponse
+	(*AdminGetProfilesRequest)(nil),        // 61: user.v1.AdminGetProfilesRequest
+	(*AdminGetProfilesResponse)(nil),       // 62: user.v1.AdminGetProfilesResponse
+	(*AdminSearchProfilesRequest)(nil),     // 63: user.v1.AdminSearchProfilesRequest
+	(*AdminSearchProfilesResponse)(nil),    // 64: user.v1.AdminSearchProfilesResponse
+	(*AdminModerateProfileRequest)(nil),    // 65: user.v1.AdminModerateProfileRequest
+	(*AdminModerateProfileResponse)(nil),   // 66: user.v1.AdminModerateProfileResponse
+	(*AdminGetAvatarStatsRequest)(nil),     // 67: user.v1.AdminGetAvatarStatsRequest
+	(*AdminGetAvatarStatsResponse)(nil),    // 68: user.v1.AdminGetAvatarStatsResponse
+	(*ListAvatarCleanupJobsRequest)(nil),   // 69: user.v1.ListAvatarCleanupJobsRequest
+	(*ListAvatarCleanupJobsResponse)(nil),  // 70: user.v1.ListAvatarCleanupJobsResponse
+	(*FinishAvatarCleanupJobRequest)(nil),  // 71: user.v1.FinishAvatarCleanupJobRequest
+	(*FinishAvatarCleanupJobResponse)(nil), // 72: user.v1.FinishAvatarCleanupJobResponse
+	nil,                                    // 73: user.v1.PresenceVisibleResponse.VisibleEntry
+	nil,                                    // 74: user.v1.PresenceVisibleResponse.LastSeenAtEntry
+	(*timestamppb.Timestamp)(nil),          // 75: google.protobuf.Timestamp
+	(*v1.Status)(nil),                      // 76: status.v1.Status
+	(*v11.AvatarShape)(nil),                // 77: avatarshape.v1.AvatarShape
+	(*v12.ProfileCover)(nil),               // 78: profilecover.v1.ProfileCover
 }
 var file_user_v1_user_proto_depIdxs = []int32{
-	63, // 0: user.v1.Profile.last_seen_at:type_name -> google.protobuf.Timestamp
-	63, // 1: user.v1.Profile.created_at:type_name -> google.protobuf.Timestamp
-	63, // 2: user.v1.Profile.updated_at:type_name -> google.protobuf.Timestamp
-	64, // 3: user.v1.Profile.status:type_name -> status.v1.Status
-	65, // 4: user.v1.Profile.avatar_shape:type_name -> avatarshape.v1.AvatarShape
-	66, // 5: user.v1.Profile.profile_cover:type_name -> profilecover.v1.ProfileCover
-	63, // 6: user.v1.AvatarPhoto.created_at:type_name -> google.protobuf.Timestamp
+	75, // 0: user.v1.Profile.last_seen_at:type_name -> google.protobuf.Timestamp
+	75, // 1: user.v1.Profile.created_at:type_name -> google.protobuf.Timestamp
+	75, // 2: user.v1.Profile.updated_at:type_name -> google.protobuf.Timestamp
+	76, // 3: user.v1.Profile.status:type_name -> status.v1.Status
+	77, // 4: user.v1.Profile.avatar_shape:type_name -> avatarshape.v1.AvatarShape
+	78, // 5: user.v1.Profile.profile_cover:type_name -> profilecover.v1.ProfileCover
+	75, // 6: user.v1.AvatarPhoto.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 7: user.v1.ListAvatarsResponse.items:type_name -> user.v1.AvatarPhoto
-	63, // 8: user.v1.Settings.created_at:type_name -> google.protobuf.Timestamp
-	63, // 9: user.v1.Settings.updated_at:type_name -> google.protobuf.Timestamp
-	63, // 10: user.v1.BlockedEntry.blocked_at:type_name -> google.protobuf.Timestamp
+	75, // 8: user.v1.Settings.created_at:type_name -> google.protobuf.Timestamp
+	75, // 9: user.v1.Settings.updated_at:type_name -> google.protobuf.Timestamp
+	75, // 10: user.v1.BlockedEntry.blocked_at:type_name -> google.protobuf.Timestamp
 	0,  // 11: user.v1.GetMeResponse.profile:type_name -> user.v1.Profile
 	0,  // 12: user.v1.GetProfileResponse.profile:type_name -> user.v1.Profile
 	0,  // 13: user.v1.SearchProfilesResponse.profiles:type_name -> user.v1.Profile
@@ -3416,73 +4052,88 @@ var file_user_v1_user_proto_depIdxs = []int32{
 	10, // 15: user.v1.GetSettingsResponse.settings:type_name -> user.v1.Settings
 	33, // 16: user.v1.UpdateSettingsRequest.favorite_emojis:type_name -> user.v1.EmojiList
 	0,  // 17: user.v1.SearchProfilesByIDsResponse.profiles:type_name -> user.v1.Profile
-	61, // 18: user.v1.PresenceVisibleResponse.visible:type_name -> user.v1.PresenceVisibleResponse.VisibleEntry
-	62, // 19: user.v1.PresenceVisibleResponse.last_seen_at:type_name -> user.v1.PresenceVisibleResponse.LastSeenAtEntry
-	64, // 20: user.v1.SetStatusResponse.status:type_name -> status.v1.Status
-	65, // 21: user.v1.SetAvatarShapeResponse.avatar_shape:type_name -> avatarshape.v1.AvatarShape
-	66, // 22: user.v1.SetProfileCoverResponse.profile_cover:type_name -> profilecover.v1.ProfileCover
-	63, // 23: user.v1.PresenceVisibleResponse.LastSeenAtEntry.value:type_name -> google.protobuf.Timestamp
-	12, // 24: user.v1.UserService.CreateProfile:input_type -> user.v1.CreateProfileRequest
-	14, // 25: user.v1.UserService.GetMe:input_type -> user.v1.GetMeRequest
-	16, // 26: user.v1.UserService.UpdateMe:input_type -> user.v1.UpdateMeRequest
-	18, // 27: user.v1.UserService.GetProfile:input_type -> user.v1.GetProfileRequest
-	20, // 28: user.v1.UserService.SearchProfiles:input_type -> user.v1.SearchProfilesRequest
-	2,  // 29: user.v1.UserService.ListAvatars:input_type -> user.v1.ListAvatarsRequest
-	4,  // 30: user.v1.UserService.AddAvatar:input_type -> user.v1.AddAvatarRequest
-	6,  // 31: user.v1.UserService.SelectAvatar:input_type -> user.v1.SelectAvatarRequest
-	8,  // 32: user.v1.UserService.DeleteAvatar:input_type -> user.v1.DeleteAvatarRequest
-	22, // 33: user.v1.UserService.ListBlocked:input_type -> user.v1.ListBlockedRequest
-	24, // 34: user.v1.UserService.GetBlockStatus:input_type -> user.v1.GetBlockStatusRequest
-	26, // 35: user.v1.UserService.BlockUser:input_type -> user.v1.BlockUserRequest
-	28, // 36: user.v1.UserService.UnblockUser:input_type -> user.v1.UnblockUserRequest
-	30, // 37: user.v1.UserService.GetSettings:input_type -> user.v1.GetSettingsRequest
-	32, // 38: user.v1.UserService.UpdateSettings:input_type -> user.v1.UpdateSettingsRequest
-	49, // 39: user.v1.UserService.SetStatus:input_type -> user.v1.SetStatusRequest
-	51, // 40: user.v1.UserService.ClearStatus:input_type -> user.v1.ClearStatusRequest
-	53, // 41: user.v1.UserService.SetAvatarShape:input_type -> user.v1.SetAvatarShapeRequest
-	55, // 42: user.v1.UserService.ClearAvatarShape:input_type -> user.v1.ClearAvatarShapeRequest
-	57, // 43: user.v1.UserService.SetProfileCover:input_type -> user.v1.SetProfileCoverRequest
-	59, // 44: user.v1.UserService.ClearProfileCover:input_type -> user.v1.ClearProfileCoverRequest
-	39, // 45: user.v1.UserInternalService.MessagingAllowed:input_type -> user.v1.MessagingAllowedRequest
-	41, // 46: user.v1.UserInternalService.UserExists:input_type -> user.v1.UserExistsRequest
-	43, // 47: user.v1.UserInternalService.GroupInviteAllowed:input_type -> user.v1.GroupInviteAllowedRequest
-	45, // 48: user.v1.UserInternalService.PresenceVisible:input_type -> user.v1.PresenceVisibleRequest
-	47, // 49: user.v1.UserInternalService.BlockedIDs:input_type -> user.v1.BlockedIDsRequest
-	35, // 50: user.v1.UserInternalService.ForwardAuthorsHidden:input_type -> user.v1.ForwardAuthorsHiddenRequest
-	37, // 51: user.v1.UserInternalService.SearchProfilesByIDs:input_type -> user.v1.SearchProfilesByIDsRequest
-	13, // 52: user.v1.UserService.CreateProfile:output_type -> user.v1.CreateProfileResponse
-	15, // 53: user.v1.UserService.GetMe:output_type -> user.v1.GetMeResponse
-	17, // 54: user.v1.UserService.UpdateMe:output_type -> user.v1.UpdateMeResponse
-	19, // 55: user.v1.UserService.GetProfile:output_type -> user.v1.GetProfileResponse
-	21, // 56: user.v1.UserService.SearchProfiles:output_type -> user.v1.SearchProfilesResponse
-	3,  // 57: user.v1.UserService.ListAvatars:output_type -> user.v1.ListAvatarsResponse
-	5,  // 58: user.v1.UserService.AddAvatar:output_type -> user.v1.AddAvatarResponse
-	7,  // 59: user.v1.UserService.SelectAvatar:output_type -> user.v1.SelectAvatarResponse
-	9,  // 60: user.v1.UserService.DeleteAvatar:output_type -> user.v1.DeleteAvatarResponse
-	23, // 61: user.v1.UserService.ListBlocked:output_type -> user.v1.ListBlockedResponse
-	25, // 62: user.v1.UserService.GetBlockStatus:output_type -> user.v1.GetBlockStatusResponse
-	27, // 63: user.v1.UserService.BlockUser:output_type -> user.v1.BlockUserResponse
-	29, // 64: user.v1.UserService.UnblockUser:output_type -> user.v1.UnblockUserResponse
-	31, // 65: user.v1.UserService.GetSettings:output_type -> user.v1.GetSettingsResponse
-	34, // 66: user.v1.UserService.UpdateSettings:output_type -> user.v1.UpdateSettingsResponse
-	50, // 67: user.v1.UserService.SetStatus:output_type -> user.v1.SetStatusResponse
-	52, // 68: user.v1.UserService.ClearStatus:output_type -> user.v1.ClearStatusResponse
-	54, // 69: user.v1.UserService.SetAvatarShape:output_type -> user.v1.SetAvatarShapeResponse
-	56, // 70: user.v1.UserService.ClearAvatarShape:output_type -> user.v1.ClearAvatarShapeResponse
-	58, // 71: user.v1.UserService.SetProfileCover:output_type -> user.v1.SetProfileCoverResponse
-	60, // 72: user.v1.UserService.ClearProfileCover:output_type -> user.v1.ClearProfileCoverResponse
-	40, // 73: user.v1.UserInternalService.MessagingAllowed:output_type -> user.v1.MessagingAllowedResponse
-	42, // 74: user.v1.UserInternalService.UserExists:output_type -> user.v1.UserExistsResponse
-	44, // 75: user.v1.UserInternalService.GroupInviteAllowed:output_type -> user.v1.GroupInviteAllowedResponse
-	46, // 76: user.v1.UserInternalService.PresenceVisible:output_type -> user.v1.PresenceVisibleResponse
-	48, // 77: user.v1.UserInternalService.BlockedIDs:output_type -> user.v1.BlockedIDsResponse
-	36, // 78: user.v1.UserInternalService.ForwardAuthorsHidden:output_type -> user.v1.ForwardAuthorsHiddenResponse
-	38, // 79: user.v1.UserInternalService.SearchProfilesByIDs:output_type -> user.v1.SearchProfilesByIDsResponse
-	52, // [52:80] is the sub-list for method output_type
-	24, // [24:52] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	73, // 18: user.v1.PresenceVisibleResponse.visible:type_name -> user.v1.PresenceVisibleResponse.VisibleEntry
+	74, // 19: user.v1.PresenceVisibleResponse.last_seen_at:type_name -> user.v1.PresenceVisibleResponse.LastSeenAtEntry
+	76, // 20: user.v1.SetStatusResponse.status:type_name -> status.v1.Status
+	77, // 21: user.v1.SetAvatarShapeResponse.avatar_shape:type_name -> avatarshape.v1.AvatarShape
+	78, // 22: user.v1.SetProfileCoverResponse.profile_cover:type_name -> profilecover.v1.ProfileCover
+	0,  // 23: user.v1.AdminGetProfilesResponse.profiles:type_name -> user.v1.Profile
+	0,  // 24: user.v1.AdminSearchProfilesResponse.profiles:type_name -> user.v1.Profile
+	0,  // 25: user.v1.AdminModerateProfileResponse.profile:type_name -> user.v1.Profile
+	75, // 26: user.v1.PresenceVisibleResponse.LastSeenAtEntry.value:type_name -> google.protobuf.Timestamp
+	12, // 27: user.v1.UserService.CreateProfile:input_type -> user.v1.CreateProfileRequest
+	14, // 28: user.v1.UserService.GetMe:input_type -> user.v1.GetMeRequest
+	16, // 29: user.v1.UserService.UpdateMe:input_type -> user.v1.UpdateMeRequest
+	18, // 30: user.v1.UserService.GetProfile:input_type -> user.v1.GetProfileRequest
+	20, // 31: user.v1.UserService.SearchProfiles:input_type -> user.v1.SearchProfilesRequest
+	2,  // 32: user.v1.UserService.ListAvatars:input_type -> user.v1.ListAvatarsRequest
+	4,  // 33: user.v1.UserService.AddAvatar:input_type -> user.v1.AddAvatarRequest
+	6,  // 34: user.v1.UserService.SelectAvatar:input_type -> user.v1.SelectAvatarRequest
+	8,  // 35: user.v1.UserService.DeleteAvatar:input_type -> user.v1.DeleteAvatarRequest
+	22, // 36: user.v1.UserService.ListBlocked:input_type -> user.v1.ListBlockedRequest
+	24, // 37: user.v1.UserService.GetBlockStatus:input_type -> user.v1.GetBlockStatusRequest
+	26, // 38: user.v1.UserService.BlockUser:input_type -> user.v1.BlockUserRequest
+	28, // 39: user.v1.UserService.UnblockUser:input_type -> user.v1.UnblockUserRequest
+	30, // 40: user.v1.UserService.GetSettings:input_type -> user.v1.GetSettingsRequest
+	32, // 41: user.v1.UserService.UpdateSettings:input_type -> user.v1.UpdateSettingsRequest
+	49, // 42: user.v1.UserService.SetStatus:input_type -> user.v1.SetStatusRequest
+	51, // 43: user.v1.UserService.ClearStatus:input_type -> user.v1.ClearStatusRequest
+	53, // 44: user.v1.UserService.SetAvatarShape:input_type -> user.v1.SetAvatarShapeRequest
+	55, // 45: user.v1.UserService.ClearAvatarShape:input_type -> user.v1.ClearAvatarShapeRequest
+	57, // 46: user.v1.UserService.SetProfileCover:input_type -> user.v1.SetProfileCoverRequest
+	59, // 47: user.v1.UserService.ClearProfileCover:input_type -> user.v1.ClearProfileCoverRequest
+	39, // 48: user.v1.UserInternalService.MessagingAllowed:input_type -> user.v1.MessagingAllowedRequest
+	41, // 49: user.v1.UserInternalService.UserExists:input_type -> user.v1.UserExistsRequest
+	43, // 50: user.v1.UserInternalService.GroupInviteAllowed:input_type -> user.v1.GroupInviteAllowedRequest
+	45, // 51: user.v1.UserInternalService.PresenceVisible:input_type -> user.v1.PresenceVisibleRequest
+	47, // 52: user.v1.UserInternalService.BlockedIDs:input_type -> user.v1.BlockedIDsRequest
+	35, // 53: user.v1.UserInternalService.ForwardAuthorsHidden:input_type -> user.v1.ForwardAuthorsHiddenRequest
+	37, // 54: user.v1.UserInternalService.SearchProfilesByIDs:input_type -> user.v1.SearchProfilesByIDsRequest
+	61, // 55: user.v1.UserInternalService.AdminGetProfiles:input_type -> user.v1.AdminGetProfilesRequest
+	63, // 56: user.v1.UserInternalService.AdminSearchProfiles:input_type -> user.v1.AdminSearchProfilesRequest
+	65, // 57: user.v1.UserInternalService.AdminModerateProfile:input_type -> user.v1.AdminModerateProfileRequest
+	67, // 58: user.v1.UserInternalService.AdminGetAvatarStats:input_type -> user.v1.AdminGetAvatarStatsRequest
+	69, // 59: user.v1.UserInternalService.ListAvatarCleanupJobs:input_type -> user.v1.ListAvatarCleanupJobsRequest
+	71, // 60: user.v1.UserInternalService.FinishAvatarCleanupJob:input_type -> user.v1.FinishAvatarCleanupJobRequest
+	13, // 61: user.v1.UserService.CreateProfile:output_type -> user.v1.CreateProfileResponse
+	15, // 62: user.v1.UserService.GetMe:output_type -> user.v1.GetMeResponse
+	17, // 63: user.v1.UserService.UpdateMe:output_type -> user.v1.UpdateMeResponse
+	19, // 64: user.v1.UserService.GetProfile:output_type -> user.v1.GetProfileResponse
+	21, // 65: user.v1.UserService.SearchProfiles:output_type -> user.v1.SearchProfilesResponse
+	3,  // 66: user.v1.UserService.ListAvatars:output_type -> user.v1.ListAvatarsResponse
+	5,  // 67: user.v1.UserService.AddAvatar:output_type -> user.v1.AddAvatarResponse
+	7,  // 68: user.v1.UserService.SelectAvatar:output_type -> user.v1.SelectAvatarResponse
+	9,  // 69: user.v1.UserService.DeleteAvatar:output_type -> user.v1.DeleteAvatarResponse
+	23, // 70: user.v1.UserService.ListBlocked:output_type -> user.v1.ListBlockedResponse
+	25, // 71: user.v1.UserService.GetBlockStatus:output_type -> user.v1.GetBlockStatusResponse
+	27, // 72: user.v1.UserService.BlockUser:output_type -> user.v1.BlockUserResponse
+	29, // 73: user.v1.UserService.UnblockUser:output_type -> user.v1.UnblockUserResponse
+	31, // 74: user.v1.UserService.GetSettings:output_type -> user.v1.GetSettingsResponse
+	34, // 75: user.v1.UserService.UpdateSettings:output_type -> user.v1.UpdateSettingsResponse
+	50, // 76: user.v1.UserService.SetStatus:output_type -> user.v1.SetStatusResponse
+	52, // 77: user.v1.UserService.ClearStatus:output_type -> user.v1.ClearStatusResponse
+	54, // 78: user.v1.UserService.SetAvatarShape:output_type -> user.v1.SetAvatarShapeResponse
+	56, // 79: user.v1.UserService.ClearAvatarShape:output_type -> user.v1.ClearAvatarShapeResponse
+	58, // 80: user.v1.UserService.SetProfileCover:output_type -> user.v1.SetProfileCoverResponse
+	60, // 81: user.v1.UserService.ClearProfileCover:output_type -> user.v1.ClearProfileCoverResponse
+	40, // 82: user.v1.UserInternalService.MessagingAllowed:output_type -> user.v1.MessagingAllowedResponse
+	42, // 83: user.v1.UserInternalService.UserExists:output_type -> user.v1.UserExistsResponse
+	44, // 84: user.v1.UserInternalService.GroupInviteAllowed:output_type -> user.v1.GroupInviteAllowedResponse
+	46, // 85: user.v1.UserInternalService.PresenceVisible:output_type -> user.v1.PresenceVisibleResponse
+	48, // 86: user.v1.UserInternalService.BlockedIDs:output_type -> user.v1.BlockedIDsResponse
+	36, // 87: user.v1.UserInternalService.ForwardAuthorsHidden:output_type -> user.v1.ForwardAuthorsHiddenResponse
+	38, // 88: user.v1.UserInternalService.SearchProfilesByIDs:output_type -> user.v1.SearchProfilesByIDsResponse
+	62, // 89: user.v1.UserInternalService.AdminGetProfiles:output_type -> user.v1.AdminGetProfilesResponse
+	64, // 90: user.v1.UserInternalService.AdminSearchProfiles:output_type -> user.v1.AdminSearchProfilesResponse
+	66, // 91: user.v1.UserInternalService.AdminModerateProfile:output_type -> user.v1.AdminModerateProfileResponse
+	68, // 92: user.v1.UserInternalService.AdminGetAvatarStats:output_type -> user.v1.AdminGetAvatarStatsResponse
+	70, // 93: user.v1.UserInternalService.ListAvatarCleanupJobs:output_type -> user.v1.ListAvatarCleanupJobsResponse
+	72, // 94: user.v1.UserInternalService.FinishAvatarCleanupJob:output_type -> user.v1.FinishAvatarCleanupJobResponse
+	61, // [61:95] is the sub-list for method output_type
+	27, // [27:61] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_user_v1_user_proto_init() }
@@ -3505,7 +4156,7 @@ func file_user_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_v1_user_proto_rawDesc), len(file_user_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   63,
+			NumMessages:   75,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

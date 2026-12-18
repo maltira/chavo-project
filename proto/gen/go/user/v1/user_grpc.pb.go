@@ -901,13 +901,19 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	UserInternalService_MessagingAllowed_FullMethodName     = "/user.v1.UserInternalService/MessagingAllowed"
-	UserInternalService_UserExists_FullMethodName           = "/user.v1.UserInternalService/UserExists"
-	UserInternalService_GroupInviteAllowed_FullMethodName   = "/user.v1.UserInternalService/GroupInviteAllowed"
-	UserInternalService_PresenceVisible_FullMethodName      = "/user.v1.UserInternalService/PresenceVisible"
-	UserInternalService_BlockedIDs_FullMethodName           = "/user.v1.UserInternalService/BlockedIDs"
-	UserInternalService_ForwardAuthorsHidden_FullMethodName = "/user.v1.UserInternalService/ForwardAuthorsHidden"
-	UserInternalService_SearchProfilesByIDs_FullMethodName  = "/user.v1.UserInternalService/SearchProfilesByIDs"
+	UserInternalService_MessagingAllowed_FullMethodName       = "/user.v1.UserInternalService/MessagingAllowed"
+	UserInternalService_UserExists_FullMethodName             = "/user.v1.UserInternalService/UserExists"
+	UserInternalService_GroupInviteAllowed_FullMethodName     = "/user.v1.UserInternalService/GroupInviteAllowed"
+	UserInternalService_PresenceVisible_FullMethodName        = "/user.v1.UserInternalService/PresenceVisible"
+	UserInternalService_BlockedIDs_FullMethodName             = "/user.v1.UserInternalService/BlockedIDs"
+	UserInternalService_ForwardAuthorsHidden_FullMethodName   = "/user.v1.UserInternalService/ForwardAuthorsHidden"
+	UserInternalService_SearchProfilesByIDs_FullMethodName    = "/user.v1.UserInternalService/SearchProfilesByIDs"
+	UserInternalService_AdminGetProfiles_FullMethodName       = "/user.v1.UserInternalService/AdminGetProfiles"
+	UserInternalService_AdminSearchProfiles_FullMethodName    = "/user.v1.UserInternalService/AdminSearchProfiles"
+	UserInternalService_AdminModerateProfile_FullMethodName   = "/user.v1.UserInternalService/AdminModerateProfile"
+	UserInternalService_AdminGetAvatarStats_FullMethodName    = "/user.v1.UserInternalService/AdminGetAvatarStats"
+	UserInternalService_ListAvatarCleanupJobs_FullMethodName  = "/user.v1.UserInternalService/ListAvatarCleanupJobs"
+	UserInternalService_FinishAvatarCleanupJob_FullMethodName = "/user.v1.UserInternalService/FinishAvatarCleanupJob"
 )
 
 // UserInternalServiceClient is the client API for UserInternalService service.
@@ -927,6 +933,13 @@ type UserInternalServiceClient interface {
 	ForwardAuthorsHidden(ctx context.Context, in *ForwardAuthorsHiddenRequest, opts ...grpc.CallOption) (*ForwardAuthorsHiddenResponse, error)
 	// SearchProfilesByIDs - поиск профилей среди заданного набора пользователей (упоминания в больших группах).
 	SearchProfilesByIDs(ctx context.Context, in *SearchProfilesByIDsRequest, opts ...grpc.CallOption) (*SearchProfilesByIDsResponse, error)
+	// Админские внутренние методы (без скрытия полей блокировками)
+	AdminGetProfiles(ctx context.Context, in *AdminGetProfilesRequest, opts ...grpc.CallOption) (*AdminGetProfilesResponse, error)
+	AdminSearchProfiles(ctx context.Context, in *AdminSearchProfilesRequest, opts ...grpc.CallOption) (*AdminSearchProfilesResponse, error)
+	AdminModerateProfile(ctx context.Context, in *AdminModerateProfileRequest, opts ...grpc.CallOption) (*AdminModerateProfileResponse, error)
+	AdminGetAvatarStats(ctx context.Context, in *AdminGetAvatarStatsRequest, opts ...grpc.CallOption) (*AdminGetAvatarStatsResponse, error)
+	ListAvatarCleanupJobs(ctx context.Context, in *ListAvatarCleanupJobsRequest, opts ...grpc.CallOption) (*ListAvatarCleanupJobsResponse, error)
+	FinishAvatarCleanupJob(ctx context.Context, in *FinishAvatarCleanupJobRequest, opts ...grpc.CallOption) (*FinishAvatarCleanupJobResponse, error)
 }
 
 type userInternalServiceClient struct {
@@ -1007,6 +1020,66 @@ func (c *userInternalServiceClient) SearchProfilesByIDs(ctx context.Context, in 
 	return out, nil
 }
 
+func (c *userInternalServiceClient) AdminGetProfiles(ctx context.Context, in *AdminGetProfilesRequest, opts ...grpc.CallOption) (*AdminGetProfilesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminGetProfilesResponse)
+	err := c.cc.Invoke(ctx, UserInternalService_AdminGetProfiles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userInternalServiceClient) AdminSearchProfiles(ctx context.Context, in *AdminSearchProfilesRequest, opts ...grpc.CallOption) (*AdminSearchProfilesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminSearchProfilesResponse)
+	err := c.cc.Invoke(ctx, UserInternalService_AdminSearchProfiles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userInternalServiceClient) AdminModerateProfile(ctx context.Context, in *AdminModerateProfileRequest, opts ...grpc.CallOption) (*AdminModerateProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminModerateProfileResponse)
+	err := c.cc.Invoke(ctx, UserInternalService_AdminModerateProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userInternalServiceClient) AdminGetAvatarStats(ctx context.Context, in *AdminGetAvatarStatsRequest, opts ...grpc.CallOption) (*AdminGetAvatarStatsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminGetAvatarStatsResponse)
+	err := c.cc.Invoke(ctx, UserInternalService_AdminGetAvatarStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userInternalServiceClient) ListAvatarCleanupJobs(ctx context.Context, in *ListAvatarCleanupJobsRequest, opts ...grpc.CallOption) (*ListAvatarCleanupJobsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAvatarCleanupJobsResponse)
+	err := c.cc.Invoke(ctx, UserInternalService_ListAvatarCleanupJobs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userInternalServiceClient) FinishAvatarCleanupJob(ctx context.Context, in *FinishAvatarCleanupJobRequest, opts ...grpc.CallOption) (*FinishAvatarCleanupJobResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FinishAvatarCleanupJobResponse)
+	err := c.cc.Invoke(ctx, UserInternalService_FinishAvatarCleanupJob_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserInternalServiceServer is the server API for UserInternalService service.
 // All implementations must embed UnimplementedUserInternalServiceServer
 // for forward compatibility.
@@ -1024,6 +1097,13 @@ type UserInternalServiceServer interface {
 	ForwardAuthorsHidden(context.Context, *ForwardAuthorsHiddenRequest) (*ForwardAuthorsHiddenResponse, error)
 	// SearchProfilesByIDs - поиск профилей среди заданного набора пользователей (упоминания в больших группах).
 	SearchProfilesByIDs(context.Context, *SearchProfilesByIDsRequest) (*SearchProfilesByIDsResponse, error)
+	// Админские внутренние методы (без скрытия полей блокировками)
+	AdminGetProfiles(context.Context, *AdminGetProfilesRequest) (*AdminGetProfilesResponse, error)
+	AdminSearchProfiles(context.Context, *AdminSearchProfilesRequest) (*AdminSearchProfilesResponse, error)
+	AdminModerateProfile(context.Context, *AdminModerateProfileRequest) (*AdminModerateProfileResponse, error)
+	AdminGetAvatarStats(context.Context, *AdminGetAvatarStatsRequest) (*AdminGetAvatarStatsResponse, error)
+	ListAvatarCleanupJobs(context.Context, *ListAvatarCleanupJobsRequest) (*ListAvatarCleanupJobsResponse, error)
+	FinishAvatarCleanupJob(context.Context, *FinishAvatarCleanupJobRequest) (*FinishAvatarCleanupJobResponse, error)
 	mustEmbedUnimplementedUserInternalServiceServer()
 }
 
@@ -1054,6 +1134,24 @@ func (UnimplementedUserInternalServiceServer) ForwardAuthorsHidden(context.Conte
 }
 func (UnimplementedUserInternalServiceServer) SearchProfilesByIDs(context.Context, *SearchProfilesByIDsRequest) (*SearchProfilesByIDsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchProfilesByIDs not implemented")
+}
+func (UnimplementedUserInternalServiceServer) AdminGetProfiles(context.Context, *AdminGetProfilesRequest) (*AdminGetProfilesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminGetProfiles not implemented")
+}
+func (UnimplementedUserInternalServiceServer) AdminSearchProfiles(context.Context, *AdminSearchProfilesRequest) (*AdminSearchProfilesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminSearchProfiles not implemented")
+}
+func (UnimplementedUserInternalServiceServer) AdminModerateProfile(context.Context, *AdminModerateProfileRequest) (*AdminModerateProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminModerateProfile not implemented")
+}
+func (UnimplementedUserInternalServiceServer) AdminGetAvatarStats(context.Context, *AdminGetAvatarStatsRequest) (*AdminGetAvatarStatsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminGetAvatarStats not implemented")
+}
+func (UnimplementedUserInternalServiceServer) ListAvatarCleanupJobs(context.Context, *ListAvatarCleanupJobsRequest) (*ListAvatarCleanupJobsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAvatarCleanupJobs not implemented")
+}
+func (UnimplementedUserInternalServiceServer) FinishAvatarCleanupJob(context.Context, *FinishAvatarCleanupJobRequest) (*FinishAvatarCleanupJobResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FinishAvatarCleanupJob not implemented")
 }
 func (UnimplementedUserInternalServiceServer) mustEmbedUnimplementedUserInternalServiceServer() {}
 func (UnimplementedUserInternalServiceServer) testEmbeddedByValue()                             {}
@@ -1202,6 +1300,114 @@ func _UserInternalService_SearchProfilesByIDs_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserInternalService_AdminGetProfiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminGetProfilesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserInternalServiceServer).AdminGetProfiles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserInternalService_AdminGetProfiles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserInternalServiceServer).AdminGetProfiles(ctx, req.(*AdminGetProfilesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserInternalService_AdminSearchProfiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminSearchProfilesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserInternalServiceServer).AdminSearchProfiles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserInternalService_AdminSearchProfiles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserInternalServiceServer).AdminSearchProfiles(ctx, req.(*AdminSearchProfilesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserInternalService_AdminModerateProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminModerateProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserInternalServiceServer).AdminModerateProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserInternalService_AdminModerateProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserInternalServiceServer).AdminModerateProfile(ctx, req.(*AdminModerateProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserInternalService_AdminGetAvatarStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminGetAvatarStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserInternalServiceServer).AdminGetAvatarStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserInternalService_AdminGetAvatarStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserInternalServiceServer).AdminGetAvatarStats(ctx, req.(*AdminGetAvatarStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserInternalService_ListAvatarCleanupJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAvatarCleanupJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserInternalServiceServer).ListAvatarCleanupJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserInternalService_ListAvatarCleanupJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserInternalServiceServer).ListAvatarCleanupJobs(ctx, req.(*ListAvatarCleanupJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserInternalService_FinishAvatarCleanupJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinishAvatarCleanupJobRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserInternalServiceServer).FinishAvatarCleanupJob(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserInternalService_FinishAvatarCleanupJob_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserInternalServiceServer).FinishAvatarCleanupJob(ctx, req.(*FinishAvatarCleanupJobRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserInternalService_ServiceDesc is the grpc.ServiceDesc for UserInternalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1236,6 +1442,30 @@ var UserInternalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SearchProfilesByIDs",
 			Handler:    _UserInternalService_SearchProfilesByIDs_Handler,
+		},
+		{
+			MethodName: "AdminGetProfiles",
+			Handler:    _UserInternalService_AdminGetProfiles_Handler,
+		},
+		{
+			MethodName: "AdminSearchProfiles",
+			Handler:    _UserInternalService_AdminSearchProfiles_Handler,
+		},
+		{
+			MethodName: "AdminModerateProfile",
+			Handler:    _UserInternalService_AdminModerateProfile_Handler,
+		},
+		{
+			MethodName: "AdminGetAvatarStats",
+			Handler:    _UserInternalService_AdminGetAvatarStats_Handler,
+		},
+		{
+			MethodName: "ListAvatarCleanupJobs",
+			Handler:    _UserInternalService_ListAvatarCleanupJobs_Handler,
+		},
+		{
+			MethodName: "FinishAvatarCleanupJob",
+			Handler:    _UserInternalService_FinishAvatarCleanupJob_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

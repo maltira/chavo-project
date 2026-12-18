@@ -40,8 +40,8 @@ const attachmentColumns = `a.id, a.kind, a.object_key, a.thumb_key, a.file_name,
 
 func scanAttachment(row pgx.Row) (*models.Attachment, error) {
 	var (
-		a   models.Attachment
-		wf  []int16
+		a  models.Attachment
+		wf []int16
 	)
 	if err := row.Scan(&a.ID, &a.Kind, &a.ObjectKey, &a.ThumbKey, &a.FileName, &a.MimeType, &a.SizeBytes, &a.Width, &a.Height, &a.BlurData, &a.IsSpoiler, &a.DurationMs, &wf); err != nil {
 		return nil, err
@@ -113,6 +113,14 @@ func (r *attachmentRepository) CloneForMessage(ctx context.Context, q DBTX, uplo
 	}
 	out := make([]models.Attachment, 0, len(src))
 	for pos, att := range src {
+		// копия не может вернуть ссылку на объект после удаления исходного вложения
+		var sourceID uuid.UUID
+		if err := q.QueryRow(ctx, `SELECT id FROM message_attachments WHERE id = $1 FOR KEY SHARE`, att.ID).Scan(&sourceID); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, apperror.ErrNotFound
+			}
+			return nil, fmt.Errorf("lock source attachment: %w", err)
+		}
 		var id uuid.UUID
 		err := q.QueryRow(ctx,
 			`INSERT INTO message_attachments (message_id, conversation_id, uploader_id, position, kind, object_key, thumb_key, file_name, mime_type, size_bytes, width, height, blur_data, is_spoiler, duration_ms, waveform)

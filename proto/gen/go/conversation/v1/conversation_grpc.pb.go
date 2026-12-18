@@ -2103,9 +2103,20 @@ var ConversationService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	ConversationInternalService_ListDirectPeers_FullMethodName       = "/conversation.v1.ConversationInternalService/ListDirectPeers"
-	ConversationInternalService_ListMemberIDs_FullMethodName         = "/conversation.v1.ConversationInternalService/ListMemberIDs"
-	ConversationInternalService_GetAttachmentInternal_FullMethodName = "/conversation.v1.ConversationInternalService/GetAttachmentInternal"
+	ConversationInternalService_ListDirectPeers_FullMethodName           = "/conversation.v1.ConversationInternalService/ListDirectPeers"
+	ConversationInternalService_ListMemberIDs_FullMethodName             = "/conversation.v1.ConversationInternalService/ListMemberIDs"
+	ConversationInternalService_GetAttachmentInternal_FullMethodName     = "/conversation.v1.ConversationInternalService/GetAttachmentInternal"
+	ConversationInternalService_AdminGetConversationStats_FullMethodName = "/conversation.v1.ConversationInternalService/AdminGetConversationStats"
+	ConversationInternalService_AdminListGroups_FullMethodName           = "/conversation.v1.ConversationInternalService/AdminListGroups"
+	ConversationInternalService_AdminGetGroup_FullMethodName             = "/conversation.v1.ConversationInternalService/AdminGetGroup"
+	ConversationInternalService_AdminModerateGroup_FullMethodName        = "/conversation.v1.ConversationInternalService/AdminModerateGroup"
+	ConversationInternalService_AdminDeleteGroup_FullMethodName          = "/conversation.v1.ConversationInternalService/AdminDeleteGroup"
+	ConversationInternalService_AdminGetStorageStats_FullMethodName      = "/conversation.v1.ConversationInternalService/AdminGetStorageStats"
+	ConversationInternalService_AdminListAttachments_FullMethodName      = "/conversation.v1.ConversationInternalService/AdminListAttachments"
+	ConversationInternalService_AdminDeleteAttachment_FullMethodName     = "/conversation.v1.ConversationInternalService/AdminDeleteAttachment"
+	ConversationInternalService_AdminCleanupOrphans_FullMethodName       = "/conversation.v1.ConversationInternalService/AdminCleanupOrphans"
+	ConversationInternalService_ListStorageCleanupJobs_FullMethodName    = "/conversation.v1.ConversationInternalService/ListStorageCleanupJobs"
+	ConversationInternalService_FinishStorageCleanupJob_FullMethodName   = "/conversation.v1.ConversationInternalService/FinishStorageCleanupJob"
 )
 
 // ConversationInternalServiceClient is the client API for ConversationInternalService service.
@@ -2120,6 +2131,18 @@ type ConversationInternalServiceClient interface {
 	ListMemberIDs(ctx context.Context, in *ListMemberIDsRequest, opts ...grpc.CallOption) (*ListMemberIDsResponse, error)
 	// GetAttachmentInternal - чтение метаданных вложения по подписанной ссылке Gateway (удалённые сообщения - NotFound)
 	GetAttachmentInternal(ctx context.Context, in *GetAttachmentInternalRequest, opts ...grpc.CallOption) (*GetAttachmentInternalResponse, error)
+	// Админские внутренние методы (только метаданные и хранилище, без чтения личной переписки)
+	AdminGetConversationStats(ctx context.Context, in *AdminGetConversationStatsRequest, opts ...grpc.CallOption) (*AdminGetConversationStatsResponse, error)
+	AdminListGroups(ctx context.Context, in *AdminListGroupsRequest, opts ...grpc.CallOption) (*AdminListGroupsResponse, error)
+	AdminGetGroup(ctx context.Context, in *AdminGetGroupRequest, opts ...grpc.CallOption) (*AdminGetGroupResponse, error)
+	AdminModerateGroup(ctx context.Context, in *AdminModerateGroupRequest, opts ...grpc.CallOption) (*AdminModerateGroupResponse, error)
+	AdminDeleteGroup(ctx context.Context, in *AdminDeleteGroupRequest, opts ...grpc.CallOption) (*AdminDeleteGroupResponse, error)
+	AdminGetStorageStats(ctx context.Context, in *AdminGetStorageStatsRequest, opts ...grpc.CallOption) (*AdminGetStorageStatsResponse, error)
+	AdminListAttachments(ctx context.Context, in *AdminListAttachmentsRequest, opts ...grpc.CallOption) (*AdminListAttachmentsResponse, error)
+	AdminDeleteAttachment(ctx context.Context, in *AdminDeleteAttachmentRequest, opts ...grpc.CallOption) (*AdminDeleteAttachmentResponse, error)
+	AdminCleanupOrphans(ctx context.Context, in *AdminCleanupOrphansRequest, opts ...grpc.CallOption) (*AdminCleanupOrphansResponse, error)
+	ListStorageCleanupJobs(ctx context.Context, in *ListStorageCleanupJobsRequest, opts ...grpc.CallOption) (*ListStorageCleanupJobsResponse, error)
+	FinishStorageCleanupJob(ctx context.Context, in *FinishStorageCleanupJobRequest, opts ...grpc.CallOption) (*FinishStorageCleanupJobResponse, error)
 }
 
 type conversationInternalServiceClient struct {
@@ -2160,6 +2183,116 @@ func (c *conversationInternalServiceClient) GetAttachmentInternal(ctx context.Co
 	return out, nil
 }
 
+func (c *conversationInternalServiceClient) AdminGetConversationStats(ctx context.Context, in *AdminGetConversationStatsRequest, opts ...grpc.CallOption) (*AdminGetConversationStatsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminGetConversationStatsResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminGetConversationStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminListGroups(ctx context.Context, in *AdminListGroupsRequest, opts ...grpc.CallOption) (*AdminListGroupsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminListGroupsResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminListGroups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminGetGroup(ctx context.Context, in *AdminGetGroupRequest, opts ...grpc.CallOption) (*AdminGetGroupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminGetGroupResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminGetGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminModerateGroup(ctx context.Context, in *AdminModerateGroupRequest, opts ...grpc.CallOption) (*AdminModerateGroupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminModerateGroupResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminModerateGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminDeleteGroup(ctx context.Context, in *AdminDeleteGroupRequest, opts ...grpc.CallOption) (*AdminDeleteGroupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminDeleteGroupResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminDeleteGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminGetStorageStats(ctx context.Context, in *AdminGetStorageStatsRequest, opts ...grpc.CallOption) (*AdminGetStorageStatsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminGetStorageStatsResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminGetStorageStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminListAttachments(ctx context.Context, in *AdminListAttachmentsRequest, opts ...grpc.CallOption) (*AdminListAttachmentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminListAttachmentsResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminListAttachments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminDeleteAttachment(ctx context.Context, in *AdminDeleteAttachmentRequest, opts ...grpc.CallOption) (*AdminDeleteAttachmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminDeleteAttachmentResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminDeleteAttachment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) AdminCleanupOrphans(ctx context.Context, in *AdminCleanupOrphansRequest, opts ...grpc.CallOption) (*AdminCleanupOrphansResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminCleanupOrphansResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_AdminCleanupOrphans_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) ListStorageCleanupJobs(ctx context.Context, in *ListStorageCleanupJobsRequest, opts ...grpc.CallOption) (*ListStorageCleanupJobsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListStorageCleanupJobsResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_ListStorageCleanupJobs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationInternalServiceClient) FinishStorageCleanupJob(ctx context.Context, in *FinishStorageCleanupJobRequest, opts ...grpc.CallOption) (*FinishStorageCleanupJobResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FinishStorageCleanupJobResponse)
+	err := c.cc.Invoke(ctx, ConversationInternalService_FinishStorageCleanupJob_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ConversationInternalServiceServer is the server API for ConversationInternalService service.
 // All implementations must embed UnimplementedConversationInternalServiceServer
 // for forward compatibility.
@@ -2172,6 +2305,18 @@ type ConversationInternalServiceServer interface {
 	ListMemberIDs(context.Context, *ListMemberIDsRequest) (*ListMemberIDsResponse, error)
 	// GetAttachmentInternal - чтение метаданных вложения по подписанной ссылке Gateway (удалённые сообщения - NotFound)
 	GetAttachmentInternal(context.Context, *GetAttachmentInternalRequest) (*GetAttachmentInternalResponse, error)
+	// Админские внутренние методы (только метаданные и хранилище, без чтения личной переписки)
+	AdminGetConversationStats(context.Context, *AdminGetConversationStatsRequest) (*AdminGetConversationStatsResponse, error)
+	AdminListGroups(context.Context, *AdminListGroupsRequest) (*AdminListGroupsResponse, error)
+	AdminGetGroup(context.Context, *AdminGetGroupRequest) (*AdminGetGroupResponse, error)
+	AdminModerateGroup(context.Context, *AdminModerateGroupRequest) (*AdminModerateGroupResponse, error)
+	AdminDeleteGroup(context.Context, *AdminDeleteGroupRequest) (*AdminDeleteGroupResponse, error)
+	AdminGetStorageStats(context.Context, *AdminGetStorageStatsRequest) (*AdminGetStorageStatsResponse, error)
+	AdminListAttachments(context.Context, *AdminListAttachmentsRequest) (*AdminListAttachmentsResponse, error)
+	AdminDeleteAttachment(context.Context, *AdminDeleteAttachmentRequest) (*AdminDeleteAttachmentResponse, error)
+	AdminCleanupOrphans(context.Context, *AdminCleanupOrphansRequest) (*AdminCleanupOrphansResponse, error)
+	ListStorageCleanupJobs(context.Context, *ListStorageCleanupJobsRequest) (*ListStorageCleanupJobsResponse, error)
+	FinishStorageCleanupJob(context.Context, *FinishStorageCleanupJobRequest) (*FinishStorageCleanupJobResponse, error)
 	mustEmbedUnimplementedConversationInternalServiceServer()
 }
 
@@ -2190,6 +2335,39 @@ func (UnimplementedConversationInternalServiceServer) ListMemberIDs(context.Cont
 }
 func (UnimplementedConversationInternalServiceServer) GetAttachmentInternal(context.Context, *GetAttachmentInternalRequest) (*GetAttachmentInternalResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetAttachmentInternal not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminGetConversationStats(context.Context, *AdminGetConversationStatsRequest) (*AdminGetConversationStatsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminGetConversationStats not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminListGroups(context.Context, *AdminListGroupsRequest) (*AdminListGroupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminListGroups not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminGetGroup(context.Context, *AdminGetGroupRequest) (*AdminGetGroupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminGetGroup not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminModerateGroup(context.Context, *AdminModerateGroupRequest) (*AdminModerateGroupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminModerateGroup not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminDeleteGroup(context.Context, *AdminDeleteGroupRequest) (*AdminDeleteGroupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminDeleteGroup not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminGetStorageStats(context.Context, *AdminGetStorageStatsRequest) (*AdminGetStorageStatsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminGetStorageStats not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminListAttachments(context.Context, *AdminListAttachmentsRequest) (*AdminListAttachmentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminListAttachments not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminDeleteAttachment(context.Context, *AdminDeleteAttachmentRequest) (*AdminDeleteAttachmentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminDeleteAttachment not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) AdminCleanupOrphans(context.Context, *AdminCleanupOrphansRequest) (*AdminCleanupOrphansResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminCleanupOrphans not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) ListStorageCleanupJobs(context.Context, *ListStorageCleanupJobsRequest) (*ListStorageCleanupJobsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListStorageCleanupJobs not implemented")
+}
+func (UnimplementedConversationInternalServiceServer) FinishStorageCleanupJob(context.Context, *FinishStorageCleanupJobRequest) (*FinishStorageCleanupJobResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FinishStorageCleanupJob not implemented")
 }
 func (UnimplementedConversationInternalServiceServer) mustEmbedUnimplementedConversationInternalServiceServer() {
 }
@@ -2267,6 +2445,204 @@ func _ConversationInternalService_GetAttachmentInternal_Handler(srv interface{},
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConversationInternalService_AdminGetConversationStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminGetConversationStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminGetConversationStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminGetConversationStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminGetConversationStats(ctx, req.(*AdminGetConversationStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminListGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminListGroupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminListGroups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminListGroups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminListGroups(ctx, req.(*AdminListGroupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminGetGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminGetGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminGetGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminGetGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminGetGroup(ctx, req.(*AdminGetGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminModerateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminModerateGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminModerateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminModerateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminModerateGroup(ctx, req.(*AdminModerateGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminDeleteGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminDeleteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminDeleteGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminDeleteGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminDeleteGroup(ctx, req.(*AdminDeleteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminGetStorageStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminGetStorageStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminGetStorageStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminGetStorageStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminGetStorageStats(ctx, req.(*AdminGetStorageStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminListAttachments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminListAttachmentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminListAttachments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminListAttachments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminListAttachments(ctx, req.(*AdminListAttachmentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminDeleteAttachment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminDeleteAttachmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminDeleteAttachment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminDeleteAttachment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminDeleteAttachment(ctx, req.(*AdminDeleteAttachmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_AdminCleanupOrphans_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminCleanupOrphansRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).AdminCleanupOrphans(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_AdminCleanupOrphans_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).AdminCleanupOrphans(ctx, req.(*AdminCleanupOrphansRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_ListStorageCleanupJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListStorageCleanupJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).ListStorageCleanupJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_ListStorageCleanupJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).ListStorageCleanupJobs(ctx, req.(*ListStorageCleanupJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationInternalService_FinishStorageCleanupJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinishStorageCleanupJobRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationInternalServiceServer).FinishStorageCleanupJob(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationInternalService_FinishStorageCleanupJob_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationInternalServiceServer).FinishStorageCleanupJob(ctx, req.(*FinishStorageCleanupJobRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ConversationInternalService_ServiceDesc is the grpc.ServiceDesc for ConversationInternalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2285,6 +2661,50 @@ var ConversationInternalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetAttachmentInternal",
 			Handler:    _ConversationInternalService_GetAttachmentInternal_Handler,
+		},
+		{
+			MethodName: "AdminGetConversationStats",
+			Handler:    _ConversationInternalService_AdminGetConversationStats_Handler,
+		},
+		{
+			MethodName: "AdminListGroups",
+			Handler:    _ConversationInternalService_AdminListGroups_Handler,
+		},
+		{
+			MethodName: "AdminGetGroup",
+			Handler:    _ConversationInternalService_AdminGetGroup_Handler,
+		},
+		{
+			MethodName: "AdminModerateGroup",
+			Handler:    _ConversationInternalService_AdminModerateGroup_Handler,
+		},
+		{
+			MethodName: "AdminDeleteGroup",
+			Handler:    _ConversationInternalService_AdminDeleteGroup_Handler,
+		},
+		{
+			MethodName: "AdminGetStorageStats",
+			Handler:    _ConversationInternalService_AdminGetStorageStats_Handler,
+		},
+		{
+			MethodName: "AdminListAttachments",
+			Handler:    _ConversationInternalService_AdminListAttachments_Handler,
+		},
+		{
+			MethodName: "AdminDeleteAttachment",
+			Handler:    _ConversationInternalService_AdminDeleteAttachment_Handler,
+		},
+		{
+			MethodName: "AdminCleanupOrphans",
+			Handler:    _ConversationInternalService_AdminCleanupOrphans_Handler,
+		},
+		{
+			MethodName: "ListStorageCleanupJobs",
+			Handler:    _ConversationInternalService_ListStorageCleanupJobs_Handler,
+		},
+		{
+			MethodName: "FinishStorageCleanupJob",
+			Handler:    _ConversationInternalService_FinishStorageCleanupJob_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

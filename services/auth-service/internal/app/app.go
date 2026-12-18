@@ -18,6 +18,7 @@ import (
 	"google.golang.org/grpc/reflection"
 
 	authv1 "github.com/maltira/chavo-project-backend/proto/gen/go/auth/v1"
+	"github.com/maltira/chavo-project-backend/proto/grpcx"
 	"github.com/maltira/chavo-project-backend/services/auth-service/config"
 	"github.com/maltira/chavo-project-backend/services/auth-service/internal/email"
 	"github.com/maltira/chavo-project-backend/services/auth-service/internal/grpcserver"
@@ -69,6 +70,7 @@ func New() (*App, error) {
 	mail := email.NewSender(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUser, cfg.SMTPPass, log)
 
 	userRepo := repository.NewUserRepository(pool)
+	adminRepo := repository.NewAdminRepository(pool)
 	verRepo := repository.NewVerificationRepository(pool)
 	resetRepo := repository.NewPasswordResetRepository(pool)
 	tokenRepo := repository.NewTokenRepository(pool)
@@ -76,15 +78,23 @@ func New() (*App, error) {
 	outboxRepo := repository.NewOutboxRepository(pool)
 	publisher := outbox.NewPublisher(pool, outboxRepo, producer, log, outbox.DefaultOptions())
 
+	if len(cfg.AdminEmails) > 0 {
+		if err := userRepo.EnsureSuperAdmins(ctx, cfg.AdminEmails); err != nil {
+			log.Warn("Failed to sync ADMIN_EMAILS", zap.Error(err))
+		}
+	}
+
 	otpSvc := service.NewOtpService(rdb, userRepo, backupRepo, cfg.TOTPEncryptionKey, mail, log, cfg.TOTPEncryptionPrevKeys...)
 	tokenSvc := service.NewTokenService(tokenRepo, outboxRepo, pool, rdb, publisher.Notify, cfg, log)
 	authSvc := service.NewAuthService(userRepo, verRepo, resetRepo, tokenRepo, backupRepo, outboxRepo, otpSvc, pool, rdb, publisher.Notify, mail, cfg, log)
+	adminSvc := service.NewAdminService(userRepo, adminRepo, tokenRepo, backupRepo, outboxRepo, pool, rdb, publisher.Notify, log)
 
 	server := grpc.NewServer(grpc.UnaryInterceptor(grpcserver.UnaryInterceptor(log)))
 	authv1.RegisterAuthServiceServer(server, grpcserver.New(authSvc, otpSvc, tokenSvc))
+	authv1.RegisterAuthAdminServiceServer(server, grpcserver.NewAdmin(adminSvc))
 
 	healthSrv := health.NewServer()
-	healthpb.RegisterHealthServer(server, healthSrv)
+	healthpb.RegisterHealthServer(server, grpcx.DatabaseHealth{HealthServer: healthSrv, Ping: pool.Ping})
 	if cfg.Env != "production" {
 		reflection.Register(server)
 	}

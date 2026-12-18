@@ -95,13 +95,13 @@ func New() (*App, error) {
 		groupSvc,
 		service.NewJoinService(db, convRepo, joinRepo, outboxRepo, banRepo, cipher, msgRepo),
 		service.NewMessageService(db, convRepo, msgRepo, pinRepo, reactionRepo, outboxRepo, users, cipher, log),
-	)
+	).WithAdminDB(db.Q())
 	server := grpc.NewServer(grpc.UnaryInterceptor(grpcserver.UnaryInterceptor(log)))
 	conversationv1.RegisterConversationServiceServer(server, srv)
 	conversationv1.RegisterConversationInternalServiceServer(server, srv)
 
 	healthSrv := health.NewServer()
-	healthpb.RegisterHealthServer(server, healthSrv)
+	healthpb.RegisterHealthServer(server, grpcx.DatabaseHealth{HealthServer: healthSrv, Ping: pool.Ping})
 	if cfg.Env != "production" {
 		reflection.Register(server)
 	}

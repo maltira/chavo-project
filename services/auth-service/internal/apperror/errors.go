@@ -25,23 +25,27 @@ var (
 	ErrTOTPNotEnabled      = errors.New("totp not enabled")
 	ErrTOTPAlreadyEnabled  = errors.New("totp already enabled")
 	ErrResendNotAllowed    = errors.New("resend not allowed for totp")
+	ErrAccountBanned       = errors.New("account banned")
+	ErrCannotModifySelf    = errors.New("cannot modify self")
+	ErrLastSuperAdmin      = errors.New("last superadmin")
+	ErrSuperAdminRequired  = errors.New("superadmin required")
 )
 
 func HTTPCode(err error) int {
 	switch {
 	case errors.Is(err, ErrIncorrectData):
 		return http.StatusBadRequest
-	case errors.Is(err, ErrEmailExists), errors.Is(err, ErrTOTPAlreadyEnabled):
+	case errors.Is(err, ErrEmailExists), errors.Is(err, ErrTOTPAlreadyEnabled), errors.Is(err, ErrLastSuperAdmin):
 		return http.StatusConflict
 	case errors.Is(err, ErrInvalidCredentials), errors.Is(err, ErrWrongPassword):
 		return http.StatusUnauthorized
-	case errors.Is(err, ErrAccountNotVerified):
+	case errors.Is(err, ErrAccountNotVerified), errors.Is(err, ErrAccountBanned), errors.Is(err, ErrSuperAdminRequired):
 		return http.StatusForbidden
 	case errors.Is(err, ErrInvalidOTP),
 		errors.Is(err, ErrOTPAttemptsExceeded), errors.Is(err, ErrInvalidChallenge),
 		errors.Is(err, ErrInvalidToken), errors.Is(err, ErrSamePassword),
 		errors.Is(err, ErrTOTPNotPending), errors.Is(err, ErrTOTPNotEnabled),
-		errors.Is(err, ErrResendNotAllowed):
+		errors.Is(err, ErrResendNotAllowed), errors.Is(err, ErrCannotModifySelf):
 		return http.StatusBadRequest
 	case errors.Is(err, ErrNotFound):
 		return http.StatusNotFound
@@ -90,6 +94,14 @@ func UserMessage(err error) string {
 		return "Приложение-аутентификатор уже подключено"
 	case errors.Is(err, ErrResendNotAllowed):
 		return "Повторная отправка доступна только для кодов на почту"
+	case errors.Is(err, ErrAccountBanned):
+		return "Аккаунт заблокирован администрацией"
+	case errors.Is(err, ErrCannotModifySelf):
+		return "Нельзя применить это действие к самому себе"
+	case errors.Is(err, ErrLastSuperAdmin):
+		return "В системе должен оставаться хотя бы один суперадминистратор"
+	case errors.Is(err, ErrSuperAdminRequired):
+		return "Требуются права суперадминистратора"
 	default:
 		return "Внутренняя ошибка сервера"
 	}
@@ -124,6 +136,14 @@ func Reason(err error) string {
 		return "TOTP_ALREADY_ENABLED"
 	case errors.Is(err, ErrResendNotAllowed):
 		return "RESEND_NOT_ALLOWED"
+	case errors.Is(err, ErrAccountBanned):
+		return "ACCOUNT_BANNED"
+	case errors.Is(err, ErrCannotModifySelf):
+		return "CANNOT_MODIFY_SELF"
+	case errors.Is(err, ErrLastSuperAdmin):
+		return "LAST_SUPERADMIN"
+	case errors.Is(err, ErrSuperAdminRequired):
+		return "SUPERADMIN_REQUIRED"
 	default:
 		return ""
 	}

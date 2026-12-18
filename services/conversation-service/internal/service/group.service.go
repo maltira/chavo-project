@@ -55,6 +55,8 @@ type GroupResult struct {
 }
 
 type GroupService interface {
+	Moderate(ctx context.Context, actorID, convID uuid.UUID, in ModerateGroupInput) ([]string, error)
+	AdminDelete(ctx context.Context, actorID, convID uuid.UUID) error
 	Create(ctx context.Context, creatorID uuid.UUID, in CreateGroupInput) (*GroupResult, error)
 	Update(ctx context.Context, userID, convID uuid.UUID, in UpdateGroupInput) (*GroupResult, error)
 	// Delete: группа - выход участника или удаление админом; личный чат - у себя (история скрыта, чат вернётся

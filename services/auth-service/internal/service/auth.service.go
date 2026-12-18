@@ -158,6 +158,10 @@ func (s *authService) VerifyRegister(ctx context.Context, token string) error {
 		return fmt.Errorf("commit tx: %w", err)
 	}
 
+	if len(s.cfg.AdminEmails) > 0 {
+		_ = s.userRepo.EnsureSuperAdmins(ctx, s.cfg.AdminEmails)
+	}
+
 	return nil
 }
 
@@ -176,6 +180,10 @@ func (s *authService) Login(ctx context.Context, email, password string) (string
 
 	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)) != nil {
 		return "", "", apperror.ErrInvalidCredentials
+	}
+
+	if user.IsBanned(time.Now()) {
+		return "", "", apperror.ErrAccountBanned
 	}
 
 	method := models.TwoFactorEmail

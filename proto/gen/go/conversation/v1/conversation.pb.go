@@ -7247,6 +7247,1564 @@ func (x *ListConversationAttachmentsResponse) GetNextBefore() string {
 	return ""
 }
 
+type ConversationDailyCount struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Date          string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	Count         int64                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConversationDailyCount) Reset() {
+	*x = ConversationDailyCount{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[127]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConversationDailyCount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConversationDailyCount) ProtoMessage() {}
+
+func (x *ConversationDailyCount) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[127]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConversationDailyCount.ProtoReflect.Descriptor instead.
+func (*ConversationDailyCount) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{127}
+}
+
+func (x *ConversationDailyCount) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *ConversationDailyCount) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type AdminGetConversationStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Days          int32                  `protobuf:"varint,1,opt,name=days,proto3" json:"days,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetConversationStatsRequest) Reset() {
+	*x = AdminGetConversationStatsRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[128]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetConversationStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetConversationStatsRequest) ProtoMessage() {}
+
+func (x *AdminGetConversationStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[128]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetConversationStatsRequest.ProtoReflect.Descriptor instead.
+func (*AdminGetConversationStatsRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{128}
+}
+
+func (x *AdminGetConversationStatsRequest) GetDays() int32 {
+	if x != nil {
+		return x.Days
+	}
+	return 0
+}
+
+type AdminGetConversationStatsResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	TotalGroups   int64                     `protobuf:"varint,1,opt,name=total_groups,json=totalGroups,proto3" json:"total_groups,omitempty"`
+	PublicGroups  int64                     `protobuf:"varint,2,opt,name=public_groups,json=publicGroups,proto3" json:"public_groups,omitempty"`
+	PrivateGroups int64                     `protobuf:"varint,3,opt,name=private_groups,json=privateGroups,proto3" json:"private_groups,omitempty"`
+	TotalDirects  int64                     `protobuf:"varint,4,opt,name=total_directs,json=totalDirects,proto3" json:"total_directs,omitempty"`
+	TotalMessages int64                     `protobuf:"varint,5,opt,name=total_messages,json=totalMessages,proto3" json:"total_messages,omitempty"`
+	Messages_24H  int64                     `protobuf:"varint,6,opt,name=messages_24h,json=messages24h,proto3" json:"messages_24h,omitempty"`
+	Messages_7D   int64                     `protobuf:"varint,7,opt,name=messages_7d,json=messages7d,proto3" json:"messages_7d,omitempty"`
+	PendingOutbox int64                     `protobuf:"varint,8,opt,name=pending_outbox,json=pendingOutbox,proto3" json:"pending_outbox,omitempty"`
+	FailedOutbox  int64                     `protobuf:"varint,9,opt,name=failed_outbox,json=failedOutbox,proto3" json:"failed_outbox,omitempty"`
+	MessagesByDay []*ConversationDailyCount `protobuf:"bytes,10,rep,name=messages_by_day,json=messagesByDay,proto3" json:"messages_by_day,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetConversationStatsResponse) Reset() {
+	*x = AdminGetConversationStatsResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[129]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetConversationStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetConversationStatsResponse) ProtoMessage() {}
+
+func (x *AdminGetConversationStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[129]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetConversationStatsResponse.ProtoReflect.Descriptor instead.
+func (*AdminGetConversationStatsResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{129}
+}
+
+func (x *AdminGetConversationStatsResponse) GetTotalGroups() int64 {
+	if x != nil {
+		return x.TotalGroups
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetPublicGroups() int64 {
+	if x != nil {
+		return x.PublicGroups
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetPrivateGroups() int64 {
+	if x != nil {
+		return x.PrivateGroups
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetTotalDirects() int64 {
+	if x != nil {
+		return x.TotalDirects
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetTotalMessages() int64 {
+	if x != nil {
+		return x.TotalMessages
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetMessages_24H() int64 {
+	if x != nil {
+		return x.Messages_24H
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetMessages_7D() int64 {
+	if x != nil {
+		return x.Messages_7D
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetPendingOutbox() int64 {
+	if x != nil {
+		return x.PendingOutbox
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetFailedOutbox() int64 {
+	if x != nil {
+		return x.FailedOutbox
+	}
+	return 0
+}
+
+func (x *AdminGetConversationStatsResponse) GetMessagesByDay() []*ConversationDailyCount {
+	if x != nil {
+		return x.MessagesByDay
+	}
+	return nil
+}
+
+type AdminGroupSummary struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Conversation        *Conversation          `protobuf:"bytes,1,opt,name=conversation,proto3" json:"conversation,omitempty"`
+	MembersCount        int32                  `protobuf:"varint,2,opt,name=members_count,json=membersCount,proto3" json:"members_count,omitempty"`
+	MessagesCount       int64                  `protobuf:"varint,3,opt,name=messages_count,json=messagesCount,proto3" json:"messages_count,omitempty"`
+	AdminsCount         int32                  `protobuf:"varint,4,opt,name=admins_count,json=adminsCount,proto3" json:"admins_count,omitempty"`
+	BansCount           int32                  `protobuf:"varint,5,opt,name=bans_count,json=bansCount,proto3" json:"bans_count,omitempty"`
+	PendingJoinRequests int32                  `protobuf:"varint,6,opt,name=pending_join_requests,json=pendingJoinRequests,proto3" json:"pending_join_requests,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *AdminGroupSummary) Reset() {
+	*x = AdminGroupSummary{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[130]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGroupSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGroupSummary) ProtoMessage() {}
+
+func (x *AdminGroupSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[130]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGroupSummary.ProtoReflect.Descriptor instead.
+func (*AdminGroupSummary) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{130}
+}
+
+func (x *AdminGroupSummary) GetConversation() *Conversation {
+	if x != nil {
+		return x.Conversation
+	}
+	return nil
+}
+
+func (x *AdminGroupSummary) GetMembersCount() int32 {
+	if x != nil {
+		return x.MembersCount
+	}
+	return 0
+}
+
+func (x *AdminGroupSummary) GetMessagesCount() int64 {
+	if x != nil {
+		return x.MessagesCount
+	}
+	return 0
+}
+
+func (x *AdminGroupSummary) GetAdminsCount() int32 {
+	if x != nil {
+		return x.AdminsCount
+	}
+	return 0
+}
+
+func (x *AdminGroupSummary) GetBansCount() int32 {
+	if x != nil {
+		return x.BansCount
+	}
+	return 0
+}
+
+func (x *AdminGroupSummary) GetPendingJoinRequests() int32 {
+	if x != nil {
+		return x.PendingJoinRequests
+	}
+	return 0
+}
+
+type AdminListGroupsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Query string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	// all, public, private
+	Visibility    string `protobuf:"bytes,2,opt,name=visibility,proto3" json:"visibility,omitempty"`
+	Limit         int32  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32  `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminListGroupsRequest) Reset() {
+	*x = AdminListGroupsRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[131]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminListGroupsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminListGroupsRequest) ProtoMessage() {}
+
+func (x *AdminListGroupsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[131]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminListGroupsRequest.ProtoReflect.Descriptor instead.
+func (*AdminListGroupsRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{131}
+}
+
+func (x *AdminListGroupsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *AdminListGroupsRequest) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
+func (x *AdminListGroupsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *AdminListGroupsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type AdminListGroupsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*AdminGroupSummary   `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminListGroupsResponse) Reset() {
+	*x = AdminListGroupsResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[132]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminListGroupsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminListGroupsResponse) ProtoMessage() {}
+
+func (x *AdminListGroupsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[132]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminListGroupsResponse.ProtoReflect.Descriptor instead.
+func (*AdminListGroupsResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{132}
+}
+
+func (x *AdminListGroupsResponse) GetItems() []*AdminGroupSummary {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *AdminListGroupsResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type AdminGetGroupRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AdminGetGroupRequest) Reset() {
+	*x = AdminGetGroupRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[133]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetGroupRequest) ProtoMessage() {}
+
+func (x *AdminGetGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[133]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetGroupRequest.ProtoReflect.Descriptor instead.
+func (*AdminGetGroupRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{133}
+}
+
+func (x *AdminGetGroupRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+type AdminGetGroupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Group         *AdminGroupSummary     `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
+	AdminIds      []string               `protobuf:"bytes,2,rep,name=admin_ids,json=adminIds,proto3" json:"admin_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetGroupResponse) Reset() {
+	*x = AdminGetGroupResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[134]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetGroupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetGroupResponse) ProtoMessage() {}
+
+func (x *AdminGetGroupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[134]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetGroupResponse.ProtoReflect.Descriptor instead.
+func (*AdminGetGroupResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{134}
+}
+
+func (x *AdminGetGroupResponse) GetGroup() *AdminGroupSummary {
+	if x != nil {
+		return x.Group
+	}
+	return nil
+}
+
+func (x *AdminGetGroupResponse) GetAdminIds() []string {
+	if x != nil {
+		return x.AdminIds
+	}
+	return nil
+}
+
+type AdminModerateGroupRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId   string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	ClearAvatar      bool                   `protobuf:"varint,2,opt,name=clear_avatar,json=clearAvatar,proto3" json:"clear_avatar,omitempty"`
+	ClearDescription bool                   `protobuf:"varint,3,opt,name=clear_description,json=clearDescription,proto3" json:"clear_description,omitempty"`
+	ClearStatus      bool                   `protobuf:"varint,4,opt,name=clear_status,json=clearStatus,proto3" json:"clear_status,omitempty"`
+	ClearCover       bool                   `protobuf:"varint,5,opt,name=clear_cover,json=clearCover,proto3" json:"clear_cover,omitempty"`
+	ClearAvatarShape bool                   `protobuf:"varint,6,opt,name=clear_avatar_shape,json=clearAvatarShape,proto3" json:"clear_avatar_shape,omitempty"`
+	MakePrivate      bool                   `protobuf:"varint,7,opt,name=make_private,json=makePrivate,proto3" json:"make_private,omitempty"`
+	ResetInvite      bool                   `protobuf:"varint,8,opt,name=reset_invite,json=resetInvite,proto3" json:"reset_invite,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AdminModerateGroupRequest) Reset() {
+	*x = AdminModerateGroupRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[135]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminModerateGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminModerateGroupRequest) ProtoMessage() {}
+
+func (x *AdminModerateGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[135]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminModerateGroupRequest.ProtoReflect.Descriptor instead.
+func (*AdminModerateGroupRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{135}
+}
+
+func (x *AdminModerateGroupRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *AdminModerateGroupRequest) GetClearAvatar() bool {
+	if x != nil {
+		return x.ClearAvatar
+	}
+	return false
+}
+
+func (x *AdminModerateGroupRequest) GetClearDescription() bool {
+	if x != nil {
+		return x.ClearDescription
+	}
+	return false
+}
+
+func (x *AdminModerateGroupRequest) GetClearStatus() bool {
+	if x != nil {
+		return x.ClearStatus
+	}
+	return false
+}
+
+func (x *AdminModerateGroupRequest) GetClearCover() bool {
+	if x != nil {
+		return x.ClearCover
+	}
+	return false
+}
+
+func (x *AdminModerateGroupRequest) GetClearAvatarShape() bool {
+	if x != nil {
+		return x.ClearAvatarShape
+	}
+	return false
+}
+
+func (x *AdminModerateGroupRequest) GetMakePrivate() bool {
+	if x != nil {
+		return x.MakePrivate
+	}
+	return false
+}
+
+func (x *AdminModerateGroupRequest) GetResetInvite() bool {
+	if x != nil {
+		return x.ResetInvite
+	}
+	return false
+}
+
+type AdminModerateGroupResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Group             *AdminGroupSummary     `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
+	RemovedAvatarUrls []string               `protobuf:"bytes,2,rep,name=removed_avatar_urls,json=removedAvatarUrls,proto3" json:"removed_avatar_urls,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AdminModerateGroupResponse) Reset() {
+	*x = AdminModerateGroupResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[136]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminModerateGroupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminModerateGroupResponse) ProtoMessage() {}
+
+func (x *AdminModerateGroupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[136]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminModerateGroupResponse.ProtoReflect.Descriptor instead.
+func (*AdminModerateGroupResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{136}
+}
+
+func (x *AdminModerateGroupResponse) GetGroup() *AdminGroupSummary {
+	if x != nil {
+		return x.Group
+	}
+	return nil
+}
+
+func (x *AdminModerateGroupResponse) GetRemovedAvatarUrls() []string {
+	if x != nil {
+		return x.RemovedAvatarUrls
+	}
+	return nil
+}
+
+type AdminDeleteGroupRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AdminDeleteGroupRequest) Reset() {
+	*x = AdminDeleteGroupRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[137]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminDeleteGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminDeleteGroupRequest) ProtoMessage() {}
+
+func (x *AdminDeleteGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[137]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminDeleteGroupRequest.ProtoReflect.Descriptor instead.
+func (*AdminDeleteGroupRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{137}
+}
+
+func (x *AdminDeleteGroupRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+type AdminDeleteGroupResponse struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	RemovedAvatarUrls     []string               `protobuf:"bytes,1,rep,name=removed_avatar_urls,json=removedAvatarUrls,proto3" json:"removed_avatar_urls,omitempty"`
+	RemovedAttachmentKeys []string               `protobuf:"bytes,2,rep,name=removed_attachment_keys,json=removedAttachmentKeys,proto3" json:"removed_attachment_keys,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *AdminDeleteGroupResponse) Reset() {
+	*x = AdminDeleteGroupResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[138]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminDeleteGroupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminDeleteGroupResponse) ProtoMessage() {}
+
+func (x *AdminDeleteGroupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[138]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminDeleteGroupResponse.ProtoReflect.Descriptor instead.
+func (*AdminDeleteGroupResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{138}
+}
+
+func (x *AdminDeleteGroupResponse) GetRemovedAvatarUrls() []string {
+	if x != nil {
+		return x.RemovedAvatarUrls
+	}
+	return nil
+}
+
+func (x *AdminDeleteGroupResponse) GetRemovedAttachmentKeys() []string {
+	if x != nil {
+		return x.RemovedAttachmentKeys
+	}
+	return nil
+}
+
+type AttachmentKindStat struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Count         int64                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	TotalBytes    int64                  `protobuf:"varint,3,opt,name=total_bytes,json=totalBytes,proto3" json:"total_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AttachmentKindStat) Reset() {
+	*x = AttachmentKindStat{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[139]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttachmentKindStat) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttachmentKindStat) ProtoMessage() {}
+
+func (x *AttachmentKindStat) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[139]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AttachmentKindStat.ProtoReflect.Descriptor instead.
+func (*AttachmentKindStat) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{139}
+}
+
+func (x *AttachmentKindStat) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *AttachmentKindStat) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *AttachmentKindStat) GetTotalBytes() int64 {
+	if x != nil {
+		return x.TotalBytes
+	}
+	return 0
+}
+
+type AdminGetStorageStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetStorageStatsRequest) Reset() {
+	*x = AdminGetStorageStatsRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[140]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetStorageStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetStorageStatsRequest) ProtoMessage() {}
+
+func (x *AdminGetStorageStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[140]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetStorageStatsRequest.ProtoReflect.Descriptor instead.
+func (*AdminGetStorageStatsRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{140}
+}
+
+type AdminGetStorageStatsResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ByKind            []*AttachmentKindStat  `protobuf:"bytes,1,rep,name=by_kind,json=byKind,proto3" json:"by_kind,omitempty"`
+	TotalCount        int64                  `protobuf:"varint,2,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`
+	TotalBytes        int64                  `protobuf:"varint,3,opt,name=total_bytes,json=totalBytes,proto3" json:"total_bytes,omitempty"`
+	OrphanCount       int64                  `protobuf:"varint,4,opt,name=orphan_count,json=orphanCount,proto3" json:"orphan_count,omitempty"`
+	OrphanBytes       int64                  `protobuf:"varint,5,opt,name=orphan_bytes,json=orphanBytes,proto3" json:"orphan_bytes,omitempty"`
+	GroupAvatarsCount int64                  `protobuf:"varint,6,opt,name=group_avatars_count,json=groupAvatarsCount,proto3" json:"group_avatars_count,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AdminGetStorageStatsResponse) Reset() {
+	*x = AdminGetStorageStatsResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[141]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetStorageStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetStorageStatsResponse) ProtoMessage() {}
+
+func (x *AdminGetStorageStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[141]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetStorageStatsResponse.ProtoReflect.Descriptor instead.
+func (*AdminGetStorageStatsResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{141}
+}
+
+func (x *AdminGetStorageStatsResponse) GetByKind() []*AttachmentKindStat {
+	if x != nil {
+		return x.ByKind
+	}
+	return nil
+}
+
+func (x *AdminGetStorageStatsResponse) GetTotalCount() int64 {
+	if x != nil {
+		return x.TotalCount
+	}
+	return 0
+}
+
+func (x *AdminGetStorageStatsResponse) GetTotalBytes() int64 {
+	if x != nil {
+		return x.TotalBytes
+	}
+	return 0
+}
+
+func (x *AdminGetStorageStatsResponse) GetOrphanCount() int64 {
+	if x != nil {
+		return x.OrphanCount
+	}
+	return 0
+}
+
+func (x *AdminGetStorageStatsResponse) GetOrphanBytes() int64 {
+	if x != nil {
+		return x.OrphanBytes
+	}
+	return 0
+}
+
+func (x *AdminGetStorageStatsResponse) GetGroupAvatarsCount() int64 {
+	if x != nil {
+		return x.GroupAvatarsCount
+	}
+	return 0
+}
+
+type AdminAttachmentItem struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Attachment     *MessageAttachment     `protobuf:"bytes,1,opt,name=attachment,proto3" json:"attachment,omitempty"`
+	MessageId      *string                `protobuf:"bytes,2,opt,name=message_id,json=messageId,proto3,oneof" json:"message_id,omitempty"`
+	ConversationId *string                `protobuf:"bytes,3,opt,name=conversation_id,json=conversationId,proto3,oneof" json:"conversation_id,omitempty"`
+	UploaderId     string                 `protobuf:"bytes,4,opt,name=uploader_id,json=uploaderId,proto3" json:"uploader_id,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AdminAttachmentItem) Reset() {
+	*x = AdminAttachmentItem{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[142]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminAttachmentItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminAttachmentItem) ProtoMessage() {}
+
+func (x *AdminAttachmentItem) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[142]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminAttachmentItem.ProtoReflect.Descriptor instead.
+func (*AdminAttachmentItem) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{142}
+}
+
+func (x *AdminAttachmentItem) GetAttachment() *MessageAttachment {
+	if x != nil {
+		return x.Attachment
+	}
+	return nil
+}
+
+func (x *AdminAttachmentItem) GetMessageId() string {
+	if x != nil && x.MessageId != nil {
+		return *x.MessageId
+	}
+	return ""
+}
+
+func (x *AdminAttachmentItem) GetConversationId() string {
+	if x != nil && x.ConversationId != nil {
+		return *x.ConversationId
+	}
+	return ""
+}
+
+func (x *AdminAttachmentItem) GetUploaderId() string {
+	if x != nil {
+		return x.UploaderId
+	}
+	return ""
+}
+
+func (x *AdminAttachmentItem) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type AdminListAttachmentsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// пусто - все, иначе image, file, voice, video_note
+	Kind          string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Query         string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
+	OnlyOrphans   bool   `protobuf:"varint,3,opt,name=only_orphans,json=onlyOrphans,proto3" json:"only_orphans,omitempty"`
+	Limit         int32  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32  `protobuf:"varint,5,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminListAttachmentsRequest) Reset() {
+	*x = AdminListAttachmentsRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[143]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminListAttachmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminListAttachmentsRequest) ProtoMessage() {}
+
+func (x *AdminListAttachmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[143]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminListAttachmentsRequest.ProtoReflect.Descriptor instead.
+func (*AdminListAttachmentsRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{143}
+}
+
+func (x *AdminListAttachmentsRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *AdminListAttachmentsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *AdminListAttachmentsRequest) GetOnlyOrphans() bool {
+	if x != nil {
+		return x.OnlyOrphans
+	}
+	return false
+}
+
+func (x *AdminListAttachmentsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *AdminListAttachmentsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type AdminListAttachmentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*AdminAttachmentItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminListAttachmentsResponse) Reset() {
+	*x = AdminListAttachmentsResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[144]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminListAttachmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminListAttachmentsResponse) ProtoMessage() {}
+
+func (x *AdminListAttachmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[144]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminListAttachmentsResponse.ProtoReflect.Descriptor instead.
+func (*AdminListAttachmentsResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{144}
+}
+
+func (x *AdminListAttachmentsResponse) GetItems() []*AdminAttachmentItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *AdminListAttachmentsResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type AdminDeleteAttachmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AttachmentId  string                 `protobuf:"bytes,1,opt,name=attachment_id,json=attachmentId,proto3" json:"attachment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminDeleteAttachmentRequest) Reset() {
+	*x = AdminDeleteAttachmentRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[145]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminDeleteAttachmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminDeleteAttachmentRequest) ProtoMessage() {}
+
+func (x *AdminDeleteAttachmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[145]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminDeleteAttachmentRequest.ProtoReflect.Descriptor instead.
+func (*AdminDeleteAttachmentRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{145}
+}
+
+func (x *AdminDeleteAttachmentRequest) GetAttachmentId() string {
+	if x != nil {
+		return x.AttachmentId
+	}
+	return ""
+}
+
+type AdminDeleteAttachmentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ObjectKey     string                 `protobuf:"bytes,1,opt,name=object_key,json=objectKey,proto3" json:"object_key,omitempty"`
+	ThumbKey      *string                `protobuf:"bytes,2,opt,name=thumb_key,json=thumbKey,proto3,oneof" json:"thumb_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminDeleteAttachmentResponse) Reset() {
+	*x = AdminDeleteAttachmentResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[146]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminDeleteAttachmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminDeleteAttachmentResponse) ProtoMessage() {}
+
+func (x *AdminDeleteAttachmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[146]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminDeleteAttachmentResponse.ProtoReflect.Descriptor instead.
+func (*AdminDeleteAttachmentResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{146}
+}
+
+func (x *AdminDeleteAttachmentResponse) GetObjectKey() string {
+	if x != nil {
+		return x.ObjectKey
+	}
+	return ""
+}
+
+func (x *AdminDeleteAttachmentResponse) GetThumbKey() string {
+	if x != nil && x.ThumbKey != nil {
+		return *x.ThumbKey
+	}
+	return ""
+}
+
+type AdminCleanupOrphansRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	OlderThanHours int32                  `protobuf:"varint,1,opt,name=older_than_hours,json=olderThanHours,proto3" json:"older_than_hours,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AdminCleanupOrphansRequest) Reset() {
+	*x = AdminCleanupOrphansRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[147]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminCleanupOrphansRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminCleanupOrphansRequest) ProtoMessage() {}
+
+func (x *AdminCleanupOrphansRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[147]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminCleanupOrphansRequest.ProtoReflect.Descriptor instead.
+func (*AdminCleanupOrphansRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{147}
+}
+
+func (x *AdminCleanupOrphansRequest) GetOlderThanHours() int32 {
+	if x != nil {
+		return x.OlderThanHours
+	}
+	return 0
+}
+
+type AdminCleanupOrphansResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeletedCount  int64                  `protobuf:"varint,1,opt,name=deleted_count,json=deletedCount,proto3" json:"deleted_count,omitempty"`
+	FreedBytes    int64                  `protobuf:"varint,2,opt,name=freed_bytes,json=freedBytes,proto3" json:"freed_bytes,omitempty"`
+	ObjectKeys    []string               `protobuf:"bytes,3,rep,name=object_keys,json=objectKeys,proto3" json:"object_keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminCleanupOrphansResponse) Reset() {
+	*x = AdminCleanupOrphansResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[148]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminCleanupOrphansResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminCleanupOrphansResponse) ProtoMessage() {}
+
+func (x *AdminCleanupOrphansResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[148]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminCleanupOrphansResponse.ProtoReflect.Descriptor instead.
+func (*AdminCleanupOrphansResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{148}
+}
+
+func (x *AdminCleanupOrphansResponse) GetDeletedCount() int64 {
+	if x != nil {
+		return x.DeletedCount
+	}
+	return 0
+}
+
+func (x *AdminCleanupOrphansResponse) GetFreedBytes() int64 {
+	if x != nil {
+		return x.FreedBytes
+	}
+	return 0
+}
+
+func (x *AdminCleanupOrphansResponse) GetObjectKeys() []string {
+	if x != nil {
+		return x.ObjectKeys
+	}
+	return nil
+}
+
+type ListStorageCleanupJobsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListStorageCleanupJobsRequest) Reset() {
+	*x = ListStorageCleanupJobsRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[149]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListStorageCleanupJobsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListStorageCleanupJobsRequest) ProtoMessage() {}
+
+func (x *ListStorageCleanupJobsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[149]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListStorageCleanupJobsRequest.ProtoReflect.Descriptor instead.
+func (*ListStorageCleanupJobsRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{149}
+}
+
+type StorageCleanupJob struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ObjectKey     string                 `protobuf:"bytes,1,opt,name=object_key,json=objectKey,proto3" json:"object_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StorageCleanupJob) Reset() {
+	*x = StorageCleanupJob{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[150]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StorageCleanupJob) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StorageCleanupJob) ProtoMessage() {}
+
+func (x *StorageCleanupJob) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[150]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StorageCleanupJob.ProtoReflect.Descriptor instead.
+func (*StorageCleanupJob) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{150}
+}
+
+func (x *StorageCleanupJob) GetObjectKey() string {
+	if x != nil {
+		return x.ObjectKey
+	}
+	return ""
+}
+
+type ListStorageCleanupJobsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*StorageCleanupJob   `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListStorageCleanupJobsResponse) Reset() {
+	*x = ListStorageCleanupJobsResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[151]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListStorageCleanupJobsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListStorageCleanupJobsResponse) ProtoMessage() {}
+
+func (x *ListStorageCleanupJobsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[151]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListStorageCleanupJobsResponse.ProtoReflect.Descriptor instead.
+func (*ListStorageCleanupJobsResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{151}
+}
+
+func (x *ListStorageCleanupJobsResponse) GetItems() []*StorageCleanupJob {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type FinishStorageCleanupJobRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ObjectKey     string                 `protobuf:"bytes,1,opt,name=object_key,json=objectKey,proto3" json:"object_key,omitempty"`
+	Succeeded     bool                   `protobuf:"varint,2,opt,name=succeeded,proto3" json:"succeeded,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinishStorageCleanupJobRequest) Reset() {
+	*x = FinishStorageCleanupJobRequest{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[152]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishStorageCleanupJobRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishStorageCleanupJobRequest) ProtoMessage() {}
+
+func (x *FinishStorageCleanupJobRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[152]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishStorageCleanupJobRequest.ProtoReflect.Descriptor instead.
+func (*FinishStorageCleanupJobRequest) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{152}
+}
+
+func (x *FinishStorageCleanupJobRequest) GetObjectKey() string {
+	if x != nil {
+		return x.ObjectKey
+	}
+	return ""
+}
+
+func (x *FinishStorageCleanupJobRequest) GetSucceeded() bool {
+	if x != nil {
+		return x.Succeeded
+	}
+	return false
+}
+
+type FinishStorageCleanupJobResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinishStorageCleanupJobResponse) Reset() {
+	*x = FinishStorageCleanupJobResponse{}
+	mi := &file_conversation_v1_conversation_proto_msgTypes[153]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinishStorageCleanupJobResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinishStorageCleanupJobResponse) ProtoMessage() {}
+
+func (x *FinishStorageCleanupJobResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_conversation_v1_conversation_proto_msgTypes[153]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinishStorageCleanupJobResponse.ProtoReflect.Descriptor instead.
+func (*FinishStorageCleanupJobResponse) Descriptor() ([]byte, []int) {
+	return file_conversation_v1_conversation_proto_rawDescGZIP(), []int{153}
+}
+
 var File_conversation_v1_conversation_proto protoreflect.FileDescriptor
 
 const file_conversation_v1_conversation_proto_rawDesc = "" +
@@ -7865,7 +9423,130 @@ const file_conversation_v1_conversation_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2+.conversation.v1.ConversationAttachmentItemR\x05items\x12$\n" +
 	"\vnext_before\x18\x02 \x01(\tH\x00R\n" +
 	"nextBefore\x88\x01\x01B\x0e\n" +
-	"\f_next_before2\xc1(\n" +
+	"\f_next_before\"B\n" +
+	"\x16ConversationDailyCount\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"6\n" +
+	" AdminGetConversationStatsRequest\x12\x12\n" +
+	"\x04days\x18\x01 \x01(\x05R\x04days\"\xbf\x03\n" +
+	"!AdminGetConversationStatsResponse\x12!\n" +
+	"\ftotal_groups\x18\x01 \x01(\x03R\vtotalGroups\x12#\n" +
+	"\rpublic_groups\x18\x02 \x01(\x03R\fpublicGroups\x12%\n" +
+	"\x0eprivate_groups\x18\x03 \x01(\x03R\rprivateGroups\x12#\n" +
+	"\rtotal_directs\x18\x04 \x01(\x03R\ftotalDirects\x12%\n" +
+	"\x0etotal_messages\x18\x05 \x01(\x03R\rtotalMessages\x12!\n" +
+	"\fmessages_24h\x18\x06 \x01(\x03R\vmessages24h\x12\x1f\n" +
+	"\vmessages_7d\x18\a \x01(\x03R\n" +
+	"messages7d\x12%\n" +
+	"\x0epending_outbox\x18\b \x01(\x03R\rpendingOutbox\x12#\n" +
+	"\rfailed_outbox\x18\t \x01(\x03R\ffailedOutbox\x12O\n" +
+	"\x0fmessages_by_day\x18\n" +
+	" \x03(\v2'.conversation.v1.ConversationDailyCountR\rmessagesByDay\"\x98\x02\n" +
+	"\x11AdminGroupSummary\x12A\n" +
+	"\fconversation\x18\x01 \x01(\v2\x1d.conversation.v1.ConversationR\fconversation\x12#\n" +
+	"\rmembers_count\x18\x02 \x01(\x05R\fmembersCount\x12%\n" +
+	"\x0emessages_count\x18\x03 \x01(\x03R\rmessagesCount\x12!\n" +
+	"\fadmins_count\x18\x04 \x01(\x05R\vadminsCount\x12\x1d\n" +
+	"\n" +
+	"bans_count\x18\x05 \x01(\x05R\tbansCount\x122\n" +
+	"\x15pending_join_requests\x18\x06 \x01(\x05R\x13pendingJoinRequests\"|\n" +
+	"\x16AdminListGroupsRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\x02 \x01(\tR\n" +
+	"visibility\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x04 \x01(\x05R\x06offset\"i\n" +
+	"\x17AdminListGroupsResponse\x128\n" +
+	"\x05items\x18\x01 \x03(\v2\".conversation.v1.AdminGroupSummaryR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"?\n" +
+	"\x14AdminGetGroupRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\"n\n" +
+	"\x15AdminGetGroupResponse\x128\n" +
+	"\x05group\x18\x01 \x01(\v2\".conversation.v1.AdminGroupSummaryR\x05group\x12\x1b\n" +
+	"\tadmin_ids\x18\x02 \x03(\tR\badminIds\"\xcc\x02\n" +
+	"\x19AdminModerateGroupRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12!\n" +
+	"\fclear_avatar\x18\x02 \x01(\bR\vclearAvatar\x12+\n" +
+	"\x11clear_description\x18\x03 \x01(\bR\x10clearDescription\x12!\n" +
+	"\fclear_status\x18\x04 \x01(\bR\vclearStatus\x12\x1f\n" +
+	"\vclear_cover\x18\x05 \x01(\bR\n" +
+	"clearCover\x12,\n" +
+	"\x12clear_avatar_shape\x18\x06 \x01(\bR\x10clearAvatarShape\x12!\n" +
+	"\fmake_private\x18\a \x01(\bR\vmakePrivate\x12!\n" +
+	"\freset_invite\x18\b \x01(\bR\vresetInvite\"\x86\x01\n" +
+	"\x1aAdminModerateGroupResponse\x128\n" +
+	"\x05group\x18\x01 \x01(\v2\".conversation.v1.AdminGroupSummaryR\x05group\x12.\n" +
+	"\x13removed_avatar_urls\x18\x02 \x03(\tR\x11removedAvatarUrls\"B\n" +
+	"\x17AdminDeleteGroupRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\"\x82\x01\n" +
+	"\x18AdminDeleteGroupResponse\x12.\n" +
+	"\x13removed_avatar_urls\x18\x01 \x03(\tR\x11removedAvatarUrls\x126\n" +
+	"\x17removed_attachment_keys\x18\x02 \x03(\tR\x15removedAttachmentKeys\"_\n" +
+	"\x12AttachmentKindStat\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\x12\x1f\n" +
+	"\vtotal_bytes\x18\x03 \x01(\x03R\n" +
+	"totalBytes\"\x1d\n" +
+	"\x1bAdminGetStorageStatsRequest\"\x94\x02\n" +
+	"\x1cAdminGetStorageStatsResponse\x12<\n" +
+	"\aby_kind\x18\x01 \x03(\v2#.conversation.v1.AttachmentKindStatR\x06byKind\x12\x1f\n" +
+	"\vtotal_count\x18\x02 \x01(\x03R\n" +
+	"totalCount\x12\x1f\n" +
+	"\vtotal_bytes\x18\x03 \x01(\x03R\n" +
+	"totalBytes\x12!\n" +
+	"\forphan_count\x18\x04 \x01(\x03R\vorphanCount\x12!\n" +
+	"\forphan_bytes\x18\x05 \x01(\x03R\vorphanBytes\x12.\n" +
+	"\x13group_avatars_count\x18\x06 \x01(\x03R\x11groupAvatarsCount\"\xaa\x02\n" +
+	"\x13AdminAttachmentItem\x12B\n" +
+	"\n" +
+	"attachment\x18\x01 \x01(\v2\".conversation.v1.MessageAttachmentR\n" +
+	"attachment\x12\"\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\tH\x00R\tmessageId\x88\x01\x01\x12,\n" +
+	"\x0fconversation_id\x18\x03 \x01(\tH\x01R\x0econversationId\x88\x01\x01\x12\x1f\n" +
+	"\vuploader_id\x18\x04 \x01(\tR\n" +
+	"uploaderId\x129\n" +
+	"\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\r\n" +
+	"\v_message_idB\x12\n" +
+	"\x10_conversation_id\"\x98\x01\n" +
+	"\x1bAdminListAttachmentsRequest\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05query\x18\x02 \x01(\tR\x05query\x12!\n" +
+	"\fonly_orphans\x18\x03 \x01(\bR\vonlyOrphans\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x05 \x01(\x05R\x06offset\"p\n" +
+	"\x1cAdminListAttachmentsResponse\x12:\n" +
+	"\x05items\x18\x01 \x03(\v2$.conversation.v1.AdminAttachmentItemR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"C\n" +
+	"\x1cAdminDeleteAttachmentRequest\x12#\n" +
+	"\rattachment_id\x18\x01 \x01(\tR\fattachmentId\"n\n" +
+	"\x1dAdminDeleteAttachmentResponse\x12\x1d\n" +
+	"\n" +
+	"object_key\x18\x01 \x01(\tR\tobjectKey\x12 \n" +
+	"\tthumb_key\x18\x02 \x01(\tH\x00R\bthumbKey\x88\x01\x01B\f\n" +
+	"\n" +
+	"_thumb_key\"F\n" +
+	"\x1aAdminCleanupOrphansRequest\x12(\n" +
+	"\x10older_than_hours\x18\x01 \x01(\x05R\x0eolderThanHours\"\x84\x01\n" +
+	"\x1bAdminCleanupOrphansResponse\x12#\n" +
+	"\rdeleted_count\x18\x01 \x01(\x03R\fdeletedCount\x12\x1f\n" +
+	"\vfreed_bytes\x18\x02 \x01(\x03R\n" +
+	"freedBytes\x12\x1f\n" +
+	"\vobject_keys\x18\x03 \x03(\tR\n" +
+	"objectKeys\"\x1f\n" +
+	"\x1dListStorageCleanupJobsRequest\"2\n" +
+	"\x11StorageCleanupJob\x12\x1d\n" +
+	"\n" +
+	"object_key\x18\x01 \x01(\tR\tobjectKey\"Z\n" +
+	"\x1eListStorageCleanupJobsResponse\x128\n" +
+	"\x05items\x18\x01 \x03(\v2\".conversation.v1.StorageCleanupJobR\x05items\"]\n" +
+	"\x1eFinishStorageCleanupJobRequest\x12\x1d\n" +
+	"\n" +
+	"object_key\x18\x01 \x01(\tR\tobjectKey\x12\x1c\n" +
+	"\tsucceeded\x18\x02 \x01(\bR\tsucceeded\"!\n" +
+	"\x1fFinishStorageCleanupJobResponse2\xc1(\n" +
 	"\x13ConversationService\x12j\n" +
 	"\x11ListConversations\x12).conversation.v1.ListConversationsRequest\x1a*.conversation.v1.ListConversationsResponse\x12d\n" +
 	"\x0fGetConversation\x12'.conversation.v1.GetConversationRequest\x1a(.conversation.v1.GetConversationResponse\x12m\n" +
@@ -7921,11 +9602,22 @@ const file_conversation_v1_conversation_proto_rawDesc = "" +
 	"\x10CreateAttachment\x12(.conversation.v1.CreateAttachmentRequest\x1a).conversation.v1.CreateAttachmentResponse\x12^\n" +
 	"\rGetAttachment\x12%.conversation.v1.GetAttachmentRequest\x1a&.conversation.v1.GetAttachmentResponse\x12|\n" +
 	"\x17DeletePendingAttachment\x12/.conversation.v1.DeletePendingAttachmentRequest\x1a0.conversation.v1.DeletePendingAttachmentResponse\x12\x88\x01\n" +
-	"\x1bListConversationAttachments\x123.conversation.v1.ListConversationAttachmentsRequest\x1a4.conversation.v1.ListConversationAttachmentsResponse2\xdb\x02\n" +
+	"\x1bListConversationAttachments\x123.conversation.v1.ListConversationAttachmentsRequest\x1a4.conversation.v1.ListConversationAttachmentsResponse2\xcb\f\n" +
 	"\x1bConversationInternalService\x12d\n" +
 	"\x0fListDirectPeers\x12'.conversation.v1.ListDirectPeersRequest\x1a(.conversation.v1.ListDirectPeersResponse\x12^\n" +
 	"\rListMemberIDs\x12%.conversation.v1.ListMemberIDsRequest\x1a&.conversation.v1.ListMemberIDsResponse\x12v\n" +
-	"\x15GetAttachmentInternal\x12-.conversation.v1.GetAttachmentInternalRequest\x1a..conversation.v1.GetAttachmentInternalResponseBVZTgithub.com/maltira/chavo-project-backend/proto/gen/go/conversation/v1;conversationv1b\x06proto3"
+	"\x15GetAttachmentInternal\x12-.conversation.v1.GetAttachmentInternalRequest\x1a..conversation.v1.GetAttachmentInternalResponse\x12\x82\x01\n" +
+	"\x19AdminGetConversationStats\x121.conversation.v1.AdminGetConversationStatsRequest\x1a2.conversation.v1.AdminGetConversationStatsResponse\x12d\n" +
+	"\x0fAdminListGroups\x12'.conversation.v1.AdminListGroupsRequest\x1a(.conversation.v1.AdminListGroupsResponse\x12^\n" +
+	"\rAdminGetGroup\x12%.conversation.v1.AdminGetGroupRequest\x1a&.conversation.v1.AdminGetGroupResponse\x12m\n" +
+	"\x12AdminModerateGroup\x12*.conversation.v1.AdminModerateGroupRequest\x1a+.conversation.v1.AdminModerateGroupResponse\x12g\n" +
+	"\x10AdminDeleteGroup\x12(.conversation.v1.AdminDeleteGroupRequest\x1a).conversation.v1.AdminDeleteGroupResponse\x12s\n" +
+	"\x14AdminGetStorageStats\x12,.conversation.v1.AdminGetStorageStatsRequest\x1a-.conversation.v1.AdminGetStorageStatsResponse\x12s\n" +
+	"\x14AdminListAttachments\x12,.conversation.v1.AdminListAttachmentsRequest\x1a-.conversation.v1.AdminListAttachmentsResponse\x12v\n" +
+	"\x15AdminDeleteAttachment\x12-.conversation.v1.AdminDeleteAttachmentRequest\x1a..conversation.v1.AdminDeleteAttachmentResponse\x12p\n" +
+	"\x13AdminCleanupOrphans\x12+.conversation.v1.AdminCleanupOrphansRequest\x1a,.conversation.v1.AdminCleanupOrphansResponse\x12y\n" +
+	"\x16ListStorageCleanupJobs\x12..conversation.v1.ListStorageCleanupJobsRequest\x1a/.conversation.v1.ListStorageCleanupJobsResponse\x12|\n" +
+	"\x17FinishStorageCleanupJob\x12/.conversation.v1.FinishStorageCleanupJobRequest\x1a0.conversation.v1.FinishStorageCleanupJobResponseBVZTgithub.com/maltira/chavo-project-backend/proto/gen/go/conversation/v1;conversationv1b\x06proto3"
 
 var (
 	file_conversation_v1_conversation_proto_rawDescOnce sync.Once
@@ -7939,7 +9631,7 @@ func file_conversation_v1_conversation_proto_rawDescGZIP() []byte {
 	return file_conversation_v1_conversation_proto_rawDescData
 }
 
-var file_conversation_v1_conversation_proto_msgTypes = make([]protoimpl.MessageInfo, 127)
+var file_conversation_v1_conversation_proto_msgTypes = make([]protoimpl.MessageInfo, 154)
 var file_conversation_v1_conversation_proto_goTypes = []any{
 	(*Conversation)(nil),                        // 0: conversation.v1.Conversation
 	(*Message)(nil),                             // 1: conversation.v1.Message
@@ -8068,54 +9760,81 @@ var file_conversation_v1_conversation_proto_goTypes = []any{
 	(*ConversationAttachmentItem)(nil),          // 124: conversation.v1.ConversationAttachmentItem
 	(*ListConversationAttachmentsRequest)(nil),  // 125: conversation.v1.ListConversationAttachmentsRequest
 	(*ListConversationAttachmentsResponse)(nil), // 126: conversation.v1.ListConversationAttachmentsResponse
-	(*timestamppb.Timestamp)(nil),               // 127: google.protobuf.Timestamp
-	(*v1.Status)(nil),                           // 128: status.v1.Status
-	(*v11.AvatarShape)(nil),                     // 129: avatarshape.v1.AvatarShape
-	(*v12.ProfileCover)(nil),                    // 130: profilecover.v1.ProfileCover
+	(*ConversationDailyCount)(nil),              // 127: conversation.v1.ConversationDailyCount
+	(*AdminGetConversationStatsRequest)(nil),    // 128: conversation.v1.AdminGetConversationStatsRequest
+	(*AdminGetConversationStatsResponse)(nil),   // 129: conversation.v1.AdminGetConversationStatsResponse
+	(*AdminGroupSummary)(nil),                   // 130: conversation.v1.AdminGroupSummary
+	(*AdminListGroupsRequest)(nil),              // 131: conversation.v1.AdminListGroupsRequest
+	(*AdminListGroupsResponse)(nil),             // 132: conversation.v1.AdminListGroupsResponse
+	(*AdminGetGroupRequest)(nil),                // 133: conversation.v1.AdminGetGroupRequest
+	(*AdminGetGroupResponse)(nil),               // 134: conversation.v1.AdminGetGroupResponse
+	(*AdminModerateGroupRequest)(nil),           // 135: conversation.v1.AdminModerateGroupRequest
+	(*AdminModerateGroupResponse)(nil),          // 136: conversation.v1.AdminModerateGroupResponse
+	(*AdminDeleteGroupRequest)(nil),             // 137: conversation.v1.AdminDeleteGroupRequest
+	(*AdminDeleteGroupResponse)(nil),            // 138: conversation.v1.AdminDeleteGroupResponse
+	(*AttachmentKindStat)(nil),                  // 139: conversation.v1.AttachmentKindStat
+	(*AdminGetStorageStatsRequest)(nil),         // 140: conversation.v1.AdminGetStorageStatsRequest
+	(*AdminGetStorageStatsResponse)(nil),        // 141: conversation.v1.AdminGetStorageStatsResponse
+	(*AdminAttachmentItem)(nil),                 // 142: conversation.v1.AdminAttachmentItem
+	(*AdminListAttachmentsRequest)(nil),         // 143: conversation.v1.AdminListAttachmentsRequest
+	(*AdminListAttachmentsResponse)(nil),        // 144: conversation.v1.AdminListAttachmentsResponse
+	(*AdminDeleteAttachmentRequest)(nil),        // 145: conversation.v1.AdminDeleteAttachmentRequest
+	(*AdminDeleteAttachmentResponse)(nil),       // 146: conversation.v1.AdminDeleteAttachmentResponse
+	(*AdminCleanupOrphansRequest)(nil),          // 147: conversation.v1.AdminCleanupOrphansRequest
+	(*AdminCleanupOrphansResponse)(nil),         // 148: conversation.v1.AdminCleanupOrphansResponse
+	(*ListStorageCleanupJobsRequest)(nil),       // 149: conversation.v1.ListStorageCleanupJobsRequest
+	(*StorageCleanupJob)(nil),                   // 150: conversation.v1.StorageCleanupJob
+	(*ListStorageCleanupJobsResponse)(nil),      // 151: conversation.v1.ListStorageCleanupJobsResponse
+	(*FinishStorageCleanupJobRequest)(nil),      // 152: conversation.v1.FinishStorageCleanupJobRequest
+	(*FinishStorageCleanupJobResponse)(nil),     // 153: conversation.v1.FinishStorageCleanupJobResponse
+	(*timestamppb.Timestamp)(nil),               // 154: google.protobuf.Timestamp
+	(*v1.Status)(nil),                           // 155: status.v1.Status
+	(*v11.AvatarShape)(nil),                     // 156: avatarshape.v1.AvatarShape
+	(*v12.ProfileCover)(nil),                    // 157: profilecover.v1.ProfileCover
 }
 var file_conversation_v1_conversation_proto_depIdxs = []int32{
-	127, // 0: conversation.v1.Conversation.last_message_at:type_name -> google.protobuf.Timestamp
-	127, // 1: conversation.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
-	127, // 2: conversation.v1.Conversation.updated_at:type_name -> google.protobuf.Timestamp
-	128, // 3: conversation.v1.Conversation.status:type_name -> status.v1.Status
-	129, // 4: conversation.v1.Conversation.avatar_shape:type_name -> avatarshape.v1.AvatarShape
-	130, // 5: conversation.v1.Conversation.profile_cover:type_name -> profilecover.v1.ProfileCover
-	127, // 6: conversation.v1.Message.created_at:type_name -> google.protobuf.Timestamp
-	127, // 7: conversation.v1.Message.updated_at:type_name -> google.protobuf.Timestamp
+	154, // 0: conversation.v1.Conversation.last_message_at:type_name -> google.protobuf.Timestamp
+	154, // 1: conversation.v1.Conversation.created_at:type_name -> google.protobuf.Timestamp
+	154, // 2: conversation.v1.Conversation.updated_at:type_name -> google.protobuf.Timestamp
+	155, // 3: conversation.v1.Conversation.status:type_name -> status.v1.Status
+	156, // 4: conversation.v1.Conversation.avatar_shape:type_name -> avatarshape.v1.AvatarShape
+	157, // 5: conversation.v1.Conversation.profile_cover:type_name -> profilecover.v1.ProfileCover
+	154, // 6: conversation.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	154, // 7: conversation.v1.Message.updated_at:type_name -> google.protobuf.Timestamp
 	5,   // 8: conversation.v1.Message.entities:type_name -> conversation.v1.MessageEntity
 	4,   // 9: conversation.v1.Message.reactions:type_name -> conversation.v1.MessageReaction
 	3,   // 10: conversation.v1.Message.link_preview:type_name -> conversation.v1.LinkPreview
 	2,   // 11: conversation.v1.Message.attachments:type_name -> conversation.v1.MessageAttachment
 	0,   // 12: conversation.v1.ConversationSummary.conversation:type_name -> conversation.v1.Conversation
 	1,   // 13: conversation.v1.ConversationSummary.last_message:type_name -> conversation.v1.Message
-	127, // 14: conversation.v1.ConversationSummary.muted_until:type_name -> google.protobuf.Timestamp
-	127, // 15: conversation.v1.ConversationSummary.archived_at:type_name -> google.protobuf.Timestamp
-	127, // 16: conversation.v1.ConversationSummary.pinned_at:type_name -> google.protobuf.Timestamp
+	154, // 14: conversation.v1.ConversationSummary.muted_until:type_name -> google.protobuf.Timestamp
+	154, // 15: conversation.v1.ConversationSummary.archived_at:type_name -> google.protobuf.Timestamp
+	154, // 16: conversation.v1.ConversationSummary.pinned_at:type_name -> google.protobuf.Timestamp
 	1,   // 17: conversation.v1.ForwardedChat.messages:type_name -> conversation.v1.Message
 	8,   // 18: conversation.v1.ForwardMessagesResponse.items:type_name -> conversation.v1.ForwardedChat
 	1,   // 19: conversation.v1.PinnedMessage.message:type_name -> conversation.v1.Message
-	127, // 20: conversation.v1.PinnedMessage.pinned_at:type_name -> google.protobuf.Timestamp
+	154, // 20: conversation.v1.PinnedMessage.pinned_at:type_name -> google.protobuf.Timestamp
 	10,  // 21: conversation.v1.ListPinsResponse.items:type_name -> conversation.v1.PinnedMessage
 	10,  // 22: conversation.v1.PinMessageResponse.pin:type_name -> conversation.v1.PinnedMessage
-	127, // 23: conversation.v1.ChatSettings.muted_until:type_name -> google.protobuf.Timestamp
-	127, // 24: conversation.v1.ChatSettings.archived_at:type_name -> google.protobuf.Timestamp
-	127, // 25: conversation.v1.ChatSettings.pinned_at:type_name -> google.protobuf.Timestamp
-	127, // 26: conversation.v1.Member.joined_at:type_name -> google.protobuf.Timestamp
-	127, // 27: conversation.v1.Ban.created_at:type_name -> google.protobuf.Timestamp
-	127, // 28: conversation.v1.JoinRequest.created_at:type_name -> google.protobuf.Timestamp
-	127, // 29: conversation.v1.JoinRequest.updated_at:type_name -> google.protobuf.Timestamp
-	128, // 30: conversation.v1.InviteInfo.status:type_name -> status.v1.Status
-	129, // 31: conversation.v1.InviteInfo.avatar_shape:type_name -> avatarshape.v1.AvatarShape
-	130, // 32: conversation.v1.InviteInfo.profile_cover:type_name -> profilecover.v1.ProfileCover
-	128, // 33: conversation.v1.PublicGroup.status:type_name -> status.v1.Status
-	129, // 34: conversation.v1.PublicGroup.avatar_shape:type_name -> avatarshape.v1.AvatarShape
-	130, // 35: conversation.v1.PublicGroup.profile_cover:type_name -> profilecover.v1.ProfileCover
+	154, // 23: conversation.v1.ChatSettings.muted_until:type_name -> google.protobuf.Timestamp
+	154, // 24: conversation.v1.ChatSettings.archived_at:type_name -> google.protobuf.Timestamp
+	154, // 25: conversation.v1.ChatSettings.pinned_at:type_name -> google.protobuf.Timestamp
+	154, // 26: conversation.v1.Member.joined_at:type_name -> google.protobuf.Timestamp
+	154, // 27: conversation.v1.Ban.created_at:type_name -> google.protobuf.Timestamp
+	154, // 28: conversation.v1.JoinRequest.created_at:type_name -> google.protobuf.Timestamp
+	154, // 29: conversation.v1.JoinRequest.updated_at:type_name -> google.protobuf.Timestamp
+	155, // 30: conversation.v1.InviteInfo.status:type_name -> status.v1.Status
+	156, // 31: conversation.v1.InviteInfo.avatar_shape:type_name -> avatarshape.v1.AvatarShape
+	157, // 32: conversation.v1.InviteInfo.profile_cover:type_name -> profilecover.v1.ProfileCover
+	155, // 33: conversation.v1.PublicGroup.status:type_name -> status.v1.Status
+	156, // 34: conversation.v1.PublicGroup.avatar_shape:type_name -> avatarshape.v1.AvatarShape
+	157, // 35: conversation.v1.PublicGroup.profile_cover:type_name -> profilecover.v1.ProfileCover
 	6,   // 36: conversation.v1.ListConversationsResponse.items:type_name -> conversation.v1.ConversationSummary
 	6,   // 37: conversation.v1.GetConversationResponse.conversation:type_name -> conversation.v1.ConversationSummary
 	22,  // 38: conversation.v1.SearchPublicGroupsResponse.items:type_name -> conversation.v1.PublicGroup
 	0,   // 39: conversation.v1.CreateGroupResponse.conversation:type_name -> conversation.v1.Conversation
 	0,   // 40: conversation.v1.UpdateGroupResponse.conversation:type_name -> conversation.v1.Conversation
-	127, // 41: conversation.v1.AvatarPhoto.created_at:type_name -> google.protobuf.Timestamp
+	154, // 41: conversation.v1.AvatarPhoto.created_at:type_name -> google.protobuf.Timestamp
 	39,  // 42: conversation.v1.ListGroupAvatarsResponse.items:type_name -> conversation.v1.AvatarPhoto
 	17,  // 43: conversation.v1.SetChatMuteResponse.settings:type_name -> conversation.v1.ChatSettings
 	17,  // 44: conversation.v1.SetChatArchivedResponse.settings:type_name -> conversation.v1.ChatSettings
@@ -8135,130 +9854,162 @@ var file_conversation_v1_conversation_proto_depIdxs = []int32{
 	1,   // 58: conversation.v1.EditMessageResponse.message:type_name -> conversation.v1.Message
 	4,   // 59: conversation.v1.AddReactionResponse.reactions:type_name -> conversation.v1.MessageReaction
 	4,   // 60: conversation.v1.RemoveReactionResponse.reactions:type_name -> conversation.v1.MessageReaction
-	128, // 61: conversation.v1.SetGroupStatusResponse.status:type_name -> status.v1.Status
-	129, // 62: conversation.v1.SetGroupAvatarShapeResponse.avatar_shape:type_name -> avatarshape.v1.AvatarShape
-	130, // 63: conversation.v1.SetGroupProfileCoverResponse.profile_cover:type_name -> profilecover.v1.ProfileCover
+	155, // 61: conversation.v1.SetGroupStatusResponse.status:type_name -> status.v1.Status
+	156, // 62: conversation.v1.SetGroupAvatarShapeResponse.avatar_shape:type_name -> avatarshape.v1.AvatarShape
+	157, // 63: conversation.v1.SetGroupProfileCoverResponse.profile_cover:type_name -> profilecover.v1.ProfileCover
 	2,   // 64: conversation.v1.CreateAttachmentResponse.attachment:type_name -> conversation.v1.MessageAttachment
 	2,   // 65: conversation.v1.GetAttachmentResponse.attachment:type_name -> conversation.v1.MessageAttachment
 	2,   // 66: conversation.v1.GetAttachmentInternalResponse.attachment:type_name -> conversation.v1.MessageAttachment
 	2,   // 67: conversation.v1.ConversationAttachmentItem.attachment:type_name -> conversation.v1.MessageAttachment
-	127, // 68: conversation.v1.ConversationAttachmentItem.created_at:type_name -> google.protobuf.Timestamp
+	154, // 68: conversation.v1.ConversationAttachmentItem.created_at:type_name -> google.protobuf.Timestamp
 	124, // 69: conversation.v1.ListConversationAttachmentsResponse.items:type_name -> conversation.v1.ConversationAttachmentItem
-	23,  // 70: conversation.v1.ConversationService.ListConversations:input_type -> conversation.v1.ListConversationsRequest
-	25,  // 71: conversation.v1.ConversationService.GetConversation:input_type -> conversation.v1.GetConversationRequest
-	27,  // 72: conversation.v1.ConversationService.SearchPublicGroups:input_type -> conversation.v1.SearchPublicGroupsRequest
-	29,  // 73: conversation.v1.ConversationService.CreateGroup:input_type -> conversation.v1.CreateGroupRequest
-	31,  // 74: conversation.v1.ConversationService.UpdateGroup:input_type -> conversation.v1.UpdateGroupRequest
-	104, // 75: conversation.v1.ConversationService.SetGroupStatus:input_type -> conversation.v1.SetGroupStatusRequest
-	106, // 76: conversation.v1.ConversationService.ClearGroupStatus:input_type -> conversation.v1.ClearGroupStatusRequest
-	108, // 77: conversation.v1.ConversationService.SetGroupAvatarShape:input_type -> conversation.v1.SetGroupAvatarShapeRequest
-	110, // 78: conversation.v1.ConversationService.ClearGroupAvatarShape:input_type -> conversation.v1.ClearGroupAvatarShapeRequest
-	112, // 79: conversation.v1.ConversationService.SetGroupProfileCover:input_type -> conversation.v1.SetGroupProfileCoverRequest
-	114, // 80: conversation.v1.ConversationService.ClearGroupProfileCover:input_type -> conversation.v1.ClearGroupProfileCoverRequest
-	33,  // 81: conversation.v1.ConversationService.DeleteConversation:input_type -> conversation.v1.DeleteConversationRequest
-	35,  // 82: conversation.v1.ConversationService.ClearHistory:input_type -> conversation.v1.ClearHistoryRequest
-	37,  // 83: conversation.v1.ConversationService.JoinGroup:input_type -> conversation.v1.JoinGroupRequest
-	40,  // 84: conversation.v1.ConversationService.ListGroupAvatars:input_type -> conversation.v1.ListGroupAvatarsRequest
-	42,  // 85: conversation.v1.ConversationService.AddGroupAvatar:input_type -> conversation.v1.AddGroupAvatarRequest
-	44,  // 86: conversation.v1.ConversationService.SelectGroupAvatar:input_type -> conversation.v1.SelectGroupAvatarRequest
-	46,  // 87: conversation.v1.ConversationService.DeleteGroupAvatar:input_type -> conversation.v1.DeleteGroupAvatarRequest
-	48,  // 88: conversation.v1.ConversationService.SetChatMute:input_type -> conversation.v1.SetChatMuteRequest
-	50,  // 89: conversation.v1.ConversationService.SetChatArchived:input_type -> conversation.v1.SetChatArchivedRequest
-	52,  // 90: conversation.v1.ConversationService.SetChatPinned:input_type -> conversation.v1.SetChatPinnedRequest
-	54,  // 91: conversation.v1.ConversationService.ListMembers:input_type -> conversation.v1.ListMembersRequest
-	56,  // 92: conversation.v1.ConversationService.AddMembers:input_type -> conversation.v1.AddMembersRequest
-	58,  // 93: conversation.v1.ConversationService.SetMemberRole:input_type -> conversation.v1.SetMemberRoleRequest
-	60,  // 94: conversation.v1.ConversationService.RemoveMember:input_type -> conversation.v1.RemoveMemberRequest
-	62,  // 95: conversation.v1.ConversationService.ListBans:input_type -> conversation.v1.ListBansRequest
-	64,  // 96: conversation.v1.ConversationService.Unban:input_type -> conversation.v1.UnbanRequest
-	66,  // 97: conversation.v1.ConversationService.GetInviteInfo:input_type -> conversation.v1.GetInviteInfoRequest
-	68,  // 98: conversation.v1.ConversationService.RegenerateInvite:input_type -> conversation.v1.RegenerateInviteRequest
-	70,  // 99: conversation.v1.ConversationService.RequestJoin:input_type -> conversation.v1.RequestJoinRequest
-	72,  // 100: conversation.v1.ConversationService.ListJoinRequests:input_type -> conversation.v1.ListJoinRequestsRequest
-	74,  // 101: conversation.v1.ConversationService.ApproveJoinRequest:input_type -> conversation.v1.ApproveJoinRequestRequest
-	76,  // 102: conversation.v1.ConversationService.RejectJoinRequest:input_type -> conversation.v1.RejectJoinRequestRequest
-	78,  // 103: conversation.v1.ConversationService.SendMessage:input_type -> conversation.v1.SendMessageRequest
-	80,  // 104: conversation.v1.ConversationService.GetMessage:input_type -> conversation.v1.GetMessageRequest
-	82,  // 105: conversation.v1.ConversationService.ListMessages:input_type -> conversation.v1.ListMessagesRequest
-	84,  // 106: conversation.v1.ConversationService.EditMessage:input_type -> conversation.v1.EditMessageRequest
-	86,  // 107: conversation.v1.ConversationService.DeleteMessage:input_type -> conversation.v1.DeleteMessageRequest
-	88,  // 108: conversation.v1.ConversationService.DeleteMessages:input_type -> conversation.v1.DeleteMessagesRequest
-	7,   // 109: conversation.v1.ConversationService.ForwardMessages:input_type -> conversation.v1.ForwardMessagesRequest
-	90,  // 110: conversation.v1.ConversationService.MarkRead:input_type -> conversation.v1.MarkReadRequest
-	92,  // 111: conversation.v1.ConversationService.ListReaders:input_type -> conversation.v1.ListReadersRequest
-	11,  // 112: conversation.v1.ConversationService.ListPins:input_type -> conversation.v1.ListPinsRequest
-	13,  // 113: conversation.v1.ConversationService.PinMessage:input_type -> conversation.v1.PinMessageRequest
-	15,  // 114: conversation.v1.ConversationService.UnpinMessage:input_type -> conversation.v1.UnpinMessageRequest
-	98,  // 115: conversation.v1.ConversationService.AddReaction:input_type -> conversation.v1.AddReactionRequest
-	100, // 116: conversation.v1.ConversationService.RemoveReaction:input_type -> conversation.v1.RemoveReactionRequest
-	102, // 117: conversation.v1.ConversationService.ListUnreadMentions:input_type -> conversation.v1.ListUnreadMentionsRequest
-	116, // 118: conversation.v1.ConversationService.CreateAttachment:input_type -> conversation.v1.CreateAttachmentRequest
-	118, // 119: conversation.v1.ConversationService.GetAttachment:input_type -> conversation.v1.GetAttachmentRequest
-	120, // 120: conversation.v1.ConversationService.DeletePendingAttachment:input_type -> conversation.v1.DeletePendingAttachmentRequest
-	125, // 121: conversation.v1.ConversationService.ListConversationAttachments:input_type -> conversation.v1.ListConversationAttachmentsRequest
-	94,  // 122: conversation.v1.ConversationInternalService.ListDirectPeers:input_type -> conversation.v1.ListDirectPeersRequest
-	96,  // 123: conversation.v1.ConversationInternalService.ListMemberIDs:input_type -> conversation.v1.ListMemberIDsRequest
-	122, // 124: conversation.v1.ConversationInternalService.GetAttachmentInternal:input_type -> conversation.v1.GetAttachmentInternalRequest
-	24,  // 125: conversation.v1.ConversationService.ListConversations:output_type -> conversation.v1.ListConversationsResponse
-	26,  // 126: conversation.v1.ConversationService.GetConversation:output_type -> conversation.v1.GetConversationResponse
-	28,  // 127: conversation.v1.ConversationService.SearchPublicGroups:output_type -> conversation.v1.SearchPublicGroupsResponse
-	30,  // 128: conversation.v1.ConversationService.CreateGroup:output_type -> conversation.v1.CreateGroupResponse
-	32,  // 129: conversation.v1.ConversationService.UpdateGroup:output_type -> conversation.v1.UpdateGroupResponse
-	105, // 130: conversation.v1.ConversationService.SetGroupStatus:output_type -> conversation.v1.SetGroupStatusResponse
-	107, // 131: conversation.v1.ConversationService.ClearGroupStatus:output_type -> conversation.v1.ClearGroupStatusResponse
-	109, // 132: conversation.v1.ConversationService.SetGroupAvatarShape:output_type -> conversation.v1.SetGroupAvatarShapeResponse
-	111, // 133: conversation.v1.ConversationService.ClearGroupAvatarShape:output_type -> conversation.v1.ClearGroupAvatarShapeResponse
-	113, // 134: conversation.v1.ConversationService.SetGroupProfileCover:output_type -> conversation.v1.SetGroupProfileCoverResponse
-	115, // 135: conversation.v1.ConversationService.ClearGroupProfileCover:output_type -> conversation.v1.ClearGroupProfileCoverResponse
-	34,  // 136: conversation.v1.ConversationService.DeleteConversation:output_type -> conversation.v1.DeleteConversationResponse
-	36,  // 137: conversation.v1.ConversationService.ClearHistory:output_type -> conversation.v1.ClearHistoryResponse
-	38,  // 138: conversation.v1.ConversationService.JoinGroup:output_type -> conversation.v1.JoinGroupResponse
-	41,  // 139: conversation.v1.ConversationService.ListGroupAvatars:output_type -> conversation.v1.ListGroupAvatarsResponse
-	43,  // 140: conversation.v1.ConversationService.AddGroupAvatar:output_type -> conversation.v1.AddGroupAvatarResponse
-	45,  // 141: conversation.v1.ConversationService.SelectGroupAvatar:output_type -> conversation.v1.SelectGroupAvatarResponse
-	47,  // 142: conversation.v1.ConversationService.DeleteGroupAvatar:output_type -> conversation.v1.DeleteGroupAvatarResponse
-	49,  // 143: conversation.v1.ConversationService.SetChatMute:output_type -> conversation.v1.SetChatMuteResponse
-	51,  // 144: conversation.v1.ConversationService.SetChatArchived:output_type -> conversation.v1.SetChatArchivedResponse
-	53,  // 145: conversation.v1.ConversationService.SetChatPinned:output_type -> conversation.v1.SetChatPinnedResponse
-	55,  // 146: conversation.v1.ConversationService.ListMembers:output_type -> conversation.v1.ListMembersResponse
-	57,  // 147: conversation.v1.ConversationService.AddMembers:output_type -> conversation.v1.AddMembersResponse
-	59,  // 148: conversation.v1.ConversationService.SetMemberRole:output_type -> conversation.v1.SetMemberRoleResponse
-	61,  // 149: conversation.v1.ConversationService.RemoveMember:output_type -> conversation.v1.RemoveMemberResponse
-	63,  // 150: conversation.v1.ConversationService.ListBans:output_type -> conversation.v1.ListBansResponse
-	65,  // 151: conversation.v1.ConversationService.Unban:output_type -> conversation.v1.UnbanResponse
-	67,  // 152: conversation.v1.ConversationService.GetInviteInfo:output_type -> conversation.v1.GetInviteInfoResponse
-	69,  // 153: conversation.v1.ConversationService.RegenerateInvite:output_type -> conversation.v1.RegenerateInviteResponse
-	71,  // 154: conversation.v1.ConversationService.RequestJoin:output_type -> conversation.v1.RequestJoinResponse
-	73,  // 155: conversation.v1.ConversationService.ListJoinRequests:output_type -> conversation.v1.ListJoinRequestsResponse
-	75,  // 156: conversation.v1.ConversationService.ApproveJoinRequest:output_type -> conversation.v1.ApproveJoinRequestResponse
-	77,  // 157: conversation.v1.ConversationService.RejectJoinRequest:output_type -> conversation.v1.RejectJoinRequestResponse
-	79,  // 158: conversation.v1.ConversationService.SendMessage:output_type -> conversation.v1.SendMessageResponse
-	81,  // 159: conversation.v1.ConversationService.GetMessage:output_type -> conversation.v1.GetMessageResponse
-	83,  // 160: conversation.v1.ConversationService.ListMessages:output_type -> conversation.v1.ListMessagesResponse
-	85,  // 161: conversation.v1.ConversationService.EditMessage:output_type -> conversation.v1.EditMessageResponse
-	87,  // 162: conversation.v1.ConversationService.DeleteMessage:output_type -> conversation.v1.DeleteMessageResponse
-	89,  // 163: conversation.v1.ConversationService.DeleteMessages:output_type -> conversation.v1.DeleteMessagesResponse
-	9,   // 164: conversation.v1.ConversationService.ForwardMessages:output_type -> conversation.v1.ForwardMessagesResponse
-	91,  // 165: conversation.v1.ConversationService.MarkRead:output_type -> conversation.v1.MarkReadResponse
-	93,  // 166: conversation.v1.ConversationService.ListReaders:output_type -> conversation.v1.ListReadersResponse
-	12,  // 167: conversation.v1.ConversationService.ListPins:output_type -> conversation.v1.ListPinsResponse
-	14,  // 168: conversation.v1.ConversationService.PinMessage:output_type -> conversation.v1.PinMessageResponse
-	16,  // 169: conversation.v1.ConversationService.UnpinMessage:output_type -> conversation.v1.UnpinMessageResponse
-	99,  // 170: conversation.v1.ConversationService.AddReaction:output_type -> conversation.v1.AddReactionResponse
-	101, // 171: conversation.v1.ConversationService.RemoveReaction:output_type -> conversation.v1.RemoveReactionResponse
-	103, // 172: conversation.v1.ConversationService.ListUnreadMentions:output_type -> conversation.v1.ListUnreadMentionsResponse
-	117, // 173: conversation.v1.ConversationService.CreateAttachment:output_type -> conversation.v1.CreateAttachmentResponse
-	119, // 174: conversation.v1.ConversationService.GetAttachment:output_type -> conversation.v1.GetAttachmentResponse
-	121, // 175: conversation.v1.ConversationService.DeletePendingAttachment:output_type -> conversation.v1.DeletePendingAttachmentResponse
-	126, // 176: conversation.v1.ConversationService.ListConversationAttachments:output_type -> conversation.v1.ListConversationAttachmentsResponse
-	95,  // 177: conversation.v1.ConversationInternalService.ListDirectPeers:output_type -> conversation.v1.ListDirectPeersResponse
-	97,  // 178: conversation.v1.ConversationInternalService.ListMemberIDs:output_type -> conversation.v1.ListMemberIDsResponse
-	123, // 179: conversation.v1.ConversationInternalService.GetAttachmentInternal:output_type -> conversation.v1.GetAttachmentInternalResponse
-	125, // [125:180] is the sub-list for method output_type
-	70,  // [70:125] is the sub-list for method input_type
-	70,  // [70:70] is the sub-list for extension type_name
-	70,  // [70:70] is the sub-list for extension extendee
-	0,   // [0:70] is the sub-list for field type_name
+	127, // 70: conversation.v1.AdminGetConversationStatsResponse.messages_by_day:type_name -> conversation.v1.ConversationDailyCount
+	0,   // 71: conversation.v1.AdminGroupSummary.conversation:type_name -> conversation.v1.Conversation
+	130, // 72: conversation.v1.AdminListGroupsResponse.items:type_name -> conversation.v1.AdminGroupSummary
+	130, // 73: conversation.v1.AdminGetGroupResponse.group:type_name -> conversation.v1.AdminGroupSummary
+	130, // 74: conversation.v1.AdminModerateGroupResponse.group:type_name -> conversation.v1.AdminGroupSummary
+	139, // 75: conversation.v1.AdminGetStorageStatsResponse.by_kind:type_name -> conversation.v1.AttachmentKindStat
+	2,   // 76: conversation.v1.AdminAttachmentItem.attachment:type_name -> conversation.v1.MessageAttachment
+	154, // 77: conversation.v1.AdminAttachmentItem.created_at:type_name -> google.protobuf.Timestamp
+	142, // 78: conversation.v1.AdminListAttachmentsResponse.items:type_name -> conversation.v1.AdminAttachmentItem
+	150, // 79: conversation.v1.ListStorageCleanupJobsResponse.items:type_name -> conversation.v1.StorageCleanupJob
+	23,  // 80: conversation.v1.ConversationService.ListConversations:input_type -> conversation.v1.ListConversationsRequest
+	25,  // 81: conversation.v1.ConversationService.GetConversation:input_type -> conversation.v1.GetConversationRequest
+	27,  // 82: conversation.v1.ConversationService.SearchPublicGroups:input_type -> conversation.v1.SearchPublicGroupsRequest
+	29,  // 83: conversation.v1.ConversationService.CreateGroup:input_type -> conversation.v1.CreateGroupRequest
+	31,  // 84: conversation.v1.ConversationService.UpdateGroup:input_type -> conversation.v1.UpdateGroupRequest
+	104, // 85: conversation.v1.ConversationService.SetGroupStatus:input_type -> conversation.v1.SetGroupStatusRequest
+	106, // 86: conversation.v1.ConversationService.ClearGroupStatus:input_type -> conversation.v1.ClearGroupStatusRequest
+	108, // 87: conversation.v1.ConversationService.SetGroupAvatarShape:input_type -> conversation.v1.SetGroupAvatarShapeRequest
+	110, // 88: conversation.v1.ConversationService.ClearGroupAvatarShape:input_type -> conversation.v1.ClearGroupAvatarShapeRequest
+	112, // 89: conversation.v1.ConversationService.SetGroupProfileCover:input_type -> conversation.v1.SetGroupProfileCoverRequest
+	114, // 90: conversation.v1.ConversationService.ClearGroupProfileCover:input_type -> conversation.v1.ClearGroupProfileCoverRequest
+	33,  // 91: conversation.v1.ConversationService.DeleteConversation:input_type -> conversation.v1.DeleteConversationRequest
+	35,  // 92: conversation.v1.ConversationService.ClearHistory:input_type -> conversation.v1.ClearHistoryRequest
+	37,  // 93: conversation.v1.ConversationService.JoinGroup:input_type -> conversation.v1.JoinGroupRequest
+	40,  // 94: conversation.v1.ConversationService.ListGroupAvatars:input_type -> conversation.v1.ListGroupAvatarsRequest
+	42,  // 95: conversation.v1.ConversationService.AddGroupAvatar:input_type -> conversation.v1.AddGroupAvatarRequest
+	44,  // 96: conversation.v1.ConversationService.SelectGroupAvatar:input_type -> conversation.v1.SelectGroupAvatarRequest
+	46,  // 97: conversation.v1.ConversationService.DeleteGroupAvatar:input_type -> conversation.v1.DeleteGroupAvatarRequest
+	48,  // 98: conversation.v1.ConversationService.SetChatMute:input_type -> conversation.v1.SetChatMuteRequest
+	50,  // 99: conversation.v1.ConversationService.SetChatArchived:input_type -> conversation.v1.SetChatArchivedRequest
+	52,  // 100: conversation.v1.ConversationService.SetChatPinned:input_type -> conversation.v1.SetChatPinnedRequest
+	54,  // 101: conversation.v1.ConversationService.ListMembers:input_type -> conversation.v1.ListMembersRequest
+	56,  // 102: conversation.v1.ConversationService.AddMembers:input_type -> conversation.v1.AddMembersRequest
+	58,  // 103: conversation.v1.ConversationService.SetMemberRole:input_type -> conversation.v1.SetMemberRoleRequest
+	60,  // 104: conversation.v1.ConversationService.RemoveMember:input_type -> conversation.v1.RemoveMemberRequest
+	62,  // 105: conversation.v1.ConversationService.ListBans:input_type -> conversation.v1.ListBansRequest
+	64,  // 106: conversation.v1.ConversationService.Unban:input_type -> conversation.v1.UnbanRequest
+	66,  // 107: conversation.v1.ConversationService.GetInviteInfo:input_type -> conversation.v1.GetInviteInfoRequest
+	68,  // 108: conversation.v1.ConversationService.RegenerateInvite:input_type -> conversation.v1.RegenerateInviteRequest
+	70,  // 109: conversation.v1.ConversationService.RequestJoin:input_type -> conversation.v1.RequestJoinRequest
+	72,  // 110: conversation.v1.ConversationService.ListJoinRequests:input_type -> conversation.v1.ListJoinRequestsRequest
+	74,  // 111: conversation.v1.ConversationService.ApproveJoinRequest:input_type -> conversation.v1.ApproveJoinRequestRequest
+	76,  // 112: conversation.v1.ConversationService.RejectJoinRequest:input_type -> conversation.v1.RejectJoinRequestRequest
+	78,  // 113: conversation.v1.ConversationService.SendMessage:input_type -> conversation.v1.SendMessageRequest
+	80,  // 114: conversation.v1.ConversationService.GetMessage:input_type -> conversation.v1.GetMessageRequest
+	82,  // 115: conversation.v1.ConversationService.ListMessages:input_type -> conversation.v1.ListMessagesRequest
+	84,  // 116: conversation.v1.ConversationService.EditMessage:input_type -> conversation.v1.EditMessageRequest
+	86,  // 117: conversation.v1.ConversationService.DeleteMessage:input_type -> conversation.v1.DeleteMessageRequest
+	88,  // 118: conversation.v1.ConversationService.DeleteMessages:input_type -> conversation.v1.DeleteMessagesRequest
+	7,   // 119: conversation.v1.ConversationService.ForwardMessages:input_type -> conversation.v1.ForwardMessagesRequest
+	90,  // 120: conversation.v1.ConversationService.MarkRead:input_type -> conversation.v1.MarkReadRequest
+	92,  // 121: conversation.v1.ConversationService.ListReaders:input_type -> conversation.v1.ListReadersRequest
+	11,  // 122: conversation.v1.ConversationService.ListPins:input_type -> conversation.v1.ListPinsRequest
+	13,  // 123: conversation.v1.ConversationService.PinMessage:input_type -> conversation.v1.PinMessageRequest
+	15,  // 124: conversation.v1.ConversationService.UnpinMessage:input_type -> conversation.v1.UnpinMessageRequest
+	98,  // 125: conversation.v1.ConversationService.AddReaction:input_type -> conversation.v1.AddReactionRequest
+	100, // 126: conversation.v1.ConversationService.RemoveReaction:input_type -> conversation.v1.RemoveReactionRequest
+	102, // 127: conversation.v1.ConversationService.ListUnreadMentions:input_type -> conversation.v1.ListUnreadMentionsRequest
+	116, // 128: conversation.v1.ConversationService.CreateAttachment:input_type -> conversation.v1.CreateAttachmentRequest
+	118, // 129: conversation.v1.ConversationService.GetAttachment:input_type -> conversation.v1.GetAttachmentRequest
+	120, // 130: conversation.v1.ConversationService.DeletePendingAttachment:input_type -> conversation.v1.DeletePendingAttachmentRequest
+	125, // 131: conversation.v1.ConversationService.ListConversationAttachments:input_type -> conversation.v1.ListConversationAttachmentsRequest
+	94,  // 132: conversation.v1.ConversationInternalService.ListDirectPeers:input_type -> conversation.v1.ListDirectPeersRequest
+	96,  // 133: conversation.v1.ConversationInternalService.ListMemberIDs:input_type -> conversation.v1.ListMemberIDsRequest
+	122, // 134: conversation.v1.ConversationInternalService.GetAttachmentInternal:input_type -> conversation.v1.GetAttachmentInternalRequest
+	128, // 135: conversation.v1.ConversationInternalService.AdminGetConversationStats:input_type -> conversation.v1.AdminGetConversationStatsRequest
+	131, // 136: conversation.v1.ConversationInternalService.AdminListGroups:input_type -> conversation.v1.AdminListGroupsRequest
+	133, // 137: conversation.v1.ConversationInternalService.AdminGetGroup:input_type -> conversation.v1.AdminGetGroupRequest
+	135, // 138: conversation.v1.ConversationInternalService.AdminModerateGroup:input_type -> conversation.v1.AdminModerateGroupRequest
+	137, // 139: conversation.v1.ConversationInternalService.AdminDeleteGroup:input_type -> conversation.v1.AdminDeleteGroupRequest
+	140, // 140: conversation.v1.ConversationInternalService.AdminGetStorageStats:input_type -> conversation.v1.AdminGetStorageStatsRequest
+	143, // 141: conversation.v1.ConversationInternalService.AdminListAttachments:input_type -> conversation.v1.AdminListAttachmentsRequest
+	145, // 142: conversation.v1.ConversationInternalService.AdminDeleteAttachment:input_type -> conversation.v1.AdminDeleteAttachmentRequest
+	147, // 143: conversation.v1.ConversationInternalService.AdminCleanupOrphans:input_type -> conversation.v1.AdminCleanupOrphansRequest
+	149, // 144: conversation.v1.ConversationInternalService.ListStorageCleanupJobs:input_type -> conversation.v1.ListStorageCleanupJobsRequest
+	152, // 145: conversation.v1.ConversationInternalService.FinishStorageCleanupJob:input_type -> conversation.v1.FinishStorageCleanupJobRequest
+	24,  // 146: conversation.v1.ConversationService.ListConversations:output_type -> conversation.v1.ListConversationsResponse
+	26,  // 147: conversation.v1.ConversationService.GetConversation:output_type -> conversation.v1.GetConversationResponse
+	28,  // 148: conversation.v1.ConversationService.SearchPublicGroups:output_type -> conversation.v1.SearchPublicGroupsResponse
+	30,  // 149: conversation.v1.ConversationService.CreateGroup:output_type -> conversation.v1.CreateGroupResponse
+	32,  // 150: conversation.v1.ConversationService.UpdateGroup:output_type -> conversation.v1.UpdateGroupResponse
+	105, // 151: conversation.v1.ConversationService.SetGroupStatus:output_type -> conversation.v1.SetGroupStatusResponse
+	107, // 152: conversation.v1.ConversationService.ClearGroupStatus:output_type -> conversation.v1.ClearGroupStatusResponse
+	109, // 153: conversation.v1.ConversationService.SetGroupAvatarShape:output_type -> conversation.v1.SetGroupAvatarShapeResponse
+	111, // 154: conversation.v1.ConversationService.ClearGroupAvatarShape:output_type -> conversation.v1.ClearGroupAvatarShapeResponse
+	113, // 155: conversation.v1.ConversationService.SetGroupProfileCover:output_type -> conversation.v1.SetGroupProfileCoverResponse
+	115, // 156: conversation.v1.ConversationService.ClearGroupProfileCover:output_type -> conversation.v1.ClearGroupProfileCoverResponse
+	34,  // 157: conversation.v1.ConversationService.DeleteConversation:output_type -> conversation.v1.DeleteConversationResponse
+	36,  // 158: conversation.v1.ConversationService.ClearHistory:output_type -> conversation.v1.ClearHistoryResponse
+	38,  // 159: conversation.v1.ConversationService.JoinGroup:output_type -> conversation.v1.JoinGroupResponse
+	41,  // 160: conversation.v1.ConversationService.ListGroupAvatars:output_type -> conversation.v1.ListGroupAvatarsResponse
+	43,  // 161: conversation.v1.ConversationService.AddGroupAvatar:output_type -> conversation.v1.AddGroupAvatarResponse
+	45,  // 162: conversation.v1.ConversationService.SelectGroupAvatar:output_type -> conversation.v1.SelectGroupAvatarResponse
+	47,  // 163: conversation.v1.ConversationService.DeleteGroupAvatar:output_type -> conversation.v1.DeleteGroupAvatarResponse
+	49,  // 164: conversation.v1.ConversationService.SetChatMute:output_type -> conversation.v1.SetChatMuteResponse
+	51,  // 165: conversation.v1.ConversationService.SetChatArchived:output_type -> conversation.v1.SetChatArchivedResponse
+	53,  // 166: conversation.v1.ConversationService.SetChatPinned:output_type -> conversation.v1.SetChatPinnedResponse
+	55,  // 167: conversation.v1.ConversationService.ListMembers:output_type -> conversation.v1.ListMembersResponse
+	57,  // 168: conversation.v1.ConversationService.AddMembers:output_type -> conversation.v1.AddMembersResponse
+	59,  // 169: conversation.v1.ConversationService.SetMemberRole:output_type -> conversation.v1.SetMemberRoleResponse
+	61,  // 170: conversation.v1.ConversationService.RemoveMember:output_type -> conversation.v1.RemoveMemberResponse
+	63,  // 171: conversation.v1.ConversationService.ListBans:output_type -> conversation.v1.ListBansResponse
+	65,  // 172: conversation.v1.ConversationService.Unban:output_type -> conversation.v1.UnbanResponse
+	67,  // 173: conversation.v1.ConversationService.GetInviteInfo:output_type -> conversation.v1.GetInviteInfoResponse
+	69,  // 174: conversation.v1.ConversationService.RegenerateInvite:output_type -> conversation.v1.RegenerateInviteResponse
+	71,  // 175: conversation.v1.ConversationService.RequestJoin:output_type -> conversation.v1.RequestJoinResponse
+	73,  // 176: conversation.v1.ConversationService.ListJoinRequests:output_type -> conversation.v1.ListJoinRequestsResponse
+	75,  // 177: conversation.v1.ConversationService.ApproveJoinRequest:output_type -> conversation.v1.ApproveJoinRequestResponse
+	77,  // 178: conversation.v1.ConversationService.RejectJoinRequest:output_type -> conversation.v1.RejectJoinRequestResponse
+	79,  // 179: conversation.v1.ConversationService.SendMessage:output_type -> conversation.v1.SendMessageResponse
+	81,  // 180: conversation.v1.ConversationService.GetMessage:output_type -> conversation.v1.GetMessageResponse
+	83,  // 181: conversation.v1.ConversationService.ListMessages:output_type -> conversation.v1.ListMessagesResponse
+	85,  // 182: conversation.v1.ConversationService.EditMessage:output_type -> conversation.v1.EditMessageResponse
+	87,  // 183: conversation.v1.ConversationService.DeleteMessage:output_type -> conversation.v1.DeleteMessageResponse
+	89,  // 184: conversation.v1.ConversationService.DeleteMessages:output_type -> conversation.v1.DeleteMessagesResponse
+	9,   // 185: conversation.v1.ConversationService.ForwardMessages:output_type -> conversation.v1.ForwardMessagesResponse
+	91,  // 186: conversation.v1.ConversationService.MarkRead:output_type -> conversation.v1.MarkReadResponse
+	93,  // 187: conversation.v1.ConversationService.ListReaders:output_type -> conversation.v1.ListReadersResponse
+	12,  // 188: conversation.v1.ConversationService.ListPins:output_type -> conversation.v1.ListPinsResponse
+	14,  // 189: conversation.v1.ConversationService.PinMessage:output_type -> conversation.v1.PinMessageResponse
+	16,  // 190: conversation.v1.ConversationService.UnpinMessage:output_type -> conversation.v1.UnpinMessageResponse
+	99,  // 191: conversation.v1.ConversationService.AddReaction:output_type -> conversation.v1.AddReactionResponse
+	101, // 192: conversation.v1.ConversationService.RemoveReaction:output_type -> conversation.v1.RemoveReactionResponse
+	103, // 193: conversation.v1.ConversationService.ListUnreadMentions:output_type -> conversation.v1.ListUnreadMentionsResponse
+	117, // 194: conversation.v1.ConversationService.CreateAttachment:output_type -> conversation.v1.CreateAttachmentResponse
+	119, // 195: conversation.v1.ConversationService.GetAttachment:output_type -> conversation.v1.GetAttachmentResponse
+	121, // 196: conversation.v1.ConversationService.DeletePendingAttachment:output_type -> conversation.v1.DeletePendingAttachmentResponse
+	126, // 197: conversation.v1.ConversationService.ListConversationAttachments:output_type -> conversation.v1.ListConversationAttachmentsResponse
+	95,  // 198: conversation.v1.ConversationInternalService.ListDirectPeers:output_type -> conversation.v1.ListDirectPeersResponse
+	97,  // 199: conversation.v1.ConversationInternalService.ListMemberIDs:output_type -> conversation.v1.ListMemberIDsResponse
+	123, // 200: conversation.v1.ConversationInternalService.GetAttachmentInternal:output_type -> conversation.v1.GetAttachmentInternalResponse
+	129, // 201: conversation.v1.ConversationInternalService.AdminGetConversationStats:output_type -> conversation.v1.AdminGetConversationStatsResponse
+	132, // 202: conversation.v1.ConversationInternalService.AdminListGroups:output_type -> conversation.v1.AdminListGroupsResponse
+	134, // 203: conversation.v1.ConversationInternalService.AdminGetGroup:output_type -> conversation.v1.AdminGetGroupResponse
+	136, // 204: conversation.v1.ConversationInternalService.AdminModerateGroup:output_type -> conversation.v1.AdminModerateGroupResponse
+	138, // 205: conversation.v1.ConversationInternalService.AdminDeleteGroup:output_type -> conversation.v1.AdminDeleteGroupResponse
+	141, // 206: conversation.v1.ConversationInternalService.AdminGetStorageStats:output_type -> conversation.v1.AdminGetStorageStatsResponse
+	144, // 207: conversation.v1.ConversationInternalService.AdminListAttachments:output_type -> conversation.v1.AdminListAttachmentsResponse
+	146, // 208: conversation.v1.ConversationInternalService.AdminDeleteAttachment:output_type -> conversation.v1.AdminDeleteAttachmentResponse
+	148, // 209: conversation.v1.ConversationInternalService.AdminCleanupOrphans:output_type -> conversation.v1.AdminCleanupOrphansResponse
+	151, // 210: conversation.v1.ConversationInternalService.ListStorageCleanupJobs:output_type -> conversation.v1.ListStorageCleanupJobsResponse
+	153, // 211: conversation.v1.ConversationInternalService.FinishStorageCleanupJob:output_type -> conversation.v1.FinishStorageCleanupJobResponse
+	146, // [146:212] is the sub-list for method output_type
+	80,  // [80:146] is the sub-list for method input_type
+	80,  // [80:80] is the sub-list for extension type_name
+	80,  // [80:80] is the sub-list for extension extendee
+	0,   // [0:80] is the sub-list for field type_name
 }
 
 func init() { file_conversation_v1_conversation_proto_init() }
@@ -8290,13 +10041,15 @@ func file_conversation_v1_conversation_proto_init() {
 	file_conversation_v1_conversation_proto_msgTypes[121].OneofWrappers = []any{}
 	file_conversation_v1_conversation_proto_msgTypes[125].OneofWrappers = []any{}
 	file_conversation_v1_conversation_proto_msgTypes[126].OneofWrappers = []any{}
+	file_conversation_v1_conversation_proto_msgTypes[142].OneofWrappers = []any{}
+	file_conversation_v1_conversation_proto_msgTypes[146].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_conversation_v1_conversation_proto_rawDesc), len(file_conversation_v1_conversation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   127,
+			NumMessages:   154,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

@@ -23,6 +23,7 @@ type Config struct {
 	VerificationTTL      time.Duration
 
 	FrontendURL string
+	AdminEmails []string
 
 	// Kafka
 	KafkaBrokers []string
@@ -47,6 +48,7 @@ func Load() (*Config, error) {
 		VerificationTTL:      parseDuration("VERIFICATION_TTL", 15*time.Minute),
 
 		FrontendURL: getEnv("FRONTEND_URL", ""),
+		AdminEmails: parseLowerSlice("ADMIN_EMAILS"),
 
 		KafkaBrokers: parseStringSlice("KAFKA_BROKERS", []string{"kafka:29092"}),
 
@@ -140,6 +142,21 @@ func parseStringSlice(key string, fallback []string) []string {
 	}
 	if len(res) == 0 {
 		return fallback
+	}
+	return res
+}
+
+func parseLowerSlice(key string) []string {
+	v := os.Getenv(key)
+	if v == "" {
+		return nil
+	}
+	parts := strings.Split(v, ",")
+	res := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.ToLower(strings.TrimSpace(p)); trimmed != "" {
+			res = append(res, trimmed)
+		}
 	}
 	return res
 }

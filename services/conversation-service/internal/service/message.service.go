@@ -47,6 +47,7 @@ type ListMessagesQuery struct {
 }
 
 type MessageService interface {
+	AdminDeleteAttachment(ctx context.Context, actorID, attachmentID uuid.UUID) error
 	Send(ctx context.Context, senderID uuid.UUID, in SendMessageInput) (*models.Message, error)
 	List(ctx context.Context, userID, convID uuid.UUID, before *uuid.UUID, limit int) ([]models.Message, error)
 	ListPage(ctx context.Context, userID, convID uuid.UUID, q ListMessagesQuery) (*models.MessagePage, error)
@@ -108,7 +109,7 @@ func NewMessageService(
 	return &messageService{
 		db: db, convs: convs, msgs: msgs, pins: pins, reactions: reactions,
 		attachments: repository.NewAttachmentRepository(),
-		outbox: outbox, users: users, cipher: cipher, log: log,
+		outbox:      outbox, users: users, cipher: cipher, log: log,
 	}
 }
 
@@ -743,39 +744,44 @@ func (s *messageService) Delete(ctx context.Context, userID, messageID uuid.UUID
 			return apperror.ErrForbidden
 		}
 
-		deleted, err := s.msgs.SoftDelete(ctx, tx, messageID)
-		if err != nil || !deleted {
-			return err // повторное удаление идемпотентно и не порождает событие
-		}
-		if err = s.outbox.ScrubMessageContent(ctx, tx, messageID); err != nil {
+		return s.deleteMessageTx(ctx, tx, rec, userID)
+	})
+}
+
+func (s *messageService) deleteMessageTx(ctx context.Context, tx repository.DBTX, rec *repository.MessageRecord, userID uuid.UUID) error {
+	messageID := rec.ID
+	deleted, err := s.msgs.SoftDelete(ctx, tx, messageID)
+	if err != nil || !deleted {
+		return err // повторное удаление идемпотентно и не порождает событие
+	}
+	if err = s.outbox.ScrubMessageContent(ctx, tx, messageID); err != nil {
+		return err
+	}
+	if err = s.reactions.DeleteByMessage(ctx, tx, messageID); err != nil {
+		return err
+	}
+	if err = s.msgs.DeleteMentionsByMessage(ctx, tx, messageID); err != nil {
+		return err
+	}
+	// удалённое сообщение не остаётся закреплённым ни у кого
+	owners, err := s.pins.DeleteForMessage(ctx, tx, messageID)
+	if err != nil {
+		return err
+	}
+	if len(owners) > 0 {
+		if err = s.publishPinsChanged(ctx, tx, rec.ConversationID, owners); err != nil {
 			return err
 		}
-		if err = s.reactions.DeleteByMessage(ctx, tx, messageID); err != nil {
-			return err
-		}
-		if err = s.msgs.DeleteMentionsByMessage(ctx, tx, messageID); err != nil {
-			return err
-		}
-		// удалённое сообщение не остаётся закреплённым ни у кого
-		owners, err := s.pins.DeleteForMessage(ctx, tx, messageID)
-		if err != nil {
-			return err
-		}
-		if len(owners) > 0 {
-			if err = s.publishPinsChanged(ctx, tx, rec.ConversationID, owners); err != nil {
-				return err
-			}
-		}
-		memberIDs, err := s.convs.MemberIDs(ctx, tx, rec.ConversationID)
-		if err != nil {
-			return err
-		}
-		return s.publish(ctx, tx, events.TopicMessageEvents, rec.ConversationID, events.TypeMessageDeleted, events.MessageDeletedPayload{
-			ConversationID: rec.ConversationID,
-			MessageID:      messageID,
-			DeletedBy:      userID,
-			MemberIDs:      memberIDs,
-		})
+	}
+	memberIDs, err := s.convs.MemberIDs(ctx, tx, rec.ConversationID)
+	if err != nil {
+		return err
+	}
+	return s.publish(ctx, tx, events.TopicMessageEvents, rec.ConversationID, events.TypeMessageDeleted, events.MessageDeletedPayload{
+		ConversationID: rec.ConversationID,
+		MessageID:      messageID,
+		DeletedBy:      userID,
+		MemberIDs:      memberIDs,
 	})
 }
 

@@ -6,6 +6,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"net/http"
@@ -65,7 +66,11 @@ func (s *S3) objectURL(key string) string {
 }
 
 func (s *S3) do(ctx context.Context, method, key string, body []byte, header http.Header) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, method, s.objectURL(key), bytes.NewReader(body))
+	return s.doURL(ctx, method, s.objectURL(key), body, header)
+}
+
+func (s *S3) doURL(ctx context.Context, method, target string, body []byte, header http.Header) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
@@ -314,4 +319,54 @@ func uriEncode(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// CheckBucket probes the configured bucket without creating or modifying it.
+func (s *S3) CheckBucket(ctx context.Context) error {
+	resp, err := s.do(ctx, http.MethodHead, "", nil, nil)
+	if err != nil {
+		return err
+	}
+	defer drain(resp)
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("head bucket: status %d", resp.StatusCode)
+	}
+	return nil
+}
+
+// AvatarObjectStats returns the physical object count and bytes, including avatar variants.
+func (s *S3) AvatarObjectStats(ctx context.Context) (int64, int64, error) {
+	parameters := url.Values{"list-type": {"2"}, "prefix": {"avatars/"}}
+	var count, size int64
+	for {
+		resp, err := s.doURL(ctx, http.MethodGet, s.objectURL("")+"?"+parameters.Encode(), nil, nil)
+		if err != nil {
+			return 0, 0, err
+		}
+		if resp.StatusCode != http.StatusOK {
+			drain(resp)
+			return 0, 0, fmt.Errorf("list avatar objects: status %d", resp.StatusCode)
+		}
+		var page struct {
+			Contents              []struct{ Size int64 }
+			IsTruncated           bool
+			NextContinuationToken string
+		}
+		err = xml.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&page)
+		drain(resp)
+		if err != nil {
+			return 0, 0, err
+		}
+		for _, object := range page.Contents {
+			count++
+			size += object.Size
+		}
+		if !page.IsTruncated {
+			return count, size, nil
+		}
+		if page.NextContinuationToken == "" || page.NextContinuationToken == parameters.Get("continuation-token") {
+			return 0, 0, fmt.Errorf("list avatar objects: invalid continuation token")
+		}
+		parameters.Set("continuation-token", page.NextContinuationToken)
+	}
 }

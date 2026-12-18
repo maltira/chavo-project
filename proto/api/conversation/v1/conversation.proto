@@ -101,6 +101,18 @@ service ConversationInternalService {
   rpc ListMemberIDs(ListMemberIDsRequest) returns (ListMemberIDsResponse);
   // GetAttachmentInternal - чтение метаданных вложения по подписанной ссылке Gateway (удалённые сообщения - NotFound)
   rpc GetAttachmentInternal(GetAttachmentInternalRequest) returns (GetAttachmentInternalResponse);
+  // Админские внутренние методы (только метаданные и хранилище, без чтения личной переписки)
+  rpc AdminGetConversationStats(AdminGetConversationStatsRequest) returns (AdminGetConversationStatsResponse);
+  rpc AdminListGroups(AdminListGroupsRequest) returns (AdminListGroupsResponse);
+  rpc AdminGetGroup(AdminGetGroupRequest) returns (AdminGetGroupResponse);
+  rpc AdminModerateGroup(AdminModerateGroupRequest) returns (AdminModerateGroupResponse);
+  rpc AdminDeleteGroup(AdminDeleteGroupRequest) returns (AdminDeleteGroupResponse);
+  rpc AdminGetStorageStats(AdminGetStorageStatsRequest) returns (AdminGetStorageStatsResponse);
+  rpc AdminListAttachments(AdminListAttachmentsRequest) returns (AdminListAttachmentsResponse);
+  rpc AdminDeleteAttachment(AdminDeleteAttachmentRequest) returns (AdminDeleteAttachmentResponse);
+  rpc AdminCleanupOrphans(AdminCleanupOrphansRequest) returns (AdminCleanupOrphansResponse);
+  rpc ListStorageCleanupJobs(ListStorageCleanupJobsRequest) returns (ListStorageCleanupJobsResponse);
+  rpc FinishStorageCleanupJob(FinishStorageCleanupJobRequest) returns (FinishStorageCleanupJobResponse);
 }
 
 message Conversation {
@@ -772,3 +784,144 @@ message ListConversationAttachmentsResponse {
   repeated ConversationAttachmentItem items = 1;
   optional string next_before = 2;
 }
+
+message ConversationDailyCount {
+  string date = 1;
+  int64 count = 2;
+}
+
+message AdminGetConversationStatsRequest {
+  int32 days = 1;
+}
+message AdminGetConversationStatsResponse {
+  int64 total_groups = 1;
+  int64 public_groups = 2;
+  int64 private_groups = 3;
+  int64 total_directs = 4;
+  int64 total_messages = 5;
+  int64 messages_24h = 6;
+  int64 messages_7d = 7;
+  int64 pending_outbox = 8;
+  int64 failed_outbox = 9;
+  repeated ConversationDailyCount messages_by_day = 10;
+}
+
+message AdminGroupSummary {
+  Conversation conversation = 1;
+  int32 members_count = 2;
+  int64 messages_count = 3;
+  int32 admins_count = 4;
+  int32 bans_count = 5;
+  int32 pending_join_requests = 6;
+}
+
+message AdminListGroupsRequest {
+  string query = 1;
+  // all, public, private
+  string visibility = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message AdminListGroupsResponse {
+  repeated AdminGroupSummary items = 1;
+  int64 total = 2;
+}
+
+message AdminGetGroupRequest {
+  string conversation_id = 1;
+}
+message AdminGetGroupResponse {
+  AdminGroupSummary group = 1;
+  repeated string admin_ids = 2;
+}
+
+message AdminModerateGroupRequest {
+  string conversation_id = 1;
+  bool clear_avatar = 2;
+  bool clear_description = 3;
+  bool clear_status = 4;
+  bool clear_cover = 5;
+  bool clear_avatar_shape = 6;
+  bool make_private = 7;
+  bool reset_invite = 8;
+}
+message AdminModerateGroupResponse {
+  AdminGroupSummary group = 1;
+  repeated string removed_avatar_urls = 2;
+}
+
+message AdminDeleteGroupRequest {
+  string conversation_id = 1;
+}
+message AdminDeleteGroupResponse {
+  repeated string removed_avatar_urls = 1;
+  repeated string removed_attachment_keys = 2;
+}
+
+message AttachmentKindStat {
+  string kind = 1;
+  int64 count = 2;
+  int64 total_bytes = 3;
+}
+
+message AdminGetStorageStatsRequest {}
+message AdminGetStorageStatsResponse {
+  repeated AttachmentKindStat by_kind = 1;
+  int64 total_count = 2;
+  int64 total_bytes = 3;
+  int64 orphan_count = 4;
+  int64 orphan_bytes = 5;
+  int64 group_avatars_count = 6;
+}
+
+message AdminAttachmentItem {
+  MessageAttachment attachment = 1;
+  optional string message_id = 2;
+  optional string conversation_id = 3;
+  string uploader_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message AdminListAttachmentsRequest {
+  // пусто - все, иначе image, file, voice, video_note
+  string kind = 1;
+  string query = 2;
+  bool only_orphans = 3;
+  int32 limit = 4;
+  int32 offset = 5;
+}
+message AdminListAttachmentsResponse {
+  repeated AdminAttachmentItem items = 1;
+  int64 total = 2;
+}
+
+message AdminDeleteAttachmentRequest {
+  string attachment_id = 1;
+}
+message AdminDeleteAttachmentResponse {
+  string object_key = 1;
+  optional string thumb_key = 2;
+}
+
+message AdminCleanupOrphansRequest {
+  int32 older_than_hours = 1;
+}
+message AdminCleanupOrphansResponse {
+  int64 deleted_count = 1;
+  int64 freed_bytes = 2;
+  repeated string object_keys = 3;
+}
+
+
+message ListStorageCleanupJobsRequest {}
+message StorageCleanupJob {
+  string object_key = 1;
+}
+message ListStorageCleanupJobsResponse {
+  repeated StorageCleanupJob items = 1;
+}
+message FinishStorageCleanupJobRequest {
+  string object_key = 1;
+  bool succeeded = 2;
+}
+message FinishStorageCleanupJobResponse {}

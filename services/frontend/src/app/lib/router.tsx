@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
     {
         element: <RequireAuth />,
         children: [
+            { path: '/admin/*', lazy: () => import('@/pages/admin') },
             {
                 element: <RequireNoProfile />,
                 children: [{ path: ROUTES.profileSetup, element: <ProfileSetupPage /> }],

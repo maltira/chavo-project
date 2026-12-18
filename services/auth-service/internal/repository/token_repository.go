@@ -44,9 +44,14 @@ func (r *tokenRepository) Save(ctx context.Context, token *models.RefreshToken) 
 	}
 	defer tx.Rollback(ctx)
 
-	// FOR SHARE сериализует выдачу сессии с SoftDeleteTx (UPDATE users берёт FOR UPDATE)
+	// FOR SHARE сериализует выдачу сессии с SoftDeleteTx и BanTx (UPDATE users берёт FOR UPDATE)
 	var active int
-	if err = tx.QueryRow(ctx, `SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL FOR SHARE`, token.UserID).Scan(&active); err != nil {
+	if err = tx.QueryRow(ctx,
+		`SELECT 1 FROM users
+		 WHERE id = $1 AND deleted_at IS NULL
+		   AND (banned_at IS NULL OR (banned_until IS NOT NULL AND banned_until <= NOW()))
+		 FOR SHARE`, token.UserID,
+	).Scan(&active); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return apperror.ErrUnauthorized
 		}
@@ -178,12 +183,13 @@ func (r *tokenRepository) Rotate(ctx context.Context, id uuid.UUID, oldHash, new
 	}
 	defer tx.Rollback(ctx)
 
-	// блокируем активного пользователя FOR SHARE, чтобы ротация не обогнала удаление аккаунта
+	// блокируем активного пользователя FOR SHARE, чтобы ротация не обогнала удаление или бан аккаунта
 	var userID uuid.UUID
 	if err = tx.QueryRow(ctx,
 		`SELECT u.id FROM refresh_tokens rt
 		 JOIN users u ON u.id = rt.user_id
 		 WHERE rt.id = $1 AND u.deleted_at IS NULL
+		   AND (u.banned_at IS NULL OR (u.banned_until IS NOT NULL AND u.banned_until <= NOW()))
 		 FOR SHARE OF u`, id,
 	).Scan(&userID); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

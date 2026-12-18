@@ -315,6 +315,17 @@ func (h *Hub) Online(userID string) bool {
 	return len(h.byUser[userID]) > 0
 }
 
+// OnlineUserIDs returns a snapshot of the users connected to this Gateway.
+func (h *Hub) OnlineUserIDs() []string {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	ids := make([]string, 0, len(h.byUser))
+	for id := range h.byUser {
+		ids = append(ids, id)
+	}
+	return ids
+}
+
 func (h *Hub) Len() int {
 	h.mu.RLock()
 	defer h.mu.RUnlock()

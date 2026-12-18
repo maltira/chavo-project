@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	"github.com/segmentio/kafka-go"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -43,6 +44,7 @@ type App struct {
 	hub      *hub.Hub
 	presence *presence.Service
 	consumer *events.Consumer
+	cleanup  *storageCleanup
 	server   *http.Server
 }
 
@@ -177,11 +179,49 @@ func New() (*App, error) {
 		return nil, err
 	}
 
+	adminHealth := []api.HealthCheck{
+		{Name: "MinIO", Check: store.CheckBucket},
+		{Name: "Kafka", Check: func(ctx context.Context) error {
+			var brokerErrors []error
+			for _, address := range cfg.KafkaBrokers {
+				conn, err := kafka.DialContext(ctx, "tcp", address)
+				if err == nil {
+					_ = conn.SetDeadline(time.Now().Add(time.Second))
+					_, err = conn.Brokers()
+					_ = conn.Close()
+					if err == nil {
+						return nil
+					}
+				}
+				brokerErrors = append(brokerErrors, err)
+			}
+			return fmt.Errorf("Kafka metadata unavailable: %w", errors.Join(brokerErrors...))
+		}},
+	}
+	for name, conn := range map[string]*grpc.ClientConn{"Auth": authConn, "User": userConn, "Conversation": convConn} {
+		client := healthpb.NewHealthClient(conn)
+		adminHealth = append(adminHealth, api.HealthCheck{Name: "PostgreSQL · " + name, Check: func(ctx context.Context) error {
+			resp, err := client.Check(ctx, &healthpb.HealthCheckRequest{Service: "postgres"})
+			if err != nil {
+				return err
+			}
+			if resp.GetStatus() != healthpb.HealthCheckResponse_SERVING {
+				return errors.New("database unavailable")
+			}
+			return nil
+		}})
+	}
+	a.cleanup = &storageCleanup{conversations: convInternal, users: userInternal, store: store, log: log}
+
 	if cfg.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
 	router, err := api.NewRouter(api.Deps{
 		Auth:                  authClient,
+		AuthAdmin:             authv1.NewAuthAdminServiceClient(authConn),
+		AdminHub:              a.hub,
+		AdminHealth:           adminHealth,
+		AdminAvatarStats:      store.AvatarObjectStats,
 		Users:                 userv1.NewUserServiceClient(userConn),
 		UsersInternal:         userInternal,
 		Conversations:         conversationv1.NewConversationServiceClient(convConn),
@@ -229,6 +269,11 @@ func (a *App) Start() error {
 
 	consumerCtx, stopConsumer := context.WithCancel(context.Background())
 	consumerDone := make(chan struct{})
+	cleanupDone := make(chan struct{})
+	go func() {
+		defer close(cleanupDone)
+		a.cleanup.run(consumerCtx)
+	}()
 	go func() {
 		defer close(consumerDone)
 		a.consumer.Run(consumerCtx)
@@ -236,6 +281,7 @@ func (a *App) Start() error {
 	defer func() {
 		stopConsumer()
 		<-consumerDone
+		<-cleanupDone
 		if err := a.consumer.Close(); err != nil {
 			a.log.Error("Kafka consumer close failed", zap.Error(err))
 		}

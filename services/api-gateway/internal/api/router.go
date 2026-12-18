@@ -33,13 +33,17 @@ type HealthCheck struct {
 
 type Deps struct {
 	Auth                  authv1.AuthServiceClient
+	AuthAdmin             authv1.AuthAdminServiceClient
+	AdminHub              AdminHub
+	AdminHealth           []HealthCheck
+	AdminAvatarStats      func(context.Context) (int64, int64, error)
 	Users                 userv1.UserServiceClient
 	UsersInternal         userv1.UserInternalServiceClient
 	Conversations         conversationv1.ConversationServiceClient
 	ConversationsInternal conversationv1.ConversationInternalServiceClient
 	Verifier              *auth.Verifier
-	Profiles      *profile.Gate
-	Health        []HealthCheck
+	Profiles              *profile.Gate
+	Health                []HealthCheck
 	// WS — обработчик GET /ws (nil — без WebSocket).
 	WS gin.HandlerFunc
 	// Limiter — лимиты по пользователю (nil — без лимитов): Limits.API на все авторизованные запросы,
@@ -66,6 +70,10 @@ type Limits struct {
 
 type Handler struct {
 	auth                  authv1.AuthServiceClient
+	authAdmin             authv1.AuthAdminServiceClient
+	adminHub              AdminHub
+	adminHealth           []HealthCheck
+	adminAvatarStats      func(context.Context) (int64, int64, error)
 	users                 userv1.UserServiceClient
 	usersInternal         userv1.UserInternalServiceClient
 	conversations         conversationv1.ConversationServiceClient
@@ -107,7 +115,7 @@ func NewRouter(d Deps) (*gin.Engine, error) {
 		return nil, err
 	}
 	h := &Handler{
-		auth: d.Auth, users: d.Users, usersInternal: d.UsersInternal,
+		auth: d.Auth, authAdmin: d.AuthAdmin, adminHub: d.AdminHub, adminHealth: d.AdminHealth, adminAvatarStats: d.AdminAvatarStats, users: d.Users, usersInternal: d.UsersInternal,
 		conversations: d.Conversations, conversationsInternal: d.ConversationsInternal,
 		verifier: d.Verifier, profiles: d.Profiles, health: d.Health, proxies: px,
 		media: d.Media, attachmentSigner: d.AttachmentSigner, previews: d.Previews, log: d.Log,
@@ -177,6 +185,7 @@ func NewRouter(d Deps) (*gin.Engine, error) {
 			uploadLimit = append(uploadLimit, middleware.RateLimit(d.Limiter, d.Limits.Upload, d.Log))
 		}
 	}
+	h.registerAdmin(authed)
 	authed.POST("/auth/change-password", h.changePassword)
 	authed.GET("/auth/sessions", h.listSessions)
 	authed.DELETE("/auth/sessions/:session_id", h.terminateSession)

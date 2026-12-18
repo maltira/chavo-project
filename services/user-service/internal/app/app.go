@@ -18,6 +18,7 @@ import (
 	"google.golang.org/grpc/reflection"
 
 	userv1 "github.com/maltira/chavo-project-backend/proto/gen/go/user/v1"
+	"github.com/maltira/chavo-project-backend/proto/grpcx"
 	"github.com/maltira/chavo-project-backend/services/user-service/config"
 	"github.com/maltira/chavo-project-backend/services/user-service/internal/grpcserver"
 	consumer "github.com/maltira/chavo-project-backend/services/user-service/internal/kafka"
@@ -82,7 +83,7 @@ func New() (*App, error) {
 	userv1.RegisterUserInternalServiceServer(server, srv)
 
 	healthSrv := health.NewServer()
-	healthpb.RegisterHealthServer(server, healthSrv)
+	healthpb.RegisterHealthServer(server, grpcx.DatabaseHealth{HealthServer: healthSrv, Ping: pool.Ping})
 	if cfg.Env != "production" {
 		reflection.Register(server)
 	}

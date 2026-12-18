@@ -602,3 +602,57 @@ func TestAvatarHistoryDeletedWithProfile(t *testing.T) {
 		t.Fatalf("history rows after profile delete: %d %v", n, err)
 	}
 }
+
+func TestAdminProfileModerationAndCleanupJobs(t *testing.T) {
+	pool := testutil.Pool(t, "user_repository_test")
+	profiles := repository.NewProfileRepository(pool)
+	avatars := repository.NewAvatarHistoryRepository(pool)
+	statuses := repository.NewStatusRepository(pool)
+	shapes := repository.NewAvatarShapeRepository(pool)
+	covers := repository.NewProfileCoverRepository(pool)
+	ctx := context.Background()
+
+	id := createProfile(t, pool, "mod_target")
+	if err := profiles.Update(ctx, id, map[string]any{"bio": "bad bio"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := avatars.Add(ctx, id, avatarPath(55), 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := statuses.Set(ctx, id, models.Status{
+		Icon: "shine", Text: "bad status", Background: "#111111", Foreground: "#FFFFFF",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := shapes.Set(ctx, id, models.AvatarShape{Shape: "bun", Color: "#D97757"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := covers.Set(ctx, id, models.ProfileCover{Color: "#1B1B1A", Pattern: "star"}); err != nil {
+		t.Fatal(err)
+	}
+
+	found, err := profiles.AdminSearch(ctx, "@mod_", 10, 0)
+	if err != nil || len(found) != 1 || found[0].UserID != id {
+		t.Fatalf("admin search = %+v err=%v", found, err)
+	}
+	if _, err := profiles.AdminModerateProfile(ctx, id, true, true, true, true, true); err != nil {
+		t.Fatal(err)
+	}
+	after, err := profiles.FindByIDIncludeDeleted(ctx, id)
+	if err != nil || after.AvatarURL != nil || after.Bio != nil || after.Status != nil || after.AvatarShape != nil || after.ProfileCover != nil {
+		t.Fatalf("after moderation = %+v err=%v", after, err)
+	}
+	jobs, err := profiles.ListAvatarCleanupJobs(ctx)
+	if err != nil || len(jobs) != 2 {
+		t.Fatalf("cleanup jobs = %v err=%v", jobs, err)
+	}
+	for _, k := range jobs {
+		if err := profiles.FinishAvatarCleanupJob(ctx, k, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	totalAvatars, usersWithAvatar, err := profiles.AdminGetAvatarStats(ctx)
+	if err != nil || totalAvatars != 0 || usersWithAvatar != 0 {
+		t.Fatalf("avatar stats = (%d, %d) err=%v", totalAvatars, usersWithAvatar, err)
+	}
+}

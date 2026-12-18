@@ -35,6 +35,21 @@ service AuthService {
   rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
 }
 
+// Внутренние административные методы auth-service; Gateway вызывает их только после проверки роли
+service AuthAdminService {
+  rpc GetUserRole(GetUserRoleRequest) returns (GetUserRoleResponse);
+  rpc GetAuthStats(GetAuthStatsRequest) returns (GetAuthStatsResponse);
+  rpc AdminListUsers(AdminListUsersRequest) returns (AdminListUsersResponse);
+  rpc AdminGetUser(AdminGetUserRequest) returns (AdminGetUserResponse);
+  rpc AdminBanUser(AdminBanUserRequest) returns (AdminBanUserResponse);
+  rpc AdminUnbanUser(AdminUnbanUserRequest) returns (AdminUnbanUserResponse);
+  rpc AdminRevokeUserSessions(AdminRevokeUserSessionsRequest) returns (AdminRevokeUserSessionsResponse);
+  rpc AdminResetUserTOTP(AdminResetUserTOTPRequest) returns (AdminResetUserTOTPResponse);
+  rpc AdminSetUserRole(AdminSetUserRoleRequest) returns (AdminSetUserRoleResponse);
+  rpc RecordAuditLog(RecordAuditLogRequest) returns (RecordAuditLogResponse);
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
+}
+
 // ClientInfo — данные клиента, которые Gateway берёт из HTTP-запроса
 message ClientInfo {
   string ip = 1;
@@ -186,3 +201,168 @@ message DeleteAccountRequest {
   optional string code = 2;
 }
 message DeleteAccountResponse {}
+
+message AdminAuthUser {
+  string id = 1;
+  string email = 2;
+  bool email_verified = 3;
+  string two_factor_method = 4;
+  string role = 5;
+  bool is_banned = 6;
+  google.protobuf.Timestamp banned_at = 7;
+  google.protobuf.Timestamp banned_until = 8;
+  optional string ban_reason = 9;
+  optional string banned_by = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  google.protobuf.Timestamp deleted_at = 13;
+  int32 active_sessions = 14;
+}
+
+message AuthDailyCount {
+  // дата в формате YYYY-MM-DD (UTC)
+  string date = 1;
+  int64 count = 2;
+}
+
+message AuditLogEntry {
+  int64 id = 1;
+  string actor_id = 2;
+  string action = 3;
+  string target_type = 4;
+  string target_id = 5;
+  optional string reason = 6;
+  // сериализованный JSON деталей действия
+  optional string details_json = 7;
+  optional string ip_address = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message GetUserRoleRequest {
+  string user_id = 1;
+}
+message GetUserRoleResponse {
+  string role = 1;
+  bool is_banned = 2;
+  google.protobuf.Timestamp banned_until = 3;
+  optional string ban_reason = 4;
+}
+
+message GetAuthStatsRequest {
+  int32 days = 1;
+}
+message GetAuthStatsResponse {
+  int64 total_users = 1;
+  int64 verified_users = 2;
+  int64 banned_users = 3;
+  int64 deleted_users = 4;
+  int64 totp_users = 5;
+  int64 admin_users = 6;
+  int64 new_users_24h = 7;
+  int64 new_users_7d = 8;
+  int64 active_sessions = 9;
+  int64 pending_outbox = 10;
+  int64 failed_outbox = 11;
+  repeated AuthDailyCount registrations_by_day = 12;
+}
+
+message AdminListUsersRequest {
+  string query = 1;
+  // all, active, banned, deleted, totp, admins
+  string filter = 2;
+  // опциональный фильтр по списку user_id (например, найденных по username/имени или онлайн)
+  repeated string user_ids = 3;
+  // если true, user_ids ограничивает выдачу даже когда он пуст (возвращает 0 строк)
+  bool restrict_to_user_ids = 4;
+  int32 limit = 5;
+  int32 offset = 6;
+}
+message AdminListUsersResponse {
+  repeated AdminAuthUser items = 1;
+  int64 total = 2;
+}
+
+message AdminGetUserRequest {
+  string user_id = 1;
+}
+message AdminGetUserResponse {
+  AdminAuthUser user = 1;
+  repeated Session sessions = 2;
+}
+
+message AdminBanUserRequest {
+  string user_id = 1;
+  string reason = 2;
+  // 0 - навсегда
+  int64 duration_seconds = 3;
+  string actor_id = 4;
+  string ip_address = 5;
+}
+message AdminBanUserResponse {
+  AdminAuthUser user = 1;
+}
+
+message AdminUnbanUserRequest {
+  string user_id = 1;
+  string reason = 2;
+  string actor_id = 3;
+  string ip_address = 4;
+}
+message AdminUnbanUserResponse {
+  AdminAuthUser user = 1;
+}
+
+message AdminRevokeUserSessionsRequest {
+  string user_id = 1;
+  string reason = 2;
+  string actor_id = 3;
+  string ip_address = 4;
+}
+message AdminRevokeUserSessionsResponse {
+  int32 revoked_count = 1;
+}
+
+message AdminResetUserTOTPRequest {
+  string user_id = 1;
+  string reason = 2;
+  string actor_id = 3;
+  string ip_address = 4;
+}
+message AdminResetUserTOTPResponse {}
+
+message AdminSetUserRoleRequest {
+  string user_id = 1;
+  string role = 2;
+  string reason = 3;
+  string actor_id = 4;
+  string ip_address = 5;
+}
+message AdminSetUserRoleResponse {
+  AdminAuthUser user = 1;
+}
+
+message RecordAuditLogRequest {
+  string actor_id = 1;
+  string action = 2;
+  string target_type = 3;
+  string target_id = 4;
+  optional string reason = 5;
+  optional string details_json = 6;
+  optional string ip_address = 7;
+}
+message RecordAuditLogResponse {
+  int64 id = 1;
+}
+
+message ListAuditLogsRequest {
+  string action = 1;
+  string target_type = 2;
+  string actor_id = 3;
+  string query = 4;
+  int32 limit = 5;
+  int32 offset = 6;
+}
+message ListAuditLogsResponse {
+  repeated AuditLogEntry items = 1;
+  int64 total = 2;
+}

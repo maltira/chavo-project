@@ -12,11 +12,14 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/maltira/chavo-project-backend/proto/media"
 	"github.com/maltira/chavo-project-backend/services/user-service/internal/apperror"
 	"github.com/maltira/chavo-project-backend/services/user-service/internal/models"
 )
 
 type ProfileRepository interface {
+	ListAvatarCleanupJobs(ctx context.Context) ([]string, error)
+	FinishAvatarCleanupJob(ctx context.Context, key string, succeeded bool) error
 	Create(ctx context.Context, profile *models.Profile, settings *models.Settings) error
 	// Update меняет перечисленные колонки; nil записывается как NULL (например, убранная аватарка)
 	Update(ctx context.Context, userID uuid.UUID, updates map[string]any) error
@@ -28,6 +31,10 @@ type ProfileRepository interface {
 	UsernameExists(ctx context.Context, username string) (bool, error)
 	UpdateLastSeenAt(ctx context.Context, userID uuid.UUID, lastSeen time.Time) error
 	LastSeenAt(ctx context.Context, userIDs []uuid.UUID) (map[uuid.UUID]time.Time, error)
+	FindByIDsIncludeDeleted(ctx context.Context, userIDs []uuid.UUID) ([]models.Profile, error)
+	AdminSearch(ctx context.Context, query string, limit, offset int) ([]models.Profile, error)
+	AdminModerateProfile(ctx context.Context, userID uuid.UUID, clearAvatar, clearStatus, clearCover, clearShape, clearBio bool) ([]string, error)
+	AdminGetAvatarStats(ctx context.Context) (totalAvatars, usersWithAvatar int64, err error)
 }
 
 type profileRepository struct {
@@ -356,4 +363,203 @@ func (r *profileRepository) LastSeenAt(ctx context.Context, userIDs []uuid.UUID)
 func isDuplicateKey(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == "23505"
+}
+
+func (r *profileRepository) FindByIDsIncludeDeleted(ctx context.Context, userIDs []uuid.UUID) ([]models.Profile, error) {
+	if len(userIDs) == 0 {
+		return nil, nil
+	}
+	rows, err := r.pool.Query(ctx,
+		`SELECT `+profileColumns+`
+		 FROM profiles p `+profileJoins+`
+		 WHERE p.user_id = ANY($1)`, userIDs,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("admin find profiles by ids: %w", err)
+	}
+	defer rows.Close()
+
+	res := make([]models.Profile, 0, len(userIDs))
+	for rows.Next() {
+		p, err := scanProfile(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan admin profile: %w", err)
+		}
+		res = append(res, *p)
+	}
+	return res, rows.Err()
+}
+
+func (r *profileRepository) AdminSearch(ctx context.Context, query string, limit, offset int) ([]models.Profile, error) {
+	q := strings.TrimSpace(strings.TrimPrefix(query, "@"))
+	if q == "" {
+		return nil, nil
+	}
+	if limit <= 0 || limit > 200 {
+		limit = 100
+	}
+	offset = max(0, offset)
+	pattern := "%" + escapeLike(q) + "%"
+	rows, err := r.pool.Query(ctx,
+		`SELECT `+profileColumns+`
+		 FROM profiles p `+profileJoins+`
+		 WHERE p.username ILIKE $1 ESCAPE '\' OR p.display_name ILIKE $1 ESCAPE '\'
+		 ORDER BY p.created_at DESC, p.user_id DESC
+		 LIMIT $2 OFFSET $3`,
+		pattern, limit, offset,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("admin search profiles: %w", err)
+	}
+	defer rows.Close()
+
+	res := make([]models.Profile, 0, limit)
+	for rows.Next() {
+		p, err := scanProfile(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan admin search profile: %w", err)
+		}
+		res = append(res, *p)
+	}
+	return res, rows.Err()
+}
+
+func (r *profileRepository) AdminModerateProfile(ctx context.Context, userID uuid.UUID, clearAvatar, clearStatus, clearCover, clearShape, clearBio bool) ([]string, error) {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("begin admin moderate profile tx: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	var currentAvatar *string
+	if err = tx.QueryRow(ctx,
+		`SELECT avatar_url FROM profiles WHERE user_id = $1 AND deleted_at IS NULL FOR UPDATE`,
+		userID,
+	).Scan(&currentAvatar); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, apperror.ErrNotFound
+		}
+		return nil, fmt.Errorf("lock profile for moderation: %w", err)
+	}
+
+	var removedURLs []string
+	seen := map[string]struct{}{}
+	addURL := func(u string) {
+		if u == "" {
+			return
+		}
+		if _, ok := seen[u]; ok {
+			return
+		}
+		seen[u] = struct{}{}
+		removedURLs = append(removedURLs, u)
+	}
+
+	if clearAvatar {
+		if currentAvatar != nil {
+			addURL(*currentAvatar)
+		}
+		rows, err := tx.Query(ctx, `DELETE FROM profile_avatars WHERE user_id = $1 RETURNING avatar_url`, userID)
+		if err != nil {
+			return nil, fmt.Errorf("delete profile avatars: %w", err)
+		}
+		for rows.Next() {
+			var u string
+			if err = rows.Scan(&u); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			addURL(u)
+		}
+		rows.Close()
+		if err = rows.Err(); err != nil {
+			return nil, err
+		}
+	}
+
+	if clearStatus {
+		if _, err = tx.Exec(ctx, `DELETE FROM user_statuses WHERE user_id = $1`, userID); err != nil {
+			return nil, fmt.Errorf("clear user status: %w", err)
+		}
+	}
+	if clearCover {
+		if _, err = tx.Exec(ctx, `DELETE FROM user_profile_covers WHERE user_id = $1`, userID); err != nil {
+			return nil, fmt.Errorf("clear user cover: %w", err)
+		}
+	}
+	if clearShape {
+		if _, err = tx.Exec(ctx, `DELETE FROM user_avatar_shapes WHERE user_id = $1`, userID); err != nil {
+			return nil, fmt.Errorf("clear user avatar shape: %w", err)
+		}
+	}
+
+	var sets []string
+	if clearAvatar {
+		sets = append(sets, `avatar_url = NULL`)
+	}
+	if clearBio {
+		sets = append(sets, `bio = NULL`)
+	}
+	if len(sets) > 0 {
+		sets = append(sets, `updated_at = NOW()`)
+		if _, err = tx.Exec(ctx, `UPDATE profiles SET `+strings.Join(sets, ", ")+` WHERE user_id = $1`, userID); err != nil {
+			return nil, fmt.Errorf("update moderated profile: %w", err)
+		}
+	}
+
+	keys := make([]string, 0, len(removedURLs)*2)
+	for _, url := range removedURLs {
+		if name, ok := media.AvatarNameFromURL(url); ok {
+			keys = append(keys, media.AvatarKey(name), media.AvatarKey(media.LargeName(name)))
+		}
+	}
+	if len(keys) > 0 {
+		if _, err := tx.Exec(ctx, `INSERT INTO admin_avatar_cleanup_jobs (object_key)
+			SELECT unnest($1::text[]) ON CONFLICT (object_key) DO NOTHING`, keys); err != nil {
+			return nil, fmt.Errorf("enqueue profile avatar cleanup: %w", err)
+		}
+	}
+
+	if err = tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit admin moderate profile tx: %w", err)
+	}
+	return nil, nil
+}
+
+func (r *profileRepository) AdminGetAvatarStats(ctx context.Context) (int64, int64, error) {
+	var totalAvatars, usersWithAvatar int64
+	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM profile_avatars`).Scan(&totalAvatars); err != nil {
+		return 0, 0, fmt.Errorf("count profile avatars: %w", err)
+	}
+	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM profiles WHERE deleted_at IS NULL AND avatar_url IS NOT NULL`).Scan(&usersWithAvatar); err != nil {
+		return 0, 0, fmt.Errorf("count users with avatar: %w", err)
+	}
+	return totalAvatars, usersWithAvatar, nil
+}
+
+func (r *profileRepository) ListAvatarCleanupJobs(ctx context.Context) ([]string, error) {
+	rows, err := r.pool.Query(ctx, `SELECT object_key FROM admin_avatar_cleanup_jobs
+		WHERE next_attempt_at <= NOW() ORDER BY next_attempt_at, object_key LIMIT 25`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var keys []string
+	for rows.Next() {
+		var key string
+		if err := rows.Scan(&key); err != nil {
+			return nil, err
+		}
+		keys = append(keys, key)
+	}
+	return keys, rows.Err()
+}
+
+func (r *profileRepository) FinishAvatarCleanupJob(ctx context.Context, key string, succeeded bool) error {
+	query := `UPDATE admin_avatar_cleanup_jobs SET next_attempt_at = NOW() + interval '1 minute' WHERE object_key = $1`
+	if succeeded {
+		query = `DELETE FROM admin_avatar_cleanup_jobs WHERE object_key = $1`
+	}
+	_, err := r.pool.Exec(ctx, query, key)
+	return err
 }

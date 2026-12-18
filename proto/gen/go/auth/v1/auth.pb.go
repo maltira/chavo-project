@@ -1936,6 +1936,1680 @@ func (*DeleteAccountResponse) Descriptor() ([]byte, []int) {
 	return file_auth_v1_auth_proto_rawDescGZIP(), []int{40}
 }
 
+type AdminAuthUser struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Email           string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	EmailVerified   bool                   `protobuf:"varint,3,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
+	TwoFactorMethod string                 `protobuf:"bytes,4,opt,name=two_factor_method,json=twoFactorMethod,proto3" json:"two_factor_method,omitempty"`
+	Role            string                 `protobuf:"bytes,5,opt,name=role,proto3" json:"role,omitempty"`
+	IsBanned        bool                   `protobuf:"varint,6,opt,name=is_banned,json=isBanned,proto3" json:"is_banned,omitempty"`
+	BannedAt        *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=banned_at,json=bannedAt,proto3" json:"banned_at,omitempty"`
+	BannedUntil     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=banned_until,json=bannedUntil,proto3" json:"banned_until,omitempty"`
+	BanReason       *string                `protobuf:"bytes,9,opt,name=ban_reason,json=banReason,proto3,oneof" json:"ban_reason,omitempty"`
+	BannedBy        *string                `protobuf:"bytes,10,opt,name=banned_by,json=bannedBy,proto3,oneof" json:"banned_by,omitempty"`
+	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt       *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	DeletedAt       *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
+	ActiveSessions  int32                  `protobuf:"varint,14,opt,name=active_sessions,json=activeSessions,proto3" json:"active_sessions,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AdminAuthUser) Reset() {
+	*x = AdminAuthUser{}
+	mi := &file_auth_v1_auth_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminAuthUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminAuthUser) ProtoMessage() {}
+
+func (x *AdminAuthUser) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminAuthUser.ProtoReflect.Descriptor instead.
+func (*AdminAuthUser) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *AdminAuthUser) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AdminAuthUser) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *AdminAuthUser) GetEmailVerified() bool {
+	if x != nil {
+		return x.EmailVerified
+	}
+	return false
+}
+
+func (x *AdminAuthUser) GetTwoFactorMethod() string {
+	if x != nil {
+		return x.TwoFactorMethod
+	}
+	return ""
+}
+
+func (x *AdminAuthUser) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *AdminAuthUser) GetIsBanned() bool {
+	if x != nil {
+		return x.IsBanned
+	}
+	return false
+}
+
+func (x *AdminAuthUser) GetBannedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BannedAt
+	}
+	return nil
+}
+
+func (x *AdminAuthUser) GetBannedUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BannedUntil
+	}
+	return nil
+}
+
+func (x *AdminAuthUser) GetBanReason() string {
+	if x != nil && x.BanReason != nil {
+		return *x.BanReason
+	}
+	return ""
+}
+
+func (x *AdminAuthUser) GetBannedBy() string {
+	if x != nil && x.BannedBy != nil {
+		return *x.BannedBy
+	}
+	return ""
+}
+
+func (x *AdminAuthUser) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *AdminAuthUser) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *AdminAuthUser) GetDeletedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeletedAt
+	}
+	return nil
+}
+
+func (x *AdminAuthUser) GetActiveSessions() int32 {
+	if x != nil {
+		return x.ActiveSessions
+	}
+	return 0
+}
+
+type AuthDailyCount struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// дата в формате YYYY-MM-DD (UTC)
+	Date          string `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	Count         int64  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthDailyCount) Reset() {
+	*x = AuthDailyCount{}
+	mi := &file_auth_v1_auth_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthDailyCount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthDailyCount) ProtoMessage() {}
+
+func (x *AuthDailyCount) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthDailyCount.ProtoReflect.Descriptor instead.
+func (*AuthDailyCount) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *AuthDailyCount) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *AuthDailyCount) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type AuditLogEntry struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Id         int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ActorId    string                 `protobuf:"bytes,2,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	Action     string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
+	TargetType string                 `protobuf:"bytes,4,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
+	TargetId   string                 `protobuf:"bytes,5,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	Reason     *string                `protobuf:"bytes,6,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	// сериализованный JSON деталей действия
+	DetailsJson   *string                `protobuf:"bytes,7,opt,name=details_json,json=detailsJson,proto3,oneof" json:"details_json,omitempty"`
+	IpAddress     *string                `protobuf:"bytes,8,opt,name=ip_address,json=ipAddress,proto3,oneof" json:"ip_address,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuditLogEntry) Reset() {
+	*x = AuditLogEntry{}
+	mi := &file_auth_v1_auth_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuditLogEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuditLogEntry) ProtoMessage() {}
+
+func (x *AuditLogEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuditLogEntry.ProtoReflect.Descriptor instead.
+func (*AuditLogEntry) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *AuditLogEntry) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *AuditLogEntry) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetDetailsJson() string {
+	if x != nil && x.DetailsJson != nil {
+		return *x.DetailsJson
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetIpAddress() string {
+	if x != nil && x.IpAddress != nil {
+		return *x.IpAddress
+	}
+	return ""
+}
+
+func (x *AuditLogEntry) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type GetUserRoleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserRoleRequest) Reset() {
+	*x = GetUserRoleRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserRoleRequest) ProtoMessage() {}
+
+func (x *GetUserRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserRoleRequest.ProtoReflect.Descriptor instead.
+func (*GetUserRoleRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *GetUserRoleRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetUserRoleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Role          string                 `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
+	IsBanned      bool                   `protobuf:"varint,2,opt,name=is_banned,json=isBanned,proto3" json:"is_banned,omitempty"`
+	BannedUntil   *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=banned_until,json=bannedUntil,proto3" json:"banned_until,omitempty"`
+	BanReason     *string                `protobuf:"bytes,4,opt,name=ban_reason,json=banReason,proto3,oneof" json:"ban_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUserRoleResponse) Reset() {
+	*x = GetUserRoleResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUserRoleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUserRoleResponse) ProtoMessage() {}
+
+func (x *GetUserRoleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUserRoleResponse.ProtoReflect.Descriptor instead.
+func (*GetUserRoleResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *GetUserRoleResponse) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *GetUserRoleResponse) GetIsBanned() bool {
+	if x != nil {
+		return x.IsBanned
+	}
+	return false
+}
+
+func (x *GetUserRoleResponse) GetBannedUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.BannedUntil
+	}
+	return nil
+}
+
+func (x *GetUserRoleResponse) GetBanReason() string {
+	if x != nil && x.BanReason != nil {
+		return *x.BanReason
+	}
+	return ""
+}
+
+type GetAuthStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Days          int32                  `protobuf:"varint,1,opt,name=days,proto3" json:"days,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAuthStatsRequest) Reset() {
+	*x = GetAuthStatsRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAuthStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAuthStatsRequest) ProtoMessage() {}
+
+func (x *GetAuthStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAuthStatsRequest.ProtoReflect.Descriptor instead.
+func (*GetAuthStatsRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *GetAuthStatsRequest) GetDays() int32 {
+	if x != nil {
+		return x.Days
+	}
+	return 0
+}
+
+type GetAuthStatsResponse struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	TotalUsers         int64                  `protobuf:"varint,1,opt,name=total_users,json=totalUsers,proto3" json:"total_users,omitempty"`
+	VerifiedUsers      int64                  `protobuf:"varint,2,opt,name=verified_users,json=verifiedUsers,proto3" json:"verified_users,omitempty"`
+	BannedUsers        int64                  `protobuf:"varint,3,opt,name=banned_users,json=bannedUsers,proto3" json:"banned_users,omitempty"`
+	DeletedUsers       int64                  `protobuf:"varint,4,opt,name=deleted_users,json=deletedUsers,proto3" json:"deleted_users,omitempty"`
+	TotpUsers          int64                  `protobuf:"varint,5,opt,name=totp_users,json=totpUsers,proto3" json:"totp_users,omitempty"`
+	AdminUsers         int64                  `protobuf:"varint,6,opt,name=admin_users,json=adminUsers,proto3" json:"admin_users,omitempty"`
+	NewUsers_24H       int64                  `protobuf:"varint,7,opt,name=new_users_24h,json=newUsers24h,proto3" json:"new_users_24h,omitempty"`
+	NewUsers_7D        int64                  `protobuf:"varint,8,opt,name=new_users_7d,json=newUsers7d,proto3" json:"new_users_7d,omitempty"`
+	ActiveSessions     int64                  `protobuf:"varint,9,opt,name=active_sessions,json=activeSessions,proto3" json:"active_sessions,omitempty"`
+	PendingOutbox      int64                  `protobuf:"varint,10,opt,name=pending_outbox,json=pendingOutbox,proto3" json:"pending_outbox,omitempty"`
+	FailedOutbox       int64                  `protobuf:"varint,11,opt,name=failed_outbox,json=failedOutbox,proto3" json:"failed_outbox,omitempty"`
+	RegistrationsByDay []*AuthDailyCount      `protobuf:"bytes,12,rep,name=registrations_by_day,json=registrationsByDay,proto3" json:"registrations_by_day,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *GetAuthStatsResponse) Reset() {
+	*x = GetAuthStatsResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAuthStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAuthStatsResponse) ProtoMessage() {}
+
+func (x *GetAuthStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAuthStatsResponse.ProtoReflect.Descriptor instead.
+func (*GetAuthStatsResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *GetAuthStatsResponse) GetTotalUsers() int64 {
+	if x != nil {
+		return x.TotalUsers
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetVerifiedUsers() int64 {
+	if x != nil {
+		return x.VerifiedUsers
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetBannedUsers() int64 {
+	if x != nil {
+		return x.BannedUsers
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetDeletedUsers() int64 {
+	if x != nil {
+		return x.DeletedUsers
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetTotpUsers() int64 {
+	if x != nil {
+		return x.TotpUsers
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetAdminUsers() int64 {
+	if x != nil {
+		return x.AdminUsers
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetNewUsers_24H() int64 {
+	if x != nil {
+		return x.NewUsers_24H
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetNewUsers_7D() int64 {
+	if x != nil {
+		return x.NewUsers_7D
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetActiveSessions() int64 {
+	if x != nil {
+		return x.ActiveSessions
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetPendingOutbox() int64 {
+	if x != nil {
+		return x.PendingOutbox
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetFailedOutbox() int64 {
+	if x != nil {
+		return x.FailedOutbox
+	}
+	return 0
+}
+
+func (x *GetAuthStatsResponse) GetRegistrationsByDay() []*AuthDailyCount {
+	if x != nil {
+		return x.RegistrationsByDay
+	}
+	return nil
+}
+
+type AdminListUsersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Query string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	// all, active, banned, deleted, totp, admins
+	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
+	// опциональный фильтр по списку user_id (например, найденных по username/имени или онлайн)
+	UserIds []string `protobuf:"bytes,3,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	// если true, user_ids ограничивает выдачу даже когда он пуст (возвращает 0 строк)
+	RestrictToUserIds bool  `protobuf:"varint,4,opt,name=restrict_to_user_ids,json=restrictToUserIds,proto3" json:"restrict_to_user_ids,omitempty"`
+	Limit             int32 `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset            int32 `protobuf:"varint,6,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AdminListUsersRequest) Reset() {
+	*x = AdminListUsersRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminListUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminListUsersRequest) ProtoMessage() {}
+
+func (x *AdminListUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminListUsersRequest.ProtoReflect.Descriptor instead.
+func (*AdminListUsersRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *AdminListUsersRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *AdminListUsersRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *AdminListUsersRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+func (x *AdminListUsersRequest) GetRestrictToUserIds() bool {
+	if x != nil {
+		return x.RestrictToUserIds
+	}
+	return false
+}
+
+func (x *AdminListUsersRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *AdminListUsersRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type AdminListUsersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*AdminAuthUser       `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminListUsersResponse) Reset() {
+	*x = AdminListUsersResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminListUsersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminListUsersResponse) ProtoMessage() {}
+
+func (x *AdminListUsersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminListUsersResponse.ProtoReflect.Descriptor instead.
+func (*AdminListUsersResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *AdminListUsersResponse) GetItems() []*AdminAuthUser {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *AdminListUsersResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type AdminGetUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetUserRequest) Reset() {
+	*x = AdminGetUserRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetUserRequest) ProtoMessage() {}
+
+func (x *AdminGetUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetUserRequest.ProtoReflect.Descriptor instead.
+func (*AdminGetUserRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *AdminGetUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type AdminGetUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *AdminAuthUser         `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	Sessions      []*Session             `protobuf:"bytes,2,rep,name=sessions,proto3" json:"sessions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminGetUserResponse) Reset() {
+	*x = AdminGetUserResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminGetUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminGetUserResponse) ProtoMessage() {}
+
+func (x *AdminGetUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminGetUserResponse.ProtoReflect.Descriptor instead.
+func (*AdminGetUserResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *AdminGetUserResponse) GetUser() *AdminAuthUser {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+func (x *AdminGetUserResponse) GetSessions() []*Session {
+	if x != nil {
+		return x.Sessions
+	}
+	return nil
+}
+
+type AdminBanUserRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Reason string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// 0 - навсегда
+	DurationSeconds int64  `protobuf:"varint,3,opt,name=duration_seconds,json=durationSeconds,proto3" json:"duration_seconds,omitempty"`
+	ActorId         string `protobuf:"bytes,4,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	IpAddress       string `protobuf:"bytes,5,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AdminBanUserRequest) Reset() {
+	*x = AdminBanUserRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminBanUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminBanUserRequest) ProtoMessage() {}
+
+func (x *AdminBanUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminBanUserRequest.ProtoReflect.Descriptor instead.
+func (*AdminBanUserRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *AdminBanUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AdminBanUserRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AdminBanUserRequest) GetDurationSeconds() int64 {
+	if x != nil {
+		return x.DurationSeconds
+	}
+	return 0
+}
+
+func (x *AdminBanUserRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AdminBanUserRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+type AdminBanUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *AdminAuthUser         `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminBanUserResponse) Reset() {
+	*x = AdminBanUserResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminBanUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminBanUserResponse) ProtoMessage() {}
+
+func (x *AdminBanUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminBanUserResponse.ProtoReflect.Descriptor instead.
+func (*AdminBanUserResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *AdminBanUserResponse) GetUser() *AdminAuthUser {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type AdminUnbanUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	ActorId       string                 `protobuf:"bytes,3,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	IpAddress     string                 `protobuf:"bytes,4,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminUnbanUserRequest) Reset() {
+	*x = AdminUnbanUserRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminUnbanUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminUnbanUserRequest) ProtoMessage() {}
+
+func (x *AdminUnbanUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminUnbanUserRequest.ProtoReflect.Descriptor instead.
+func (*AdminUnbanUserRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *AdminUnbanUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AdminUnbanUserRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AdminUnbanUserRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AdminUnbanUserRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+type AdminUnbanUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *AdminAuthUser         `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminUnbanUserResponse) Reset() {
+	*x = AdminUnbanUserResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminUnbanUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminUnbanUserResponse) ProtoMessage() {}
+
+func (x *AdminUnbanUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminUnbanUserResponse.ProtoReflect.Descriptor instead.
+func (*AdminUnbanUserResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *AdminUnbanUserResponse) GetUser() *AdminAuthUser {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type AdminRevokeUserSessionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	ActorId       string                 `protobuf:"bytes,3,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	IpAddress     string                 `protobuf:"bytes,4,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminRevokeUserSessionsRequest) Reset() {
+	*x = AdminRevokeUserSessionsRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminRevokeUserSessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminRevokeUserSessionsRequest) ProtoMessage() {}
+
+func (x *AdminRevokeUserSessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminRevokeUserSessionsRequest.ProtoReflect.Descriptor instead.
+func (*AdminRevokeUserSessionsRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *AdminRevokeUserSessionsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AdminRevokeUserSessionsRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AdminRevokeUserSessionsRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AdminRevokeUserSessionsRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+type AdminRevokeUserSessionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RevokedCount  int32                  `protobuf:"varint,1,opt,name=revoked_count,json=revokedCount,proto3" json:"revoked_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminRevokeUserSessionsResponse) Reset() {
+	*x = AdminRevokeUserSessionsResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminRevokeUserSessionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminRevokeUserSessionsResponse) ProtoMessage() {}
+
+func (x *AdminRevokeUserSessionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminRevokeUserSessionsResponse.ProtoReflect.Descriptor instead.
+func (*AdminRevokeUserSessionsResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *AdminRevokeUserSessionsResponse) GetRevokedCount() int32 {
+	if x != nil {
+		return x.RevokedCount
+	}
+	return 0
+}
+
+type AdminResetUserTOTPRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	ActorId       string                 `protobuf:"bytes,3,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	IpAddress     string                 `protobuf:"bytes,4,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminResetUserTOTPRequest) Reset() {
+	*x = AdminResetUserTOTPRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminResetUserTOTPRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminResetUserTOTPRequest) ProtoMessage() {}
+
+func (x *AdminResetUserTOTPRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminResetUserTOTPRequest.ProtoReflect.Descriptor instead.
+func (*AdminResetUserTOTPRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *AdminResetUserTOTPRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AdminResetUserTOTPRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AdminResetUserTOTPRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AdminResetUserTOTPRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+type AdminResetUserTOTPResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminResetUserTOTPResponse) Reset() {
+	*x = AdminResetUserTOTPResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminResetUserTOTPResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminResetUserTOTPResponse) ProtoMessage() {}
+
+func (x *AdminResetUserTOTPResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminResetUserTOTPResponse.ProtoReflect.Descriptor instead.
+func (*AdminResetUserTOTPResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{59}
+}
+
+type AdminSetUserRoleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Role          string                 `protobuf:"bytes,2,opt,name=role,proto3" json:"role,omitempty"`
+	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	ActorId       string                 `protobuf:"bytes,4,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	IpAddress     string                 `protobuf:"bytes,5,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminSetUserRoleRequest) Reset() {
+	*x = AdminSetUserRoleRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminSetUserRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminSetUserRoleRequest) ProtoMessage() {}
+
+func (x *AdminSetUserRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminSetUserRoleRequest.ProtoReflect.Descriptor instead.
+func (*AdminSetUserRoleRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *AdminSetUserRoleRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AdminSetUserRoleRequest) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *AdminSetUserRoleRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AdminSetUserRoleRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *AdminSetUserRoleRequest) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+type AdminSetUserRoleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *AdminAuthUser         `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminSetUserRoleResponse) Reset() {
+	*x = AdminSetUserRoleResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminSetUserRoleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminSetUserRoleResponse) ProtoMessage() {}
+
+func (x *AdminSetUserRoleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminSetUserRoleResponse.ProtoReflect.Descriptor instead.
+func (*AdminSetUserRoleResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *AdminSetUserRoleResponse) GetUser() *AdminAuthUser {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type RecordAuditLogRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ActorId       string                 `protobuf:"bytes,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	Action        string                 `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
+	TargetType    string                 `protobuf:"bytes,3,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
+	TargetId      string                 `protobuf:"bytes,4,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	Reason        *string                `protobuf:"bytes,5,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	DetailsJson   *string                `protobuf:"bytes,6,opt,name=details_json,json=detailsJson,proto3,oneof" json:"details_json,omitempty"`
+	IpAddress     *string                `protobuf:"bytes,7,opt,name=ip_address,json=ipAddress,proto3,oneof" json:"ip_address,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecordAuditLogRequest) Reset() {
+	*x = RecordAuditLogRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordAuditLogRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordAuditLogRequest) ProtoMessage() {}
+
+func (x *RecordAuditLogRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordAuditLogRequest.ProtoReflect.Descriptor instead.
+func (*RecordAuditLogRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *RecordAuditLogRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *RecordAuditLogRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *RecordAuditLogRequest) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
+}
+
+func (x *RecordAuditLogRequest) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *RecordAuditLogRequest) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
+func (x *RecordAuditLogRequest) GetDetailsJson() string {
+	if x != nil && x.DetailsJson != nil {
+		return *x.DetailsJson
+	}
+	return ""
+}
+
+func (x *RecordAuditLogRequest) GetIpAddress() string {
+	if x != nil && x.IpAddress != nil {
+		return *x.IpAddress
+	}
+	return ""
+}
+
+type RecordAuditLogResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecordAuditLogResponse) Reset() {
+	*x = RecordAuditLogResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordAuditLogResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordAuditLogResponse) ProtoMessage() {}
+
+func (x *RecordAuditLogResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordAuditLogResponse.ProtoReflect.Descriptor instead.
+func (*RecordAuditLogResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *RecordAuditLogResponse) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type ListAuditLogsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Action        string                 `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"`
+	TargetType    string                 `protobuf:"bytes,2,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
+	ActorId       string                 `protobuf:"bytes,3,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	Query         string                 `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
+	Limit         int32                  `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,6,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditLogsRequest) Reset() {
+	*x = ListAuditLogsRequest{}
+	mi := &file_auth_v1_auth_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditLogsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditLogsRequest) ProtoMessage() {}
+
+func (x *ListAuditLogsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditLogsRequest.ProtoReflect.Descriptor instead.
+func (*ListAuditLogsRequest) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *ListAuditLogsRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *ListAuditLogsRequest) GetTargetType() string {
+	if x != nil {
+		return x.TargetType
+	}
+	return ""
+}
+
+func (x *ListAuditLogsRequest) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *ListAuditLogsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListAuditLogsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListAuditLogsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type ListAuditLogsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*AuditLogEntry       `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAuditLogsResponse) Reset() {
+	*x = ListAuditLogsResponse{}
+	mi := &file_auth_v1_auth_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAuditLogsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAuditLogsResponse) ProtoMessage() {}
+
+func (x *ListAuditLogsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAuditLogsResponse.ProtoReflect.Descriptor instead.
+func (*ListAuditLogsResponse) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *ListAuditLogsResponse) GetItems() []*AuditLogEntry {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListAuditLogsResponse) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 var File_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_auth_v1_auth_proto_rawDesc = "" +
@@ -2050,7 +3724,160 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\x12\x17\n" +
 	"\x04code\x18\x02 \x01(\tH\x00R\x04code\x88\x01\x01B\a\n" +
 	"\x05_code\"\x17\n" +
-	"\x15DeleteAccountResponse2\xeb\v\n" +
+	"\x15DeleteAccountResponse\"\xee\x04\n" +
+	"\rAdminAuthUser\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12%\n" +
+	"\x0eemail_verified\x18\x03 \x01(\bR\remailVerified\x12*\n" +
+	"\x11two_factor_method\x18\x04 \x01(\tR\x0ftwoFactorMethod\x12\x12\n" +
+	"\x04role\x18\x05 \x01(\tR\x04role\x12\x1b\n" +
+	"\tis_banned\x18\x06 \x01(\bR\bisBanned\x127\n" +
+	"\tbanned_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\bbannedAt\x12=\n" +
+	"\fbanned_until\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vbannedUntil\x12\"\n" +
+	"\n" +
+	"ban_reason\x18\t \x01(\tH\x00R\tbanReason\x88\x01\x01\x12 \n" +
+	"\tbanned_by\x18\n" +
+	" \x01(\tH\x01R\bbannedBy\x88\x01\x01\x129\n" +
+	"\n" +
+	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x129\n" +
+	"\n" +
+	"deleted_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\x12'\n" +
+	"\x0factive_sessions\x18\x0e \x01(\x05R\x0eactiveSessionsB\r\n" +
+	"\v_ban_reasonB\f\n" +
+	"\n" +
+	"_banned_by\":\n" +
+	"\x0eAuthDailyCount\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"\xdf\x02\n" +
+	"\rAuditLogEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
+	"\bactor_id\x18\x02 \x01(\tR\aactorId\x12\x16\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\x12\x1f\n" +
+	"\vtarget_type\x18\x04 \x01(\tR\n" +
+	"targetType\x12\x1b\n" +
+	"\ttarget_id\x18\x05 \x01(\tR\btargetId\x12\x1b\n" +
+	"\x06reason\x18\x06 \x01(\tH\x00R\x06reason\x88\x01\x01\x12&\n" +
+	"\fdetails_json\x18\a \x01(\tH\x01R\vdetailsJson\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"ip_address\x18\b \x01(\tH\x02R\tipAddress\x88\x01\x01\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\t\n" +
+	"\a_reasonB\x0f\n" +
+	"\r_details_jsonB\r\n" +
+	"\v_ip_address\"-\n" +
+	"\x12GetUserRoleRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xb8\x01\n" +
+	"\x13GetUserRoleResponse\x12\x12\n" +
+	"\x04role\x18\x01 \x01(\tR\x04role\x12\x1b\n" +
+	"\tis_banned\x18\x02 \x01(\bR\bisBanned\x12=\n" +
+	"\fbanned_until\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vbannedUntil\x12\"\n" +
+	"\n" +
+	"ban_reason\x18\x04 \x01(\tH\x00R\tbanReason\x88\x01\x01B\r\n" +
+	"\v_ban_reason\")\n" +
+	"\x13GetAuthStatsRequest\x12\x12\n" +
+	"\x04days\x18\x01 \x01(\x05R\x04days\"\xec\x03\n" +
+	"\x14GetAuthStatsResponse\x12\x1f\n" +
+	"\vtotal_users\x18\x01 \x01(\x03R\n" +
+	"totalUsers\x12%\n" +
+	"\x0everified_users\x18\x02 \x01(\x03R\rverifiedUsers\x12!\n" +
+	"\fbanned_users\x18\x03 \x01(\x03R\vbannedUsers\x12#\n" +
+	"\rdeleted_users\x18\x04 \x01(\x03R\fdeletedUsers\x12\x1d\n" +
+	"\n" +
+	"totp_users\x18\x05 \x01(\x03R\ttotpUsers\x12\x1f\n" +
+	"\vadmin_users\x18\x06 \x01(\x03R\n" +
+	"adminUsers\x12\"\n" +
+	"\rnew_users_24h\x18\a \x01(\x03R\vnewUsers24h\x12 \n" +
+	"\fnew_users_7d\x18\b \x01(\x03R\n" +
+	"newUsers7d\x12'\n" +
+	"\x0factive_sessions\x18\t \x01(\x03R\x0eactiveSessions\x12%\n" +
+	"\x0epending_outbox\x18\n" +
+	" \x01(\x03R\rpendingOutbox\x12#\n" +
+	"\rfailed_outbox\x18\v \x01(\x03R\ffailedOutbox\x12I\n" +
+	"\x14registrations_by_day\x18\f \x03(\v2\x17.auth.v1.AuthDailyCountR\x12registrationsByDay\"\xbf\x01\n" +
+	"\x15AdminListUsersRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x12\x16\n" +
+	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x19\n" +
+	"\buser_ids\x18\x03 \x03(\tR\auserIds\x12/\n" +
+	"\x14restrict_to_user_ids\x18\x04 \x01(\bR\x11restrictToUserIds\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x06 \x01(\x05R\x06offset\"\\\n" +
+	"\x16AdminListUsersResponse\x12,\n" +
+	"\x05items\x18\x01 \x03(\v2\x16.auth.v1.AdminAuthUserR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\".\n" +
+	"\x13AdminGetUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"p\n" +
+	"\x14AdminGetUserResponse\x12*\n" +
+	"\x04user\x18\x01 \x01(\v2\x16.auth.v1.AdminAuthUserR\x04user\x12,\n" +
+	"\bsessions\x18\x02 \x03(\v2\x10.auth.v1.SessionR\bsessions\"\xab\x01\n" +
+	"\x13AdminBanUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12)\n" +
+	"\x10duration_seconds\x18\x03 \x01(\x03R\x0fdurationSeconds\x12\x19\n" +
+	"\bactor_id\x18\x04 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x05 \x01(\tR\tipAddress\"B\n" +
+	"\x14AdminBanUserResponse\x12*\n" +
+	"\x04user\x18\x01 \x01(\v2\x16.auth.v1.AdminAuthUserR\x04user\"\x82\x01\n" +
+	"\x15AdminUnbanUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x19\n" +
+	"\bactor_id\x18\x03 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x04 \x01(\tR\tipAddress\"D\n" +
+	"\x16AdminUnbanUserResponse\x12*\n" +
+	"\x04user\x18\x01 \x01(\v2\x16.auth.v1.AdminAuthUserR\x04user\"\x8b\x01\n" +
+	"\x1eAdminRevokeUserSessionsRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x19\n" +
+	"\bactor_id\x18\x03 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x04 \x01(\tR\tipAddress\"F\n" +
+	"\x1fAdminRevokeUserSessionsResponse\x12#\n" +
+	"\rrevoked_count\x18\x01 \x01(\x05R\frevokedCount\"\x86\x01\n" +
+	"\x19AdminResetUserTOTPRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x19\n" +
+	"\bactor_id\x18\x03 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x04 \x01(\tR\tipAddress\"\x1c\n" +
+	"\x1aAdminResetUserTOTPResponse\"\x98\x01\n" +
+	"\x17AdminSetUserRoleRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
+	"\x04role\x18\x02 \x01(\tR\x04role\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x19\n" +
+	"\bactor_id\x18\x04 \x01(\tR\aactorId\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x05 \x01(\tR\tipAddress\"F\n" +
+	"\x18AdminSetUserRoleResponse\x12*\n" +
+	"\x04user\x18\x01 \x01(\v2\x16.auth.v1.AdminAuthUserR\x04user\"\x9c\x02\n" +
+	"\x15RecordAuditLogRequest\x12\x19\n" +
+	"\bactor_id\x18\x01 \x01(\tR\aactorId\x12\x16\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\x12\x1f\n" +
+	"\vtarget_type\x18\x03 \x01(\tR\n" +
+	"targetType\x12\x1b\n" +
+	"\ttarget_id\x18\x04 \x01(\tR\btargetId\x12\x1b\n" +
+	"\x06reason\x18\x05 \x01(\tH\x00R\x06reason\x88\x01\x01\x12&\n" +
+	"\fdetails_json\x18\x06 \x01(\tH\x01R\vdetailsJson\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"ip_address\x18\a \x01(\tH\x02R\tipAddress\x88\x01\x01B\t\n" +
+	"\a_reasonB\x0f\n" +
+	"\r_details_jsonB\r\n" +
+	"\v_ip_address\"(\n" +
+	"\x16RecordAuditLogResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"\xae\x01\n" +
+	"\x14ListAuditLogsRequest\x12\x16\n" +
+	"\x06action\x18\x01 \x01(\tR\x06action\x12\x1f\n" +
+	"\vtarget_type\x18\x02 \x01(\tR\n" +
+	"targetType\x12\x19\n" +
+	"\bactor_id\x18\x03 \x01(\tR\aactorId\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x06 \x01(\x05R\x06offset\"[\n" +
+	"\x15ListAuditLogsResponse\x12,\n" +
+	"\x05items\x18\x01 \x03(\v2\x16.auth.v1.AuditLogEntryR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total2\xeb\v\n" +
 	"\vAuthService\x12?\n" +
 	"\bRegister\x12\x18.auth.v1.RegisterRequest\x1a\x19.auth.v1.RegisterResponse\x12Q\n" +
 	"\x0eVerifyRegister\x12\x1e.auth.v1.VerifyRegisterRequest\x1a\x1f.auth.v1.VerifyRegisterResponse\x126\n" +
@@ -2070,7 +3897,19 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\vConfirmTOTP\x12\x1b.auth.v1.ConfirmTOTPRequest\x1a\x1c.auth.v1.ConfirmTOTPResponse\x12f\n" +
 	"\x15SwitchTwoFactorMethod\x12%.auth.v1.SwitchTwoFactorMethodRequest\x1a&.auth.v1.SwitchTwoFactorMethodResponse\x12f\n" +
 	"\x15RegenerateBackupCodes\x12%.auth.v1.RegenerateBackupCodesRequest\x1a&.auth.v1.RegenerateBackupCodesResponse\x12N\n" +
-	"\rDeleteAccount\x12\x1d.auth.v1.DeleteAccountRequest\x1a\x1e.auth.v1.DeleteAccountResponseBFZDgithub.com/maltira/chavo-project-backend/proto/gen/go/auth/v1;authv1b\x06proto3"
+	"\rDeleteAccount\x12\x1d.auth.v1.DeleteAccountRequest\x1a\x1e.auth.v1.DeleteAccountResponse2\xb2\a\n" +
+	"\x10AuthAdminService\x12H\n" +
+	"\vGetUserRole\x12\x1b.auth.v1.GetUserRoleRequest\x1a\x1c.auth.v1.GetUserRoleResponse\x12K\n" +
+	"\fGetAuthStats\x12\x1c.auth.v1.GetAuthStatsRequest\x1a\x1d.auth.v1.GetAuthStatsResponse\x12Q\n" +
+	"\x0eAdminListUsers\x12\x1e.auth.v1.AdminListUsersRequest\x1a\x1f.auth.v1.AdminListUsersResponse\x12K\n" +
+	"\fAdminGetUser\x12\x1c.auth.v1.AdminGetUserRequest\x1a\x1d.auth.v1.AdminGetUserResponse\x12K\n" +
+	"\fAdminBanUser\x12\x1c.auth.v1.AdminBanUserRequest\x1a\x1d.auth.v1.AdminBanUserResponse\x12Q\n" +
+	"\x0eAdminUnbanUser\x12\x1e.auth.v1.AdminUnbanUserRequest\x1a\x1f.auth.v1.AdminUnbanUserResponse\x12l\n" +
+	"\x17AdminRevokeUserSessions\x12'.auth.v1.AdminRevokeUserSessionsRequest\x1a(.auth.v1.AdminRevokeUserSessionsResponse\x12]\n" +
+	"\x12AdminResetUserTOTP\x12\".auth.v1.AdminResetUserTOTPRequest\x1a#.auth.v1.AdminResetUserTOTPResponse\x12W\n" +
+	"\x10AdminSetUserRole\x12 .auth.v1.AdminSetUserRoleRequest\x1a!.auth.v1.AdminSetUserRoleResponse\x12Q\n" +
+	"\x0eRecordAuditLog\x12\x1e.auth.v1.RecordAuditLogRequest\x1a\x1f.auth.v1.RecordAuditLogResponse\x12N\n" +
+	"\rListAuditLogs\x12\x1d.auth.v1.ListAuditLogsRequest\x1a\x1e.auth.v1.ListAuditLogsResponseBFZDgithub.com/maltira/chavo-project-backend/proto/gen/go/auth/v1;authv1b\x06proto3"
 
 var (
 	file_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -2084,103 +3923,165 @@ func file_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_auth_v1_auth_proto_rawDescData
 }
 
-var file_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 66)
 var file_auth_v1_auth_proto_goTypes = []any{
-	(*ClientInfo)(nil),                    // 0: auth.v1.ClientInfo
-	(*TokenPair)(nil),                     // 1: auth.v1.TokenPair
-	(*Session)(nil),                       // 2: auth.v1.Session
-	(*RegisterRequest)(nil),               // 3: auth.v1.RegisterRequest
-	(*RegisterResponse)(nil),              // 4: auth.v1.RegisterResponse
-	(*VerifyRegisterRequest)(nil),         // 5: auth.v1.VerifyRegisterRequest
-	(*VerifyRegisterResponse)(nil),        // 6: auth.v1.VerifyRegisterResponse
-	(*LoginRequest)(nil),                  // 7: auth.v1.LoginRequest
-	(*LoginResponse)(nil),                 // 8: auth.v1.LoginResponse
-	(*VerifyOTPRequest)(nil),              // 9: auth.v1.VerifyOTPRequest
-	(*VerifyOTPResponse)(nil),             // 10: auth.v1.VerifyOTPResponse
-	(*ResendOTPRequest)(nil),              // 11: auth.v1.ResendOTPRequest
-	(*ResendOTPResponse)(nil),             // 12: auth.v1.ResendOTPResponse
-	(*RefreshRequest)(nil),                // 13: auth.v1.RefreshRequest
-	(*RefreshResponse)(nil),               // 14: auth.v1.RefreshResponse
-	(*LogoutRequest)(nil),                 // 15: auth.v1.LogoutRequest
-	(*LogoutResponse)(nil),                // 16: auth.v1.LogoutResponse
-	(*RequestPasswordResetRequest)(nil),   // 17: auth.v1.RequestPasswordResetRequest
-	(*RequestPasswordResetResponse)(nil),  // 18: auth.v1.RequestPasswordResetResponse
-	(*ConfirmPasswordResetRequest)(nil),   // 19: auth.v1.ConfirmPasswordResetRequest
-	(*ConfirmPasswordResetResponse)(nil),  // 20: auth.v1.ConfirmPasswordResetResponse
-	(*ChangePasswordRequest)(nil),         // 21: auth.v1.ChangePasswordRequest
-	(*ChangePasswordResponse)(nil),        // 22: auth.v1.ChangePasswordResponse
-	(*ListSessionsRequest)(nil),           // 23: auth.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),          // 24: auth.v1.ListSessionsResponse
-	(*TerminateSessionRequest)(nil),       // 25: auth.v1.TerminateSessionRequest
-	(*TerminateSessionResponse)(nil),      // 26: auth.v1.TerminateSessionResponse
-	(*ResolveSessionRequest)(nil),         // 27: auth.v1.ResolveSessionRequest
-	(*ResolveSessionResponse)(nil),        // 28: auth.v1.ResolveSessionResponse
-	(*GetTwoFactorRequest)(nil),           // 29: auth.v1.GetTwoFactorRequest
-	(*GetTwoFactorResponse)(nil),          // 30: auth.v1.GetTwoFactorResponse
-	(*SetupTOTPRequest)(nil),              // 31: auth.v1.SetupTOTPRequest
-	(*SetupTOTPResponse)(nil),             // 32: auth.v1.SetupTOTPResponse
-	(*ConfirmTOTPRequest)(nil),            // 33: auth.v1.ConfirmTOTPRequest
-	(*ConfirmTOTPResponse)(nil),           // 34: auth.v1.ConfirmTOTPResponse
-	(*SwitchTwoFactorMethodRequest)(nil),  // 35: auth.v1.SwitchTwoFactorMethodRequest
-	(*SwitchTwoFactorMethodResponse)(nil), // 36: auth.v1.SwitchTwoFactorMethodResponse
-	(*RegenerateBackupCodesRequest)(nil),  // 37: auth.v1.RegenerateBackupCodesRequest
-	(*RegenerateBackupCodesResponse)(nil), // 38: auth.v1.RegenerateBackupCodesResponse
-	(*DeleteAccountRequest)(nil),          // 39: auth.v1.DeleteAccountRequest
-	(*DeleteAccountResponse)(nil),         // 40: auth.v1.DeleteAccountResponse
-	(*timestamppb.Timestamp)(nil),         // 41: google.protobuf.Timestamp
+	(*ClientInfo)(nil),                      // 0: auth.v1.ClientInfo
+	(*TokenPair)(nil),                       // 1: auth.v1.TokenPair
+	(*Session)(nil),                         // 2: auth.v1.Session
+	(*RegisterRequest)(nil),                 // 3: auth.v1.RegisterRequest
+	(*RegisterResponse)(nil),                // 4: auth.v1.RegisterResponse
+	(*VerifyRegisterRequest)(nil),           // 5: auth.v1.VerifyRegisterRequest
+	(*VerifyRegisterResponse)(nil),          // 6: auth.v1.VerifyRegisterResponse
+	(*LoginRequest)(nil),                    // 7: auth.v1.LoginRequest
+	(*LoginResponse)(nil),                   // 8: auth.v1.LoginResponse
+	(*VerifyOTPRequest)(nil),                // 9: auth.v1.VerifyOTPRequest
+	(*VerifyOTPResponse)(nil),               // 10: auth.v1.VerifyOTPResponse
+	(*ResendOTPRequest)(nil),                // 11: auth.v1.ResendOTPRequest
+	(*ResendOTPResponse)(nil),               // 12: auth.v1.ResendOTPResponse
+	(*RefreshRequest)(nil),                  // 13: auth.v1.RefreshRequest
+	(*RefreshResponse)(nil),                 // 14: auth.v1.RefreshResponse
+	(*LogoutRequest)(nil),                   // 15: auth.v1.LogoutRequest
+	(*LogoutResponse)(nil),                  // 16: auth.v1.LogoutResponse
+	(*RequestPasswordResetRequest)(nil),     // 17: auth.v1.RequestPasswordResetRequest
+	(*RequestPasswordResetResponse)(nil),    // 18: auth.v1.RequestPasswordResetResponse
+	(*ConfirmPasswordResetRequest)(nil),     // 19: auth.v1.ConfirmPasswordResetRequest
+	(*ConfirmPasswordResetResponse)(nil),    // 20: auth.v1.ConfirmPasswordResetResponse
+	(*ChangePasswordRequest)(nil),           // 21: auth.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),          // 22: auth.v1.ChangePasswordResponse
+	(*ListSessionsRequest)(nil),             // 23: auth.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),            // 24: auth.v1.ListSessionsResponse
+	(*TerminateSessionRequest)(nil),         // 25: auth.v1.TerminateSessionRequest
+	(*TerminateSessionResponse)(nil),        // 26: auth.v1.TerminateSessionResponse
+	(*ResolveSessionRequest)(nil),           // 27: auth.v1.ResolveSessionRequest
+	(*ResolveSessionResponse)(nil),          // 28: auth.v1.ResolveSessionResponse
+	(*GetTwoFactorRequest)(nil),             // 29: auth.v1.GetTwoFactorRequest
+	(*GetTwoFactorResponse)(nil),            // 30: auth.v1.GetTwoFactorResponse
+	(*SetupTOTPRequest)(nil),                // 31: auth.v1.SetupTOTPRequest
+	(*SetupTOTPResponse)(nil),               // 32: auth.v1.SetupTOTPResponse
+	(*ConfirmTOTPRequest)(nil),              // 33: auth.v1.ConfirmTOTPRequest
+	(*ConfirmTOTPResponse)(nil),             // 34: auth.v1.ConfirmTOTPResponse
+	(*SwitchTwoFactorMethodRequest)(nil),    // 35: auth.v1.SwitchTwoFactorMethodRequest
+	(*SwitchTwoFactorMethodResponse)(nil),   // 36: auth.v1.SwitchTwoFactorMethodResponse
+	(*RegenerateBackupCodesRequest)(nil),    // 37: auth.v1.RegenerateBackupCodesRequest
+	(*RegenerateBackupCodesResponse)(nil),   // 38: auth.v1.RegenerateBackupCodesResponse
+	(*DeleteAccountRequest)(nil),            // 39: auth.v1.DeleteAccountRequest
+	(*DeleteAccountResponse)(nil),           // 40: auth.v1.DeleteAccountResponse
+	(*AdminAuthUser)(nil),                   // 41: auth.v1.AdminAuthUser
+	(*AuthDailyCount)(nil),                  // 42: auth.v1.AuthDailyCount
+	(*AuditLogEntry)(nil),                   // 43: auth.v1.AuditLogEntry
+	(*GetUserRoleRequest)(nil),              // 44: auth.v1.GetUserRoleRequest
+	(*GetUserRoleResponse)(nil),             // 45: auth.v1.GetUserRoleResponse
+	(*GetAuthStatsRequest)(nil),             // 46: auth.v1.GetAuthStatsRequest
+	(*GetAuthStatsResponse)(nil),            // 47: auth.v1.GetAuthStatsResponse
+	(*AdminListUsersRequest)(nil),           // 48: auth.v1.AdminListUsersRequest
+	(*AdminListUsersResponse)(nil),          // 49: auth.v1.AdminListUsersResponse
+	(*AdminGetUserRequest)(nil),             // 50: auth.v1.AdminGetUserRequest
+	(*AdminGetUserResponse)(nil),            // 51: auth.v1.AdminGetUserResponse
+	(*AdminBanUserRequest)(nil),             // 52: auth.v1.AdminBanUserRequest
+	(*AdminBanUserResponse)(nil),            // 53: auth.v1.AdminBanUserResponse
+	(*AdminUnbanUserRequest)(nil),           // 54: auth.v1.AdminUnbanUserRequest
+	(*AdminUnbanUserResponse)(nil),          // 55: auth.v1.AdminUnbanUserResponse
+	(*AdminRevokeUserSessionsRequest)(nil),  // 56: auth.v1.AdminRevokeUserSessionsRequest
+	(*AdminRevokeUserSessionsResponse)(nil), // 57: auth.v1.AdminRevokeUserSessionsResponse
+	(*AdminResetUserTOTPRequest)(nil),       // 58: auth.v1.AdminResetUserTOTPRequest
+	(*AdminResetUserTOTPResponse)(nil),      // 59: auth.v1.AdminResetUserTOTPResponse
+	(*AdminSetUserRoleRequest)(nil),         // 60: auth.v1.AdminSetUserRoleRequest
+	(*AdminSetUserRoleResponse)(nil),        // 61: auth.v1.AdminSetUserRoleResponse
+	(*RecordAuditLogRequest)(nil),           // 62: auth.v1.RecordAuditLogRequest
+	(*RecordAuditLogResponse)(nil),          // 63: auth.v1.RecordAuditLogResponse
+	(*ListAuditLogsRequest)(nil),            // 64: auth.v1.ListAuditLogsRequest
+	(*ListAuditLogsResponse)(nil),           // 65: auth.v1.ListAuditLogsResponse
+	(*timestamppb.Timestamp)(nil),           // 66: google.protobuf.Timestamp
 }
 var file_auth_v1_auth_proto_depIdxs = []int32{
-	41, // 0: auth.v1.TokenPair.refresh_expires_at:type_name -> google.protobuf.Timestamp
-	41, // 1: auth.v1.Session.created_at:type_name -> google.protobuf.Timestamp
-	41, // 2: auth.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
+	66, // 0: auth.v1.TokenPair.refresh_expires_at:type_name -> google.protobuf.Timestamp
+	66, // 1: auth.v1.Session.created_at:type_name -> google.protobuf.Timestamp
+	66, // 2: auth.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: auth.v1.VerifyOTPRequest.client:type_name -> auth.v1.ClientInfo
 	1,  // 4: auth.v1.VerifyOTPResponse.tokens:type_name -> auth.v1.TokenPair
 	0,  // 5: auth.v1.RefreshRequest.client:type_name -> auth.v1.ClientInfo
 	1,  // 6: auth.v1.RefreshResponse.tokens:type_name -> auth.v1.TokenPair
 	2,  // 7: auth.v1.ListSessionsResponse.sessions:type_name -> auth.v1.Session
-	3,  // 8: auth.v1.AuthService.Register:input_type -> auth.v1.RegisterRequest
-	5,  // 9: auth.v1.AuthService.VerifyRegister:input_type -> auth.v1.VerifyRegisterRequest
-	7,  // 10: auth.v1.AuthService.Login:input_type -> auth.v1.LoginRequest
-	9,  // 11: auth.v1.AuthService.VerifyOTP:input_type -> auth.v1.VerifyOTPRequest
-	11, // 12: auth.v1.AuthService.ResendOTP:input_type -> auth.v1.ResendOTPRequest
-	13, // 13: auth.v1.AuthService.Refresh:input_type -> auth.v1.RefreshRequest
-	15, // 14: auth.v1.AuthService.Logout:input_type -> auth.v1.LogoutRequest
-	17, // 15: auth.v1.AuthService.RequestPasswordReset:input_type -> auth.v1.RequestPasswordResetRequest
-	19, // 16: auth.v1.AuthService.ConfirmPasswordReset:input_type -> auth.v1.ConfirmPasswordResetRequest
-	21, // 17: auth.v1.AuthService.ChangePassword:input_type -> auth.v1.ChangePasswordRequest
-	23, // 18: auth.v1.AuthService.ListSessions:input_type -> auth.v1.ListSessionsRequest
-	25, // 19: auth.v1.AuthService.TerminateSession:input_type -> auth.v1.TerminateSessionRequest
-	27, // 20: auth.v1.AuthService.ResolveSession:input_type -> auth.v1.ResolveSessionRequest
-	29, // 21: auth.v1.AuthService.GetTwoFactor:input_type -> auth.v1.GetTwoFactorRequest
-	31, // 22: auth.v1.AuthService.SetupTOTP:input_type -> auth.v1.SetupTOTPRequest
-	33, // 23: auth.v1.AuthService.ConfirmTOTP:input_type -> auth.v1.ConfirmTOTPRequest
-	35, // 24: auth.v1.AuthService.SwitchTwoFactorMethod:input_type -> auth.v1.SwitchTwoFactorMethodRequest
-	37, // 25: auth.v1.AuthService.RegenerateBackupCodes:input_type -> auth.v1.RegenerateBackupCodesRequest
-	39, // 26: auth.v1.AuthService.DeleteAccount:input_type -> auth.v1.DeleteAccountRequest
-	4,  // 27: auth.v1.AuthService.Register:output_type -> auth.v1.RegisterResponse
-	6,  // 28: auth.v1.AuthService.VerifyRegister:output_type -> auth.v1.VerifyRegisterResponse
-	8,  // 29: auth.v1.AuthService.Login:output_type -> auth.v1.LoginResponse
-	10, // 30: auth.v1.AuthService.VerifyOTP:output_type -> auth.v1.VerifyOTPResponse
-	12, // 31: auth.v1.AuthService.ResendOTP:output_type -> auth.v1.ResendOTPResponse
-	14, // 32: auth.v1.AuthService.Refresh:output_type -> auth.v1.RefreshResponse
-	16, // 33: auth.v1.AuthService.Logout:output_type -> auth.v1.LogoutResponse
-	18, // 34: auth.v1.AuthService.RequestPasswordReset:output_type -> auth.v1.RequestPasswordResetResponse
-	20, // 35: auth.v1.AuthService.ConfirmPasswordReset:output_type -> auth.v1.ConfirmPasswordResetResponse
-	22, // 36: auth.v1.AuthService.ChangePassword:output_type -> auth.v1.ChangePasswordResponse
-	24, // 37: auth.v1.AuthService.ListSessions:output_type -> auth.v1.ListSessionsResponse
-	26, // 38: auth.v1.AuthService.TerminateSession:output_type -> auth.v1.TerminateSessionResponse
-	28, // 39: auth.v1.AuthService.ResolveSession:output_type -> auth.v1.ResolveSessionResponse
-	30, // 40: auth.v1.AuthService.GetTwoFactor:output_type -> auth.v1.GetTwoFactorResponse
-	32, // 41: auth.v1.AuthService.SetupTOTP:output_type -> auth.v1.SetupTOTPResponse
-	34, // 42: auth.v1.AuthService.ConfirmTOTP:output_type -> auth.v1.ConfirmTOTPResponse
-	36, // 43: auth.v1.AuthService.SwitchTwoFactorMethod:output_type -> auth.v1.SwitchTwoFactorMethodResponse
-	38, // 44: auth.v1.AuthService.RegenerateBackupCodes:output_type -> auth.v1.RegenerateBackupCodesResponse
-	40, // 45: auth.v1.AuthService.DeleteAccount:output_type -> auth.v1.DeleteAccountResponse
-	27, // [27:46] is the sub-list for method output_type
-	8,  // [8:27] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	66, // 8: auth.v1.AdminAuthUser.banned_at:type_name -> google.protobuf.Timestamp
+	66, // 9: auth.v1.AdminAuthUser.banned_until:type_name -> google.protobuf.Timestamp
+	66, // 10: auth.v1.AdminAuthUser.created_at:type_name -> google.protobuf.Timestamp
+	66, // 11: auth.v1.AdminAuthUser.updated_at:type_name -> google.protobuf.Timestamp
+	66, // 12: auth.v1.AdminAuthUser.deleted_at:type_name -> google.protobuf.Timestamp
+	66, // 13: auth.v1.AuditLogEntry.created_at:type_name -> google.protobuf.Timestamp
+	66, // 14: auth.v1.GetUserRoleResponse.banned_until:type_name -> google.protobuf.Timestamp
+	42, // 15: auth.v1.GetAuthStatsResponse.registrations_by_day:type_name -> auth.v1.AuthDailyCount
+	41, // 16: auth.v1.AdminListUsersResponse.items:type_name -> auth.v1.AdminAuthUser
+	41, // 17: auth.v1.AdminGetUserResponse.user:type_name -> auth.v1.AdminAuthUser
+	2,  // 18: auth.v1.AdminGetUserResponse.sessions:type_name -> auth.v1.Session
+	41, // 19: auth.v1.AdminBanUserResponse.user:type_name -> auth.v1.AdminAuthUser
+	41, // 20: auth.v1.AdminUnbanUserResponse.user:type_name -> auth.v1.AdminAuthUser
+	41, // 21: auth.v1.AdminSetUserRoleResponse.user:type_name -> auth.v1.AdminAuthUser
+	43, // 22: auth.v1.ListAuditLogsResponse.items:type_name -> auth.v1.AuditLogEntry
+	3,  // 23: auth.v1.AuthService.Register:input_type -> auth.v1.RegisterRequest
+	5,  // 24: auth.v1.AuthService.VerifyRegister:input_type -> auth.v1.VerifyRegisterRequest
+	7,  // 25: auth.v1.AuthService.Login:input_type -> auth.v1.LoginRequest
+	9,  // 26: auth.v1.AuthService.VerifyOTP:input_type -> auth.v1.VerifyOTPRequest
+	11, // 27: auth.v1.AuthService.ResendOTP:input_type -> auth.v1.ResendOTPRequest
+	13, // 28: auth.v1.AuthService.Refresh:input_type -> auth.v1.RefreshRequest
+	15, // 29: auth.v1.AuthService.Logout:input_type -> auth.v1.LogoutRequest
+	17, // 30: auth.v1.AuthService.RequestPasswordReset:input_type -> auth.v1.RequestPasswordResetRequest
+	19, // 31: auth.v1.AuthService.ConfirmPasswordReset:input_type -> auth.v1.ConfirmPasswordResetRequest
+	21, // 32: auth.v1.AuthService.ChangePassword:input_type -> auth.v1.ChangePasswordRequest
+	23, // 33: auth.v1.AuthService.ListSessions:input_type -> auth.v1.ListSessionsRequest
+	25, // 34: auth.v1.AuthService.TerminateSession:input_type -> auth.v1.TerminateSessionRequest
+	27, // 35: auth.v1.AuthService.ResolveSession:input_type -> auth.v1.ResolveSessionRequest
+	29, // 36: auth.v1.AuthService.GetTwoFactor:input_type -> auth.v1.GetTwoFactorRequest
+	31, // 37: auth.v1.AuthService.SetupTOTP:input_type -> auth.v1.SetupTOTPRequest
+	33, // 38: auth.v1.AuthService.ConfirmTOTP:input_type -> auth.v1.ConfirmTOTPRequest
+	35, // 39: auth.v1.AuthService.SwitchTwoFactorMethod:input_type -> auth.v1.SwitchTwoFactorMethodRequest
+	37, // 40: auth.v1.AuthService.RegenerateBackupCodes:input_type -> auth.v1.RegenerateBackupCodesRequest
+	39, // 41: auth.v1.AuthService.DeleteAccount:input_type -> auth.v1.DeleteAccountRequest
+	44, // 42: auth.v1.AuthAdminService.GetUserRole:input_type -> auth.v1.GetUserRoleRequest
+	46, // 43: auth.v1.AuthAdminService.GetAuthStats:input_type -> auth.v1.GetAuthStatsRequest
+	48, // 44: auth.v1.AuthAdminService.AdminListUsers:input_type -> auth.v1.AdminListUsersRequest
+	50, // 45: auth.v1.AuthAdminService.AdminGetUser:input_type -> auth.v1.AdminGetUserRequest
+	52, // 46: auth.v1.AuthAdminService.AdminBanUser:input_type -> auth.v1.AdminBanUserRequest
+	54, // 47: auth.v1.AuthAdminService.AdminUnbanUser:input_type -> auth.v1.AdminUnbanUserRequest
+	56, // 48: auth.v1.AuthAdminService.AdminRevokeUserSessions:input_type -> auth.v1.AdminRevokeUserSessionsRequest
+	58, // 49: auth.v1.AuthAdminService.AdminResetUserTOTP:input_type -> auth.v1.AdminResetUserTOTPRequest
+	60, // 50: auth.v1.AuthAdminService.AdminSetUserRole:input_type -> auth.v1.AdminSetUserRoleRequest
+	62, // 51: auth.v1.AuthAdminService.RecordAuditLog:input_type -> auth.v1.RecordAuditLogRequest
+	64, // 52: auth.v1.AuthAdminService.ListAuditLogs:input_type -> auth.v1.ListAuditLogsRequest
+	4,  // 53: auth.v1.AuthService.Register:output_type -> auth.v1.RegisterResponse
+	6,  // 54: auth.v1.AuthService.VerifyRegister:output_type -> auth.v1.VerifyRegisterResponse
+	8,  // 55: auth.v1.AuthService.Login:output_type -> auth.v1.LoginResponse
+	10, // 56: auth.v1.AuthService.VerifyOTP:output_type -> auth.v1.VerifyOTPResponse
+	12, // 57: auth.v1.AuthService.ResendOTP:output_type -> auth.v1.ResendOTPResponse
+	14, // 58: auth.v1.AuthService.Refresh:output_type -> auth.v1.RefreshResponse
+	16, // 59: auth.v1.AuthService.Logout:output_type -> auth.v1.LogoutResponse
+	18, // 60: auth.v1.AuthService.RequestPasswordReset:output_type -> auth.v1.RequestPasswordResetResponse
+	20, // 61: auth.v1.AuthService.ConfirmPasswordReset:output_type -> auth.v1.ConfirmPasswordResetResponse
+	22, // 62: auth.v1.AuthService.ChangePassword:output_type -> auth.v1.ChangePasswordResponse
+	24, // 63: auth.v1.AuthService.ListSessions:output_type -> auth.v1.ListSessionsResponse
+	26, // 64: auth.v1.AuthService.TerminateSession:output_type -> auth.v1.TerminateSessionResponse
+	28, // 65: auth.v1.AuthService.ResolveSession:output_type -> auth.v1.ResolveSessionResponse
+	30, // 66: auth.v1.AuthService.GetTwoFactor:output_type -> auth.v1.GetTwoFactorResponse
+	32, // 67: auth.v1.AuthService.SetupTOTP:output_type -> auth.v1.SetupTOTPResponse
+	34, // 68: auth.v1.AuthService.ConfirmTOTP:output_type -> auth.v1.ConfirmTOTPResponse
+	36, // 69: auth.v1.AuthService.SwitchTwoFactorMethod:output_type -> auth.v1.SwitchTwoFactorMethodResponse
+	38, // 70: auth.v1.AuthService.RegenerateBackupCodes:output_type -> auth.v1.RegenerateBackupCodesResponse
+	40, // 71: auth.v1.AuthService.DeleteAccount:output_type -> auth.v1.DeleteAccountResponse
+	45, // 72: auth.v1.AuthAdminService.GetUserRole:output_type -> auth.v1.GetUserRoleResponse
+	47, // 73: auth.v1.AuthAdminService.GetAuthStats:output_type -> auth.v1.GetAuthStatsResponse
+	49, // 74: auth.v1.AuthAdminService.AdminListUsers:output_type -> auth.v1.AdminListUsersResponse
+	51, // 75: auth.v1.AuthAdminService.AdminGetUser:output_type -> auth.v1.AdminGetUserResponse
+	53, // 76: auth.v1.AuthAdminService.AdminBanUser:output_type -> auth.v1.AdminBanUserResponse
+	55, // 77: auth.v1.AuthAdminService.AdminUnbanUser:output_type -> auth.v1.AdminUnbanUserResponse
+	57, // 78: auth.v1.AuthAdminService.AdminRevokeUserSessions:output_type -> auth.v1.AdminRevokeUserSessionsResponse
+	59, // 79: auth.v1.AuthAdminService.AdminResetUserTOTP:output_type -> auth.v1.AdminResetUserTOTPResponse
+	61, // 80: auth.v1.AuthAdminService.AdminSetUserRole:output_type -> auth.v1.AdminSetUserRoleResponse
+	63, // 81: auth.v1.AuthAdminService.RecordAuditLog:output_type -> auth.v1.RecordAuditLogResponse
+	65, // 82: auth.v1.AuthAdminService.ListAuditLogs:output_type -> auth.v1.ListAuditLogsResponse
+	53, // [53:83] is the sub-list for method output_type
+	23, // [23:53] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_auth_v1_auth_proto_init() }
@@ -2190,15 +4091,19 @@ func file_auth_v1_auth_proto_init() {
 	}
 	file_auth_v1_auth_proto_msgTypes[2].OneofWrappers = []any{}
 	file_auth_v1_auth_proto_msgTypes[39].OneofWrappers = []any{}
+	file_auth_v1_auth_proto_msgTypes[41].OneofWrappers = []any{}
+	file_auth_v1_auth_proto_msgTypes[43].OneofWrappers = []any{}
+	file_auth_v1_auth_proto_msgTypes[45].OneofWrappers = []any{}
+	file_auth_v1_auth_proto_msgTypes[62].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_auth_proto_rawDesc), len(file_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   41,
+			NumMessages:   66,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_auth_v1_auth_proto_goTypes,
 		DependencyIndexes: file_auth_v1_auth_proto_depIdxs,

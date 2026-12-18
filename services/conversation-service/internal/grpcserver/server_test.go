@@ -55,7 +55,7 @@ func start(t *testing.T) clients {
 		service.NewGroupService(db, cr, or, users, br, repository.NewAvatarHistoryRepository(), cipher, mr),
 		service.NewJoinService(db, cr, jr, or, br, cipher, mr),
 		service.NewMessageService(db, cr, mr, pr, repository.NewReactionRepository(), or, users, cipher, log),
-	)
+	).WithAdminDB(db.Q())
 	lis := bufconn.Listen(1 << 20)
 	srv := grpc.NewServer(grpc.UnaryInterceptor(grpcserver.UnaryInterceptor(log)))
 	conversationv1.RegisterConversationServiceServer(srv, impl)

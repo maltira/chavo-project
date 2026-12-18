@@ -8,6 +8,7 @@ import (
 
 	conversationv1 "github.com/maltira/chavo-project-backend/proto/gen/go/conversation/v1"
 	"github.com/maltira/chavo-project-backend/proto/status"
+	"github.com/maltira/chavo-project-backend/services/conversation-service/internal/repository"
 	"github.com/maltira/chavo-project-backend/services/conversation-service/internal/service"
 )
 
@@ -15,10 +16,11 @@ type Server struct {
 	conversationv1.UnimplementedConversationServiceServer
 	conversationv1.UnimplementedConversationInternalServiceServer
 
-	convs  service.ConversationService
-	groups service.GroupService
-	joins  service.JoinService
-	msgs   service.MessageService
+	convs   service.ConversationService
+	groups  service.GroupService
+	joins   service.JoinService
+	msgs    service.MessageService
+	adminDB repository.DBTX
 }
 
 func New(convs service.ConversationService, groups service.GroupService, joins service.JoinService, msgs service.MessageService) *Server {

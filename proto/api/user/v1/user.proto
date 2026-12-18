@@ -61,6 +61,13 @@ service UserInternalService {
   rpc ForwardAuthorsHidden(ForwardAuthorsHiddenRequest) returns (ForwardAuthorsHiddenResponse);
   // SearchProfilesByIDs - поиск профилей среди заданного набора пользователей (упоминания в больших группах).
   rpc SearchProfilesByIDs(SearchProfilesByIDsRequest) returns (SearchProfilesByIDsResponse);
+  // Админские внутренние методы (без скрытия полей блокировками)
+  rpc AdminGetProfiles(AdminGetProfilesRequest) returns (AdminGetProfilesResponse);
+  rpc AdminSearchProfiles(AdminSearchProfilesRequest) returns (AdminSearchProfilesResponse);
+  rpc AdminModerateProfile(AdminModerateProfileRequest) returns (AdminModerateProfileResponse);
+  rpc AdminGetAvatarStats(AdminGetAvatarStatsRequest) returns (AdminGetAvatarStatsResponse);
+  rpc ListAvatarCleanupJobs(ListAvatarCleanupJobsRequest) returns (ListAvatarCleanupJobsResponse);
+  rpc FinishAvatarCleanupJob(FinishAvatarCleanupJobRequest) returns (FinishAvatarCleanupJobResponse);
 }
 
 message Profile {
@@ -316,3 +323,49 @@ message SetProfileCoverResponse {
 }
 message ClearProfileCoverRequest {}
 message ClearProfileCoverResponse {}
+
+message AdminGetProfilesRequest {
+  repeated string user_ids = 1;
+}
+message AdminGetProfilesResponse {
+  repeated Profile profiles = 1;
+}
+
+message AdminSearchProfilesRequest {
+  string query = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message AdminSearchProfilesResponse {
+  repeated Profile profiles = 1;
+}
+
+message AdminModerateProfileRequest {
+  string user_id = 1;
+  bool clear_avatar = 2;
+  bool clear_status = 3;
+  bool clear_cover = 4;
+  bool clear_avatar_shape = 5;
+  bool clear_bio = 6;
+}
+message AdminModerateProfileResponse {
+  repeated string removed_avatar_urls = 1;
+  Profile profile = 2;
+}
+
+message AdminGetAvatarStatsRequest {}
+message AdminGetAvatarStatsResponse {
+  int64 total_avatars = 1;
+  int64 users_with_avatar = 2;
+}
+
+
+message ListAvatarCleanupJobsRequest {}
+message ListAvatarCleanupJobsResponse {
+  repeated string object_keys = 1;
+}
+message FinishAvatarCleanupJobRequest {
+  string object_key = 1;
+  bool succeeded = 2;
+}
+message FinishAvatarCleanupJobResponse {}

@@ -714,6 +714,7 @@ func (f *fakeConversations) DeletePendingAttachment(ctx context.Context, req *co
 
 type env struct {
 	router   http.Handler
+	admin    *fakeAdmin
 	sessions *fakeSessions
 	cache    *fakeCache
 	users    *fakeUsers
@@ -746,6 +747,7 @@ func newEnvWithLimits(t *testing.T, limits api.Limits) *env {
 	gin.SetMode(gin.TestMode)
 
 	e := &env{
+		admin:    &fakeAdmin{roles: make(map[string]string), bans: make(chan *authv1.AdminBanUserRequest, 1)},
 		sessions: &fakeSessions{owners: map[string]string{}},
 		cache:    &fakeCache{set: map[string]bool{}},
 		seen:     &seenMD{},
@@ -760,6 +762,7 @@ func newEnvWithLimits(t *testing.T, limits api.Limits) *env {
 	lis := bufconn.Listen(1 << 20)
 	srv := grpc.NewServer()
 	authv1.RegisterAuthServiceServer(srv, fakeAuth{})
+	authv1.RegisterAuthAdminServiceServer(srv, e.admin)
 	userv1.RegisterUserServiceServer(srv, e.users)
 	userv1.RegisterUserInternalServiceServer(srv, e.users)
 	conversationv1.RegisterConversationServiceServer(srv, e.convs)
@@ -780,7 +783,9 @@ func newEnvWithLimits(t *testing.T, limits api.Limits) *env {
 	log := zap.NewNop()
 	router, err := api.NewRouter(api.Deps{
 		Auth:                  authv1.NewAuthServiceClient(conn),
+		AuthAdmin:             authv1.NewAuthAdminServiceClient(conn),
 		Users:                 userv1.NewUserServiceClient(conn),
+		UsersInternal:         userv1.NewUserInternalServiceClient(conn),
 		Conversations:         conversationv1.NewConversationServiceClient(conn),
 		ConversationsInternal: conversationv1.NewConversationInternalServiceClient(conn),
 		Verifier:              auth.NewVerifier(secret, e.sessions),

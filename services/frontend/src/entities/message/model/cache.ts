@@ -54,7 +54,10 @@ export function clearMessagesCache(queryClient: QueryClient, conversationId: str
 }
 
 // проверка, открыт ли чат в старом окне истории (не у нижнего края)
-export function hasUnloadedNewerMessages(queryClient: QueryClient, conversationId: string): boolean {
+export function hasUnloadedNewerMessages(
+    queryClient: QueryClient,
+    conversationId: string,
+): boolean {
     const data = queryClient.getQueryData<Pages>(messagesKey(conversationId))
     return !!data?.pages[0]?.has_newer
 }
@@ -142,11 +145,7 @@ interface MessageEventData {
 }
 
 // события сообщений дописывают историю открытых чатов
-export function applyMessageEvent(
-    queryClient: QueryClient,
-    event: ServerEvent,
-    myId?: string,
-) {
+export function applyMessageEvent(queryClient: QueryClient, event: ServerEvent, myId?: string) {
     const data = (event.data ?? {}) as MessageEventData
     const conversationId = data.conversation_id
     const id = data.message_id
@@ -188,6 +187,7 @@ export function applyMessageEvent(
                 // новая разметка целиком: у правки без форматирования список пуст
                 entities: data.entities ?? [],
                 link_preview: data.link_preview ?? null,
+                ...(data.attachments ? { attachments: data.attachments } : {}),
                 is_edited: true,
                 updated_at: data.updated_at ?? null,
             })
